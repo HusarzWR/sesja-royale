@@ -24,3 +24,7 @@ Dodaj własne lub autoryzowane grafiki, najlepiej kwadratowe WebP (np. 512 × 51
 | 17 | Świsłocka | swislocka.webp |
 | 18 | Zaręba | zareba.webp |
 | 19 | Karateka | karateka.webp |
+
+## Aktualne przypisanie
+
+Indywidualne: Gagan (5), Kusy (8), Świsłocka (17), Zaręba (18). Domyślny żeński: Angielka (0), Rusak (13), `domyslny_kobieta.webp`. Pozostałe 14 postaci: `domyslny_mezczyzna.webp`. Wszystkie sześć plików należy umieścić bezpośrednio w tym katalogu. Po dodaniu indywidualnego portretu wystarczy zmienić odpowiedni wpis w `portraits.js` i wersję tego skryptu w `index.html`.
