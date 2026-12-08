@@ -1,17 +1,17 @@
 // Stable character IDs: individual portraits override shared default avatars.
-// Local WebP assets only; a missing file falls back to initials in app.js.
+// Local WebP assets only; a missing individual file falls back to the shared avatar in app.js.
 window.SR_PORTRAITS = Object.freeze({
-  "0": "./assets/characters/domyslny_kobieta.webp",
-  "1": "./assets/characters/domyslny_mezczyzna.webp",
+  "0": "./assets/characters/angielka.webp",
+  "1": "./assets/characters/askirka.webp",
   "2": "./assets/characters/domyslny_mezczyzna.webp",
   "3": "./assets/characters/domyslny_mezczyzna.webp",
-  "4": "./assets/characters/domyslny_mezczyzna.webp",
+  "4": "./assets/characters/forenc.webp",
   "5": "./assets/characters/gagan.webp",
   "6": "./assets/characters/domyslny_mezczyzna.webp",
   "7": "./assets/characters/domyslny_mezczyzna.webp",
   "8": "./assets/characters/kusy.webp",
   "9": "./assets/characters/domyslny_mezczyzna.webp",
-  "10": "./assets/characters/domyslny_mezczyzna.webp",
+  "10": "./assets/characters/monkos.webp",
   "11": "./assets/characters/domyslny_mezczyzna.webp",
   "12": "./assets/characters/domyslny_mezczyzna.webp",
   "13": "./assets/characters/domyslny_kobieta.webp",

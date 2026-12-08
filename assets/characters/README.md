@@ -1,6 +1,6 @@
 # Portrety postaci
 
-Dodaj własne lub autoryzowane grafiki, najlepiej kwadratowe WebP (np. 512 × 512 px), w tym katalogu. Zaktualizuj `portraits.js` w katalogu głównym repozytorium: wpisz np. `"5": "./assets/characters/gagan.webp"` wewnątrz obiektu. Nie zmieniaj identyfikatorów — wiążą grafikę z postacią w obu trybach. Brak pliku lub błędna ścieżka pozostawia inicjały. Po aktualizacji grafik zwiększ wersję `portraits.js?v=...` w `index.html`, aby przeglądarki odświeżyły mapowanie.
+Dodaj własne lub autoryzowane grafiki, najlepiej kwadratowe WebP (np. 512 × 512 px), w tym katalogu. Zaktualizuj `portraits.js` w katalogu głównym repozytorium: wpisz np. `"5": "./assets/characters/gagan.webp"` wewnątrz obiektu. Nie zmieniaj identyfikatorów — wiążą grafikę z postacią w obu trybach. Brak indywidualnego pliku lub błędna ścieżka wyświetla wspólny portret; jeśli także ten jest niedostępny, pozostają inicjały. Po aktualizacji grafik zwiększ wersję `portraits.js?v=...` w `index.html`, aby przeglądarki odświeżyły mapowanie.
 
 | ID | Postać | Sugerowany plik |
 |---:|---|---|
@@ -27,4 +27,4 @@ Dodaj własne lub autoryzowane grafiki, najlepiej kwadratowe WebP (np. 512 × 51
 
 ## Aktualne przypisanie
 
-Indywidualne: Gagan (5), Kusy (8), Świsłocka (17), Zaręba (18). Domyślny żeński: Angielka (0), Rusak (13), `domyslny_kobieta.webp`. Pozostałe 14 postaci: `domyslny_mezczyzna.webp`. Wszystkie sześć plików należy umieścić bezpośrednio w tym katalogu. Po dodaniu indywidualnego portretu wystarczy zmienić odpowiedni wpis w `portraits.js` i wersję tego skryptu w `index.html`.
+Indywidualne mapowanie: Angielka (0), Askirka (1), Forenc (4), Gagan (5), Kusy (8), Mońkos (10), Świsłocka (17), Zaręba (18). Domyślny żeński: Rusak (13). Pozostałe 11 postaci: `domyslny_mezczyzna.webp`. Jeśli indywidualny plik nie jest jeszcze dostępny, gra zachowuje szary portret. Pliki Angielki, Askirki, Forenca i Mońkosa oczekują na transfer oryginałów.
