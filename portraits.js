@@ -4,7 +4,7 @@ window.SR_PORTRAITS = Object.freeze({
   "0": "./assets/characters/angielka.webp",
   "1": "./assets/characters/askirka.webp",
   "2": "./assets/characters/domyslny_mezczyzna.webp",
-  "3": "./assets/characters/domyslny_mezczyzna.webp",
+  "3": "./assets/characters/dudar.webp",
   "4": "./assets/characters/forenc.webp",
   "5": "./assets/characters/gagan.webp",
   "6": "./assets/characters/holdynski.webp",
@@ -12,7 +12,7 @@ window.SR_PORTRAITS = Object.freeze({
   "8": "./assets/characters/kusy.webp",
   "9": "./assets/characters/domyslny_mezczyzna.webp",
   "10": "./assets/characters/monkos.webp",
-  "11": "./assets/characters/domyslny_mezczyzna.webp",
+  "11": "./assets/characters/nudamir.webp",
   "12": "./assets/characters/poskrobko.webp",
   "13": "./assets/characters/domyslny_kobieta.webp",
   "14": "./assets/characters/domyslny_mezczyzna.webp",
@@ -20,5 +20,5 @@ window.SR_PORTRAITS = Object.freeze({
   "16": "./assets/characters/domyslny_mezczyzna.webp",
   "17": "./assets/characters/swislocka.webp",
   "18": "./assets/characters/zareba.webp",
-  "19": "./assets/characters/domyslny_mezczyzna.webp"
+  "19": "./assets/characters/karateka.webp"
 });
