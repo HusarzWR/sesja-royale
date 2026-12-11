@@ -1,0 +1,24 @@
+// Stable character IDs: individual portraits override shared default avatars.
+// Local WebP assets only; a missing individual file falls back to the shared avatar in app.js.
+window.SR_PORTRAITS = Object.freeze({
+  "0": "../assets/characters/angielka.webp",
+  "1": "../assets/characters/askirka.webp",
+  "2": "../assets/characters/ciezkowski.webp",
+  "3": "../assets/characters/dudar.webp",
+  "4": "../assets/characters/forenc.webp",
+  "5": "../assets/characters/gagan.webp",
+  "6": "../assets/characters/holdynski.webp",
+  "7": "../assets/characters/domyslny_mezczyzna.webp",
+  "8": "../assets/characters/kusy.webp",
+  "9": "../assets/characters/domyslny_mezczyzna.webp",
+  "10": "../assets/characters/monkos.webp",
+  "11": "../assets/characters/nudamir.webp",
+  "12": "../assets/characters/poskrobko.webp",
+  "13": "../assets/characters/rusak.webp",
+  "14": "../assets/characters/domyslny_mezczyzna.webp",
+  "15": "../assets/characters/sobolewski.webp",
+  "16": "../assets/characters/domyslny_mezczyzna.webp",
+  "17": "../assets/characters/swislocka.webp",
+  "18": "../assets/characters/zareba.webp",
+  "19": "../assets/characters/karateka.webp"
+});
