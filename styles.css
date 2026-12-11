@@ -411,3 +411,42 @@
 @media(max-width:440px){.panel:has(.voteBoard){padding:10px}.voteGrid{gap:5px}.voteCard{padding:3px;gap:5px;border-radius:9px}.voteActions{gap:2px}.voteName{font-size:clamp(10px,3vw,13px)}}
 @media(max-width:350px){.main:has(.voteBoard){padding-inline:6px}.panel:has(.voteBoard){padding-inline:6px}.voteGrid{gap:4px}.voteCard{padding:3px}.voteRole{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.voteCard,.voteCard .portrait{transition:none}}
+
+/* 5.0 experimental visual skin — no gameplay changes */
+:root{--background:#100d19;--foreground:#f8eedc;--surface:#191425;--card:#241b35;--popup:#241b35;--primary:#f4cd76;--primary-foreground:#201308;--secondary:#30233f;--muted:#30263e;--muted-foreground:#cbbbd5;--border:#80603b;--font-family-display:Georgia,'Times New Roman',serif;--radius-lg:12px}
+html{background:#100d19}
+.main{background:radial-gradient(ellipse at 12% 12%,#59268a55,transparent 42%),radial-gradient(ellipse at 90% 36%,#9c572d30,transparent 45%),repeating-linear-gradient(135deg,#ffffff03 0 1px,transparent 1px 28px),#100d19;background-attachment:fixed}
+.shell{max-width:760px}
+.top{border-bottom:1px solid #c69b52;color:#d9c8b0}
+.hero h1{font-size:clamp(38px,9vw,76px);text-transform:uppercase;color:#ffe4a1;text-shadow:0 2px #805022,0 0 28px #e6a84b70;letter-spacing:.045em}
+.hero h2,.panel h3{color:#f5d28a;text-shadow:0 2px 6px #000}
+.emblem{border:2px solid #f4cd76;background:radial-gradient(#793ca5,#20152d);box-shadow:0 0 35px #a95af580,inset 0 0 12px #f4cd7655}
+.panel,.reportGroup,.bountyCard,.contract,.classicTool,.bountyResult{background:linear-gradient(145deg,#2b203c,#15111f 65%);border:1px solid #9a7648;box-shadow:inset 0 0 0 3px #100d19,0 12px 30px #0007}
+.panel{position:relative;padding:22px}
+.panel:before,.panel:after{content:"";position:absolute;width:14px;height:14px;border:2px solid #f4cd76;pointer-events:none;transform:rotate(45deg);background:#20152d;top:-7px}
+.panel:before{left:16px}.panel:after{right:16px}
+.button.primary{background:linear-gradient(180deg,#fff0b5,#e6ad48 55%,#bd782b);color:#241508;border:1px solid #ffe4a1;box-shadow:0 3px 0 #80501f,0 0 16px #f4cd7633;font-weight:800}
+.button.outline,.button.secondary{background:linear-gradient(#352747,#21192e);border:1px solid #80603b;color:#f8eedc}
+.action{min-height:84px;letter-spacing:.02em}
+.cover,.intermission{border:2px solid #c69b52;box-shadow:0 0 28px #a45bdf40,0 10px 24px #0008}
+.progress{background:#30243e;border:1px solid #80603b;height:10px}
+.progress i{background:linear-gradient(90deg,#9b53e4,#f4cd76,#fff0b5);box-shadow:0 0 12px #f4cd76}
+.voteGrid{gap:12px}.voteCard{position:relative;overflow:hidden;padding:7px;gap:8px;border:1px solid #c49a54;border-radius:12px;background:radial-gradient(ellipse at 50% 20%,#593477,#21182f 70%);box-shadow:inset 0 0 0 2px #17101e,0 6px 16px #0008}
+.voteCard .portrait{border:0;background:#171020;border-radius:7px;box-shadow:0 0 18px #aa64ec38}
+.voteName{font-family:var(--font-family-display);color:#ffe4a1;font-size:clamp(12px,3vw,20px)}
+.voteStatus{color:#e1cce8}
+.voteRole{min-height:44px;border-radius:4px;letter-spacing:.025em}
+.voteRole-best{background:linear-gradient(#245b45,#153528);border-color:#6bcf9a;color:#c5ffdd}
+.voteRole-worst{background:linear-gradient(#692d43,#391b2b);border-color:#e17b91;color:#ffd2d9}
+.voteRole-best.isSelected{background:#a6f5c5;color:#10271c}.voteRole-worst.isSelected{background:#ff9cae;color:#39101c}
+.voteCard-best{background:radial-gradient(ellipse at top,#276b4a,#142a23);border-color:#9ef5b9;box-shadow:0 0 22px #55e99b65}
+.voteCard-worst{background:radial-gradient(ellipse at top,#78344d,#321723);border-color:#ff9cae;box-shadow:0 0 22px #ff5b8165}
+.voteCard-neutral{background:#25212d;border-color:#70667c}
+.voteCard-best:after,.voteCard-worst:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 25%,#fff5 50%,transparent 75%);animation:sr5-flash .65s ease-out both}
+@keyframes sr5-flash{from{transform:translateX(-110%)}to{transform:translateX(110%)}}
+.classTitle,.milestone,.missionStrip,.metrics div{background:linear-gradient(135deg,#352443,#20182d);border-color:#b28a4c}
+.classTitle.ultimate{background:linear-gradient(#ffe4a1,#d89b3e);color:#201308}
+.autoSelect,.autoSelect option,.portrait{background:#21182f;color:var(--foreground)}
+@media(hover:hover){.voteCard:hover{border-color:#ffe4a1;box-shadow:0 0 20px #d5a95b55}.button.primary:hover{filter:brightness(1.12)}}
+@media(max-width:440px){.panel{padding:14px}.panel:has(.voteBoard){padding:9px}.voteGrid{gap:5px}.voteCard{padding:3px;gap:5px}.voteName{font-size:clamp(11px,3vw,15px)}}
+@media(prefers-reduced-motion:reduce){.voteCard:after{animation:none!important;display:none}}
