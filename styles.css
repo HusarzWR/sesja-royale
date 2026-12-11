@@ -458,3 +458,26 @@ html{background:#100b1a}.main{background:radial-gradient(ellipse at 50% 10%,#572
 [data-energy="18"].energyHit .powerRings:after{background:conic-gradient(from 90deg,transparent,var(--energy),transparent,var(--energy),transparent);animation-name:srPower18}@keyframes srPower18{0%{opacity:0;transform:rotate(180deg) scale(.3)}30%{opacity:1}65%{opacity:.85;transform:scale(1) rotate(0)}100%{opacity:0;transform:scale(1.25)}}
 [data-energy="19"].energyHit .powerRings:after{background:linear-gradient(45deg,transparent 40%,var(--energy) 45%,transparent 50%),linear-gradient(-45deg,transparent 40%,var(--energy) 45%,transparent 50%);animation-name:srPower19}@keyframes srPower19{0%{opacity:0;transform:scale(2) rotate(-45deg)}30%{opacity:1}65%{opacity:.85;transform:scale(1) rotate(0)}100%{opacity:0;transform:scale(1.25)}}
 @media(prefers-reduced-motion:reduce){.powerRings:after{animation:none!important;display:none}}
+/* High visibility comic powers */
+.voteCard-best.energyHit .powerRings{display:block;overflow:visible;z-index:5}.comicPower{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:8;isolation:isolate}.comicPower:before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#fff9 0%,var(--energy,#d4a65b) 28%,transparent 68%);animation:comicFlash 1.15s ease-out both;z-index:-1}.powerSymbol{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:clamp(42px,10vw,94px);line-height:1;filter:drop-shadow(0 3px 2px #000) drop-shadow(0 0 12px var(--energy,#fff));animation:comicPunch 1.15s cubic-bezier(.15,.8,.25,1) both}.powerSatellite{position:absolute;font-size:clamp(22px,5vw,46px);font-weight:900;color:#fff;text-shadow:0 2px 3px #000,0 0 10px var(--energy);animation:comicScatter 1.15s ease-out both}.powerSatellite.a{top:12%;left:5%;--dx:-25px;--dy:-30px}.powerSatellite.b{bottom:10%;right:5%;--dx:25px;--dy:30px}@keyframes comicFlash{0%{opacity:0;transform:scale(.3)}20%{opacity:.9;transform:scale(1)}70%{opacity:.55}100%{opacity:0;transform:scale(1.2)}}@keyframes comicPunch{0%{opacity:0;transform:translate(var(--sx,0),var(--sy,30px)) rotate(var(--rot,-25deg)) scale(.25)}22%{opacity:1;transform:scale(1.25) rotate(0)}40%,75%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-15px) scale(1.1)}}@keyframes comicScatter{0%{opacity:0;transform:scale(.2)}30%,65%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.4)}}
+[data-energy="0"] .powerSymbol{--sx:-65px;--sy:-65px;--rot:-70deg}
+[data-energy="1"] .powerSymbol{--sx:0px;--sy:70px;--rot:-35deg}
+[data-energy="2"] .powerSymbol{--sx:65px;--sy:-65px;--rot:0deg}
+[data-energy="3"] .powerSymbol{--sx:-65px;--sy:70px;--rot:35deg}
+[data-energy="4"] .powerSymbol{--sx:0px;--sy:-65px;--rot:70deg}
+[data-energy="5"] .powerSymbol{--sx:65px;--sy:70px;--rot:-70deg}
+[data-energy="6"] .powerSymbol{--sx:-65px;--sy:-65px;--rot:-35deg}
+[data-energy="7"] .powerSymbol{--sx:0px;--sy:70px;--rot:0deg}
+[data-energy="8"] .powerSymbol{--sx:65px;--sy:-65px;--rot:35deg}
+[data-energy="9"] .powerSymbol{--sx:-65px;--sy:70px;--rot:70deg}
+[data-energy="10"] .powerSymbol{--sx:0px;--sy:-65px;--rot:-70deg}
+[data-energy="11"] .powerSymbol{--sx:65px;--sy:70px;--rot:-35deg}
+[data-energy="12"] .powerSymbol{--sx:-65px;--sy:-65px;--rot:0deg}
+[data-energy="13"] .powerSymbol{--sx:0px;--sy:70px;--rot:35deg}
+[data-energy="14"] .powerSymbol{--sx:65px;--sy:-65px;--rot:70deg}
+[data-energy="15"] .powerSymbol{--sx:-65px;--sy:70px;--rot:-70deg}
+[data-energy="16"] .powerSymbol{--sx:0px;--sy:-65px;--rot:-35deg}
+[data-energy="17"] .powerSymbol{--sx:65px;--sy:70px;--rot:0deg}
+[data-energy="18"] .powerSymbol{--sx:-65px;--sy:-65px;--rot:35deg}
+[data-energy="19"] .powerSymbol{--sx:0px;--sy:70px;--rot:70deg}
+[data-energy="17"] .powerSymbol{--rot:-65deg}[data-energy="3"] .powerSymbol{--sx:-90px;--sy:0px}[data-energy="15"] .powerSymbol{--sy:-100px}[data-energy="19"] .powerSymbol{--sx:90px;--rot:60deg}@media(prefers-reduced-motion:reduce){.comicPower{display:none}}
