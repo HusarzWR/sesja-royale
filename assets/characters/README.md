@@ -27,4 +27,6 @@ Dodaj własne lub autoryzowane grafiki, najlepiej kwadratowe WebP (np. 512 × 51
 
 ## Aktualne przypisanie
 
-Indywidualne mapowanie: Angielka (0), Askirka (1), Dudar (3), Forenc (4), Gagan (5), Hołdyński (6), Kusy (8), Mońkos (10), Nudamir (11), Poskrobko (12), Świsłocka (17), Zaręba (18), Karateka (19). Domyślny żeński: Rusak (13). Pozostałe 6 postaci: `domyslny_mezczyzna.webp`. Jeśli indywidualny plik nie jest dostępny, gra zachowuje szary portret. Oryginalne portrety Hołdyńskiego i Poskrobki dodano 9 grudnia 2026 r., a Dudara, Nudamira i Karateki 10 grudnia 2026 r., bez skalowania i rekompresji.
+Indywidualne mapowanie: Angielka (0), Askirka (1), Ciężkowski (2), Dudar (3), Forenc (4), Gagan (5), Hołdyński (6), Kusy (8), Mońkos (10), Nudamir (11), Poskrobko (12), Rusak (13), Sobolewski (15), Świsłocka (17), Zaręba (18), Karateka (19). Pozostałe 4 postaci: `domyslny_mezczyzna.webp`. Jeśli indywidualny plik nie jest dostępny, gra zachowuje szary portret. Oryginalne portrety Hołdyńskiego i Poskrobki dodano 9 grudnia 2026 r., a Dudara, Nudamira i Karateki 10 grudnia 2026 r., bez skalowania i rekompresji.
+
+11 grudnia 2026 r. dodano oryginalne portrety Ciężkowskiego, Sobolewskiego i Rusak bez skalowania i rekompresji. Indywidualne portrety: 16/20.
