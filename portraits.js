@@ -10,7 +10,7 @@ window.SR_PORTRAITS = Object.freeze({
   "6": "./assets/characters/holdynski.webp",
   "7": "./assets/characters/domyslny_mezczyzna.webp",
   "8": "./assets/characters/kusy.webp",
-  "9": "./assets/characters/domyslny_mezczyzna.webp",
+  "9": "./assets/characters/lukaszewicz.webp",
   "10": "./assets/characters/monkos.webp",
   "11": "./assets/characters/nudamir.webp",
   "12": "./assets/characters/poskrobko.webp",
