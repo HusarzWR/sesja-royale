@@ -66,7 +66,7 @@ const NAMES=[
   "Rusak",
   "Skibko",
   "Sobolewski",
-  "Steczkowski",
+  "Steckiewicz",
   "Świsłocka",
   "Zaręba",
   "Karateka"
@@ -178,8 +178,22 @@ async function task(fn){
   try{await fn()}catch(e){showError(e.message||"Nieoczekiwany błąd.")}finally{busy=false;render()}
 }
 
+// Keep older server descriptions consistent with character 16.
+function catalogLabel(value){
+  const suffix={i:"",iego:"a",iemu:"owi",im:"em"};
+  return value?.replace(/Steczkowsk(iego|iemu|im|i)\b/g,(_,ending)=>NAMES[16]+suffix[ending]);
+}
+
 async function loadCatalog(){
-  try{const x=await api("catalog");catalog=x.catalog;render()}catch{
+  try{
+    const x=await api("catalog");
+    catalog=x.catalog.map(item=>({
+      ...item,
+      title:catalogLabel(item.title),
+      description:catalogLabel(item.description)
+    }));
+    render();
+  }catch{
     showError("Nie udało się pobrać katalogu. Odśwież stronę, aby spróbować ponownie.")
   }
 }
@@ -993,7 +1007,7 @@ function bestEffect(id,absolute,evolved,special,variant){
     visualVote?.id===id&&visualVote.role==="best"?variant?special.power(variant):el(
       "div",
       {class:"comicPower","aria-hidden":"true"},
-      el("img",{class:"drawnPower",src:evolved?"./powers/butrym-engine.svg":"./powers/power-"+id+".svg?v=9",alt:""}),
+      el("img",{class:"drawnPower",src:evolved?"./powers/butrym-engine.svg":"./powers/power-"+id+".svg?v="+(id===16?"10":"9"),alt:""}),
       el("span",{class:"powerSatellite a"},POWER_ICONS[id]),
       el("span",{class:"powerSatellite b"},POWER_ICONS[id])
     ):null
@@ -1314,7 +1328,7 @@ function bountyReport(){
           portrait(x.id,true),
           div(
             "contractText",
-            txt("b",x.name),
+            txt("b",NAMES[x.id]||x.name),
             txt("small","BEST "+x.best+" · neutralne "+x.neutral+" · WORST "+x.worst),
             txt("small","Sekwencja: "+x.sequence,"sequence")
           )
@@ -1474,7 +1488,7 @@ function renderLeaderboard(){
 
 function render(){
   if(evolutionFrame)return;
-  const shell=div("shell",el("header",{class:"top"},txt("span","⚡ SR // CONTROL"),txt("span","SEASON 01 · 6.1.0")));
+  const shell=div("shell",el("header",{class:"top"},txt("span","⚡ SR // CONTROL"),txt("span","SEASON 01 · 6.1.1")));
   if(error)shell.append(el("div",{class:"error",role:"alert"},error));
   if(notice)shell.append(txt("p",notice,"status"));
   switch(view){

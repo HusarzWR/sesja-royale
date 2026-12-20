@@ -22,7 +22,7 @@ W podglądzie `index.html?portrety` sprawdź kompletność zestawu oraz układ k
 | 13 | Rusak | rusak.webp |
 | 14 | Skibko | skibko.webp |
 | 15 | Sobolewski | sobolewski.webp |
-| 16 | Steczkowski | steczkowski.webp |
+| 16 | Steckiewicz | steckiewicz.webp |
 | 17 | Świsłocka | swislocka.webp |
 | 18 | Zaręba | zareba.webp |
 | 19 | Karateka | karateka.webp |

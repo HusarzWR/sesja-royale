@@ -431,7 +431,7 @@ html{background:#100b1a}.main{background:radial-gradient(ellipse at 50% 10%,#572
 [data-energy="13"]{--energy:#62efac}
 [data-energy="14"]{--energy:#83bfff}
 [data-energy="15"]{--energy:#ffd16a}
-[data-energy="16"]{--energy:#d7aaff}
+[data-energy="16"]{--energy:#baf454}
 [data-energy="17"]{--energy:#ff9fc9}
 [data-energy="18"]{--energy:#a6e5ff}
 [data-energy="19"]{--energy:#f9bd77}
@@ -629,4 +629,17 @@ dialog.gaganFilm[open]{animation:gaganEntrance .52s 1.33s both}
 @media(max-width:374px){
  .voteCard .voteActions{grid-template-columns:1fr;gap:4px}
  .voteRole{font-size:11px}
+}
+
+/* Steckiewicz: one short power-up, entirely inside the selected portrait. */
+[data-energy="16"].energyHit .comicPower{opacity:1}
+[data-energy="16"].energyHit .drawnPower{
+ width:100%;height:100%;filter:drop-shadow(0 3px 4px #071d14);
+ animation:factoryOnline 2.15s ease-out both
+}
+@keyframes factoryOnline{
+ 0%{opacity:0;transform:translateY(35%) scale(.75)}
+ 12%{opacity:1;transform:translateY(-2%) scale(1)}
+ 18%,85%{opacity:1;transform:translateY(0)}
+ 100%{opacity:0;transform:translateY(16%)}
 }

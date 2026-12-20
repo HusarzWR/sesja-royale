@@ -14,7 +14,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),path
    if(url.host==="test.invalid"){
      let file=path.join(base,url.pathname);
      if(!file.startsWith(base+path.sep))return route.abort();
-     if(/(idzkowski|steczkowski)\.webp$/.test(file)){
+     if(/(idzkowski|steckiewicz)\.webp$/.test(file)){
        if(!added)return route.fulfill({status:404,body:""});
        if(!fs.existsSync(file))file=path.join(base,"assets/characters/skibko.webp");
      }

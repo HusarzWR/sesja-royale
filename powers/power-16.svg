@@ -1,4 +1,34 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
-<g stroke="#281338" stroke-width="6" stroke-linejoin="round"><circle cx="100" cy="100" r="67" fill="#7121ad"/><circle cx="100" cy="100" r="55" stroke="#e9b5ff" fill="#38125c"/>
-<path fill="#d39aff" d="M100 4L115 71 173 29 131 86 197 100 131 114 173 171 115 129 100 196 85 129 27 171 69 114 3 100 69 86 27 29 85 71Z"/>
-<path fill="#fffadc" stroke="#692582" stroke-width="3" d="M100 34L113 87 166 100 113 113 100 166 87 113 34 100 87 87Z"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Fabryka Shreka. Trzy fazy, jedna cebula!">
+ <defs>
+  <linearGradient id="bulb" x2="1" y2="1"><stop stop-color="#fffdd5"/><stop offset=".55" stop-color="#ffe385"/><stop offset="1" stop-color="#d67632"/></linearGradient>
+  <linearGradient id="plant" x2="0" y2="1"><stop stop-color="#a8db48"/><stop offset="1" stop-color="#256130"/></linearGradient>
+  <path id="wire" d="M37 0h19l9 -7 8 12 9 -5h28" fill="none"/>
+  <g id="line">
+   <use href="#wire" stroke="#041729" stroke-width="10"/>
+   <use href="#wire" stroke="currentColor" stroke-width="6"/>
+   <use href="#wire" stroke="white" stroke-width="3" stroke-dasharray="7 17"><animate attributeName="stroke-dashoffset" from="24" to="0" dur=".36s" repeatCount="indefinite"/></use>
+  </g>
+ </defs>
+ <g font-family="Arial,sans-serif" font-weight="900" text-anchor="middle" stroke-linejoin="round">
+  <path d="M5 74H225L235 180H5Z" fill="#081b21" fill-opacity=".92" stroke="#cfed63" stroke-width="4"/>
+  <g font-size="21">
+   <g color="#ffac47"><text x="21" y="106" fill="currentColor">L1</text><use href="#line" y="99"/></g>
+   <g color="#63e6ff"><text x="21" y="134" fill="currentColor">L2</text><use href="#line" y="127"/></g>
+   <g color="#ff80ba"><text x="21" y="162" fill="currentColor">L3</text><use href="#line" y="155"/></g>
+  </g>
+  <g stroke="#0c251b" stroke-width="4" fill="url(#plant)">
+   <path d="M172 143V62H188V143M197 143V51H213V143" fill="#ffb24c"/>
+   <path d="M103 173V109L138 91V109L174 91V116H223V173Z"/>
+   <path d="M113 126H132V145H113ZM190 126H211V145H190Z" fill="#fff679">
+    <animate attributeName="fill" values="#fff679;#ffbd30;#fff679" dur=".65s" repeatCount="indefinite"/>
+   </path>
+   <path d="M161 112Q143 88 150 77Q168 87 161 112Q167 83 180 85Q180 98 161 112" fill="#b3ea3a"/>
+   <path d="M161 104C155 119 133 119 133 142A28 24 0 0 0 189 142C189 120 167 119 161 104Z" fill="url(#bulb)"/>
+   <path d="M161 115Q139 143 157 160M162 115Q182 140 166 160" fill="none" stroke="#be7024" stroke-width="3"/>
+  </g>
+  <path d="M5 56L231 48L235 78L8 85Z" fill="#c1fc50" stroke="#112815" stroke-width="4"/>
+  <text x="120" y="74" transform="rotate(-2 120 74)" fill="#112815" font-size="23" textLength="205" lengthAdjust="spacingAndGlyphs">FABRYKA SHREKA</text>
+  <path d="M4 174H236L228 212H12Z" fill="#142014" stroke="#fdd45c" stroke-width="4"/>
+  <text x="120" y="201" fill="#ffeb87" font-size="24" textLength="203" lengthAdjust="spacingAndGlyphs">3 FAZY • 1 CEBULA</text>
+ </g>
+</svg>
