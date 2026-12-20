@@ -164,13 +164,12 @@
  }
  async function story(stage,{demo=false,user=null,game,choice,quick=false}={}){
   if(!document.createElement("dialog").showModal)return;
-  if(stage===1){
-   if(!await scene(1))await scene(2);
-   return;
+  if(stage==="full"||stage===1){
+   if(await scene(1)||await scene(2)||stage===1)return;
   }
   if(!quick&&(await scene(3)||await scene(4)))return;
   const result=await window.A194.game(game??window.A194.random(),{demo,user});
-  if(result&&await aftermath(result))return;
+  if(!result||await aftermath(result))return;
   const speech=result?.win?["Zneutralizowany?", "Mnie nie da się pokonać."]:lines[choice??Math.floor(Math.random()*lines.length)];
   if(!await scene(5,speech))await scene(7);
  }
@@ -178,7 +177,7 @@
  if(!new URLSearchParams(location.search).has("askirka")||document.querySelector("dialog[open]"))return;
  const menu=document.createElement("dialog");
  menu.className="askirka aaMenu";
- menu.innerHTML='<section><small>A-194 / PODGLĄD BEZ ZAPISU</small><h2>Protokół Zero</h2><label>Minigra<select><option>Losowa · 20% każda</option></select></label><label>Przemowa po porażce lub pominięciu<select><option>Losowa</option></select></label></section><button type="button">Do gry ✕</button>';
+ menu.innerHTML='<section><small>A-194 / PODGLĄD BEZ ZAPISU</small><h2>Protokół Zero</h2><label>Minigra<select><option>Losowa · 20% każda</option></select></label><label>Przemowa po porażce<select><option>Losowa</option></select></label></section><button type="button">Do gry ✕</button>';
  const [games,quotes]=menu.querySelectorAll("select");
  window.A194.names.forEach(name=>games.add(new Option(name)));
  lines.forEach(parts=>quotes.add(new Option(parts.join(" "))));
@@ -193,9 +192,9 @@
   };
   menu.querySelector("section").append(button);
  }
+ preview("▶ Pełny event Absolute Askirka",opts=>story("full",opts));
  preview("▶ Minigra i finał",opts=>story(2,{...opts,quick:true}));
  preview("01　Projekt Mińsk",opts=>story(1,opts));
  preview("02　Protokół Zero od alarmu",opts=>story(2,opts));
- preview("▶ Oba etapy",async opts=>{await story(1,opts);await story(2,opts)});
  document.body.append(menu);menu.showModal();
 })();

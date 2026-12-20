@@ -81,29 +81,22 @@ function butrymThreshold(key){
  return guaranteed;
 }
 // Rebuild story progress from the confirmed prefix, including after a resume.
-// Ranked play deliberately never reads the contents of a ballot here.
 const ABSOLUTE_AVATAR="./assets/characters/askirka-zero.webp";
 function storyState(session,answers,from=answers.length){
  const ranked=session.mode==="guest",key=session.runId??session.missionId;
- const events=[],limits=[30,75];
- let seed=17;
- for(const ch of String(key))seed=Math.imul(seed^ch.charCodeAt(0),16777619);
- const appearances=limits.map((_,i)=>4*i+3+((seed>>>i)&1));
- const target=butrymThreshold(key);
- let phase=0,level=0,seen=0,gagan=0,english=0;
+ const events=[],target=butrymThreshold(key);
+ let phase=0,level=0,gagan=0,english=0;
  const late=ranked?session.rounds.findIndex((ids,n)=>n>=62&&n<79&&ids.includes(18)):-1;
  for(let i=0;i<answers.length;i++){
   const trio=session.rounds[i];
   if(ranked&&i===(late<0?71:late)&&i>=from)events.push({index:i,flight:true});
   if(trio.includes(0)&&++english===5&&i>=from)events.push({index:i,shift:true});
-  if(trio.includes(1)){
-   seen++;
-   if(!ranked){
-    const [bestId,worstId]=answers[i];
-    level=Math.max(0,level+(bestId===1?15:worstId===1?20:-5));
-   }
-   if(phase<limits.length&&(ranked?seen>=appearances[phase]:level>=limits[phase])){
-    phase++;
+  // Replay the confirmed prefix so a completed escape stays latched across resumes.
+  if(!phase&&trio.includes(1)){
+   const [bestId,worstId]=answers[i];
+   level=Math.max(0,level+(bestId===1||worstId===1?1:-1));
+   if(level>=7){
+    phase=2;
     if(i>=from)events.push({index:i,phase});
    }
   }
@@ -128,7 +121,7 @@ async function playStory(session,answers){
     continue;
    }
    if(phase){
-    await window.askirkaScene(phase,{user:session.mode==="guest"?null:account?.username});
+    await window.askirkaScene("full",{user:session.mode==="guest"?null:account?.username});
     continue;
    }
    const pair=answers[index];
@@ -281,7 +274,7 @@ function voteBoard(round,b,w,change,answers,session){
    const special=id===18?window.Flight:id===0?window.LastShift:null;
    const variant=special?.form(session);
    const status=state==="best"?"✓ BEST":state==="worst"?"✓ WORST":state==="neutral"?"NEUTRAL":"WYBIERZ";
-   return el("article",{class:"voteCard voteCard-"+state+(evolved?" butrym":absolute?" absolute":id===1?" signal"+(phase===1?3:0):"")+(visualVote?.id===id&&state===visualVote.role?" energyHit":""),"data-energy":String(id),"aria-label":NAMES[id]+" — "+status},
+   return el("article",{class:"voteCard voteCard-"+state+(evolved?" butrym":absolute?" absolute":id===1?" signal0":"")+(visualVote?.id===id&&state===visualVote.role?" energyHit":""),"data-energy":String(id),"aria-label":NAMES[id]+" — "+status},
     div("energyPortrait",portrait(id,true,evolved||escaped),id===5&&!evolved&&worstHit&&w===5?mutationHint(ranked?session.rounds.slice(0,answers.length+1).filter(t=>t.includes(5)).length:worstCount):null,absolute&&state==="best"&&visualVote?.id===1?div("atomicPower",el("i"),el("i"),el("i")):state==="best"?div("powerRings",el("i"),el("i"),el("i"),visualVote?.id===id&&visualVote.role==="best"?variant?special.power(variant):el("div",{class:"comicPower","aria-hidden":"true"},el("img",{class:"drawnPower",src:evolved?"./powers/butrym-engine.svg":"./powers/power-"+id+".svg?v=9",alt:""}),el("span",{class:"powerSatellite a"},["💧","⚡","⚡","💥","01","🔥","⚡","✨","✦","✦","⚙️","✦","⚡","🍃",")))","⚡","✴","🫧","⚙️","👊"][id]),el("span",{class:"powerSatellite b"},["💧","⚡","⚡","💥","01","🔥","⚡","✨","✦","✦","⚙️","✦","⚡","🍃",")))","⚡","✴","🫧","⚙️","👊"][id])):null):state==="worst"?worstEffect(id,worstCount,worstHit,evolved||escaped):null),txt("b",absolute?"ABSOLUTE ASKIRKA":evolved?"Gagan · forma butrymska":NAMES[id],"voteName"),txt("span",status,"voteStatus"),
     div("voteActions",roleButton(id,"best",id===b),roleButton(id,"worst",id===w)))
   })),
