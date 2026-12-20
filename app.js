@@ -83,15 +83,24 @@ function worstVerdict(roll=Math.random()*100){
   roll-=weight;
  }
 }
+// Only a fresh WORST selection can replace the stamp with a personal effect.
+function personalWorst(id){
+ if((id!==1&&id!==4)||Math.random()>=.01)return null;
+ if(id===1)return div("deportation",div("vortex"),div("fallingPortrait",portrait(id,true)),txt("b","DEPORTACJA"));
+ return div("xpErrors",["C.exe","MATLAB","Forenc.exe"].map(title=>
+  div("xpDialog",txt("b",title),div("xpMessage",txt("i","×"),txt("span","Błąd 2.0")),txt("small","OK"))
+ ));
+}
 function worstEffect(id,count,hit){
- const label=hit?worstVerdict():"";
+ const special=hit?personalWorst(id):null;
+ const label=hit&&!special?worstVerdict():"";
  return el("div",{class:"verdictFX","aria-hidden":"true"},
   div("shattered"),
   count>=3?div("redBolts"):null,
   count>=5?div("crtNoise",div("crtRed",portrait(id,true)),div("crtCyan",portrait(id,true))):null,
   count>=8?div("demonGaze",el("i"),el("i")):null,
   hit?div("verdictFlash"):null,
-  hit?div("gradeStamp",txt("b","2.0"),txt("span",label,label.length>15?"longVerdict":"")):null
+  special||(label?div("gradeStamp",txt("b","2.0"),txt("span",label,label.length>15?"longVerdict":"")):null)
  );
 }
 function voteBoard(round,b,w,change,answers){
