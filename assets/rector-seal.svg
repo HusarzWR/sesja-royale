@@ -1,0 +1,35 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+ <defs>
+  <linearGradient id="gold" x2=".78" y2="1">
+   <stop stop-color="#fffad4"/><stop offset=".22" stop-color="#f8be53"/><stop offset=".39" stop-color="#a85412"/><stop offset=".53" stop-color="#fff8b6"/><stop offset=".68" stop-color="#ec932c"/><stop offset=".89" stop-color="#ffeda0"/><stop offset="1" stop-color="#98521d"/>
+  </linearGradient>
+  <radialGradient id="wax"><stop stop-color="#a72927"/><stop offset=".8" stop-color="#580819"/><stop offset="1" stop-color="#2a0513"/></radialGradient>
+  <path id="top" d="M56 200a144 144 0 0 1 288 0"/>
+  <path id="bottom" d="M32 200a168 168 0 0 0 336 0"/>
+  <g id="laurel" fill="url(#gold)">
+   <path d="M199 302Q89 279 102 172Q94 281 199 297"/>
+   <g transform="rotate(0 200 200)"><path d="M181 296Q157 296 151 268Q177 276 181 296M181 297Q161 316 136 297Q156 289 181 297"/></g>
+<g transform="rotate(12 200 200)"><path d="M181 296Q157 296 151 268Q177 276 181 296M181 297Q161 316 136 297Q156 289 181 297"/></g>
+<g transform="rotate(24 200 200)"><path d="M181 296Q157 296 151 268Q177 276 181 296M181 297Q161 316 136 297Q156 289 181 297"/></g>
+<g transform="rotate(36 200 200)"><path d="M181 296Q157 296 151 268Q177 276 181 296M181 297Q161 316 136 297Q156 289 181 297"/></g>
+<g transform="rotate(48 200 200)"><path d="M181 296Q157 296 151 268Q177 276 181 296M181 297Q161 316 136 297Q156 289 181 297"/></g>
+<g transform="rotate(60 200 200)"><path d="M181 296Q157 296 151 268Q177 276 181 296M181 297Q161 316 136 297Q156 289 181 297"/></g>
+<g transform="rotate(72 200 200)"><path d="M181 296Q157 296 151 268Q177 276 181 296M181 297Q161 316 136 297Q156 289 181 297"/></g>
+<g transform="rotate(84 200 200)"><path d="M181 296Q157 296 151 268Q177 276 181 296M181 297Q161 316 136 297Q156 289 181 297"/></g>
+  </g>
+ </defs>
+ <circle cx="200" cy="200" r="196" fill="url(#gold)"/>
+ <circle cx="200" cy="200" r="183" fill="url(#wax)" stroke="#521621" stroke-width="4"/>
+ <g fill="none" stroke="url(#gold)">
+  <circle cx="200" cy="200" r="179" stroke-width="5" stroke-dasharray="2 5"/>
+  <circle cx="200" cy="200" r="133" stroke-width="4"/>
+  <circle cx="200" cy="200" r="126"/>
+ </g>
+ <g fill="#ffe490" font-family="DejaVu Serif,serif" text-anchor="middle" font-weight="bold">
+  <text font-size="24" letter-spacing="2"><textPath xlink:href="#top" startOffset="50%">POLITECHNIKA BIAŁOSTOCKA</textPath></text>
+  <text font-size="26" letter-spacing="6"><textPath xlink:href="#bottom" startOffset="50%">SESJA ROYALE</textPath></text>
+ </g>
+ <use xlink:href="#laurel"/><use xlink:href="#laurel" transform="translate(400 0) scale(-1 1)"/>
+ <path fill="url(#gold)" d="M200 86L206 110 226 118 206 124 200 148 194 124 174 118 194 110Z M49 221l9 13-9 13-9-13ZM351 221l9 13-9 13-9-13Z"/>
+ <text x="200" y="238" text-anchor="middle" font-family="DejaVu Serif,serif" font-size="103" font-weight="bold" letter-spacing="-7" stroke="#481422" stroke-width="2" fill="url(#gold)">PB</text>
+</svg>

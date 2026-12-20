@@ -1,0 +1,51 @@
+dialog.rector{position:fixed;inset:0;margin:auto;padding:0;border:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;overflow:hidden;background:transparent;color:#fff4d2;text-align:center;font-family:Georgia,serif}
+.rector::backdrop{background:#070312eb;animation:rcDim .62s both}
+.rector *{box-sizing:border-box}
+.rector button{cursor:pointer;color:#ffe9b0;background:#160916d9;border:1px solid #d5ab61;border-radius:32px;padding:10px 19px;font:600 14px system-ui}
+.rector .rcSkip{position:absolute;right:4%;top:max(14px,env(safe-area-inset-top));z-index:4;font-size:12px}
+.rcMenu:not([hidden]){display:grid;place-content:center;justify-items:center;position:absolute;inset:0;background:radial-gradient(ellipse,#521a29,#090511 73%)}
+.rector strong{color:#ffd47d;text-transform:uppercase;font:700 clamp(11px,1.8vmin,16px) system-ui;letter-spacing:.22em}
+.rcMenu h2{color:#fff3ca;font:normal clamp(27px,6vw,66px) Georgia,serif;margin:14px 0 32px}
+.rcMenu button:disabled{opacity:.55}
+.rcBeam,.rcDust,.rcArt,.rcWords,.rcSeal{position:absolute;opacity:0;pointer-events:none}
+.rcBeam{inset:0;background:radial-gradient(ellipse 32% 80% at 50% 0%,#ffffdb 0%,#ffc5548c 36%,transparent 100%),linear-gradient(90deg,transparent 12%,#faaa2655 50%,transparent 88%);clip-path:polygon(47% 0,53% 0,95% 100%,5% 100%);filter:blur(8px)}
+.rcDust{inset:-10% 0;background-image:radial-gradient(circle,#fffbd7 1px,transparent 2px),radial-gradient(circle,#ffbb4a 1px,transparent 1.7px);background-size:89px 113px,137px 97px;mask-image:radial-gradient(ellipse,#000,transparent 74%)}
+.rcArt{inset:0;background:#090511}
+.rcArt img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 14%}
+.rcArt:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 38%,#0b041430 51%,#0b0315ee 78%,#080312),radial-gradient(ellipse,transparent 46%,#0b041465)}
+.rcSeal{width:min(54vw,46vh);top:46%;left:50%;filter:drop-shadow(0 0 20px #ffc44d88)}
+.rcWords{bottom:6%;width:100%;padding:0 12px;text-shadow:0 2px 6px #000}
+.rcWords p{font:italic clamp(18px,3.8vmin,38px)/1.16 Georgia,serif;color:#fff5da;margin:1.6vh auto 0;text-wrap:balance}
+.rcWords p+p{font:700 clamp(23px,5.3vmin,56px)/1.08 Georgia,serif;color:#ffde8d;min-height:1.1em}
+.rcWords p:not(:empty){animation:rcRise .34s both}
+.rcPlaying .rcBeam{animation:rcDim .72s .24s both}
+.rcPlaying .rcDust{animation:rcFloat 3s .25s both}
+.rcPlaying .rcSeal{animation:rcStrike 1.36s .74s both}
+.rcPlaying .rcArt{animation:rcDim .75s 1.45s both}
+.rcPlaying .rcWords{animation:rcRise .45s 1.85s both}
+.rcExit,.rcExit::backdrop{animation:rcDim .42s reverse both!important}
+@keyframes rcDim{from{opacity:0}to{opacity:1}}
+@keyframes rcRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes rcFloat{0%,100%{opacity:0}35%,65%{opacity:.87}to{transform:translateY(-13%)}}
+@keyframes rcStrike{
+ 0%{opacity:0;transform:translate(-50%,-50%) scale(2.2) rotate(-35deg)}
+ 25%{opacity:1;transform:translate(-50%,-50%) scale(.91) rotate(4deg)}
+ 36%,68%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+ 100%{opacity:0;transform:translate(-50%,-50%) scale(.65)}
+}
+@media(max-aspect-ratio:1/1){
+ .rcArt img{height:74%;object-position:center top}
+ .rcArt:after{background:linear-gradient(transparent 40%,#090511 74%)}
+ .rcWords{bottom:9%}
+ .rcWords p+p{min-height:2.2em}
+}
+@media(max-height:480px){
+ .rcWords{bottom:3%}
+ .rcWords p{font-size:16px}
+ .rcWords p+p{font-size:21px}
+ .rcArt img{object-position:50% 12%}
+}
+@media(prefers-reduced-motion:reduce){
+ .rector *,.rector::backdrop{transform:none!important}
+ .rector .rcSeal{translate:-50% -50%}
+}
