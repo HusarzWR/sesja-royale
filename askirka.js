@@ -127,7 +127,7 @@
    }
    if(phase===5){
     const say=(i)=>{
-     const text=lines[choice][i];
+     const text=choice[i];
      d.querySelector(i?".aaSpeech b":".aaSpeech p").textContent=text;
      const voice=synth?.getVoices().find(v=>/^pl(-|_|$)/i.test(v.lang));
      if(!voice||!window.SpeechSynthesisUtterance||(!speaking&&(synth.speaking||synth.pending)))return;
@@ -140,7 +140,7 @@
    }
   });
  }
- function aftermath(result,trio){
+ function aftermath(result){
   return new Promise(resolve=>{
    const d=document.createElement("dialog");
    d.className="askirka azResult";
@@ -153,45 +153,16 @@
    d.oncancel=()=>{d.returnValue="skip"};
    d.onclose=()=>{timers.forEach(clearTimeout);d.remove();resolve(!!d.returnValue)};
    document.body.append(d);d.showModal();
-   const won=result?.win;
-   panel.innerHTML=won?"<small>✓ PROCEDURA ZAKOŃCZONA POMYŚLNIE</small><h2>Obiekt A-194 zneutralizowany</h2>Dziękujemy za współpracę.":"<small>⚠ PROCEDURA "+(result?"NIEUDANA":"POMINIĘTA")+"</small><h2>Wzrost mocy obiektu<br>+1940%</h2>";
-   if(!won)panel.classList.add("azDanger");
-   if(result?.earned){
+   panel.innerHTML=result.win?"<small>✓ PROTOKÓŁ ZERO</small><h2>Askirka zneutralizowany</h2>":"<small>ETAP "+result.stage+" Z 3</small><h2>Neutralizacja nieudana</h2>";
+   if(!result.win)panel.classList.add("azDanger");
+   if(result.earned){
     const badge=document.createElement("p");badge.textContent="🏅 "+result.earned;panel.append(badge);
    }
-   if(won)later(2200,()=>{
-    panel.classList.add("azDanger");
-    panel.innerHTML="<small>BŁĄD / A-194</small><h2>Zneutralizowano niewłaściwego wykładowcę.</h2>";
-   });
-   const at=won?4400:2600;
-   later(at,()=>{
-    panel.className="azFake";
-    panel.inert=true;
-    panel.innerHTML="<small>⚡ SESJA ROYALE / PRZYWRACANIE SYSTEMU</small><div></div>";
-    const cards=trio.map(id=>{
-     const card=document.createElement("article");
-     card.innerHTML="<img alt=''><b></b><span>BEST　 WORST</span>";
-     card.querySelector("img").src=window.SR_PORTRAITS[id];
-     card.querySelector("b").textContent=NAMES[id];
-     panel.querySelector("div").append(card);return card;
-    });
-    later(1050,()=>{
-     cards.forEach(card=>{
-      card.querySelector("img").src=avatar;
-      card.querySelector("b").textContent="АСКИРКА";
-      card.querySelector("span").textContent="ДА　　ДА";
-     });
-     panel.classList.add("azTaken");
-    });
-   });
-   later(at+3000,()=>{
-    panel.className="azDark";
-    panel.innerHTML="<small>ON JUŻ TU JEST.</small><h2>Myśleliście, że to takie proste?</h2>";
-   });
-   later(at+5350,()=>d.close());
+   later(result.win?2400:1800,()=>d.classList.add("azQuiet"));
+   later(result.win?3550:2400,()=>d.close());
   });
  }
- async function story(stage,{demo=false,user=null,trio=[5,1,14],game,choice,quick=false}={}){
+ async function story(stage,{demo=false,user=null,game,choice,quick=false}={}){
   if(!document.createElement("dialog").showModal)return;
   if(stage===1){
    if(!await scene(1))await scene(2);
@@ -199,14 +170,15 @@
   }
   if(!quick&&(await scene(3)||await scene(4)))return;
   const result=await window.A194.game(game??window.A194.random(),{demo,user});
-  if(await aftermath(result,trio))return;
-  if(!await scene(5,choice??Math.floor(Math.random()*lines.length)))await scene(7);
+  if(result&&await aftermath(result))return;
+  const speech=result?.win?["Zneutralizowany?", "Mnie nie da się pokonać."]:lines[choice??Math.floor(Math.random()*lines.length)];
+  if(!await scene(5,speech))await scene(7);
  }
  window.askirkaScene=story;
  if(!new URLSearchParams(location.search).has("askirka")||document.querySelector("dialog[open]"))return;
  const menu=document.createElement("dialog");
  menu.className="askirka aaMenu";
- menu.innerHTML='<section><small>A-194 / PODGLĄD BEZ ZAPISU</small><h2>Protokół Zero</h2><label>Minigra<select><option>Losowa · 20% każda</option></select></label><label>Przemowa<select><option>Losowa</option></select></label></section><button type="button">Do gry ✕</button>';
+ menu.innerHTML='<section><small>A-194 / PODGLĄD BEZ ZAPISU</small><h2>Protokół Zero</h2><label>Minigra<select><option>Losowa · 20% każda</option></select></label><label>Przemowa po porażce lub pominięciu<select><option>Losowa</option></select></label></section><button type="button">Do gry ✕</button>';
  const [games,quotes]=menu.querySelectorAll("select");
  window.A194.names.forEach(name=>games.add(new Option(name)));
  lines.forEach(parts=>quotes.add(new Option(parts.join(" "))));

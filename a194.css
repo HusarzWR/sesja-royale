@@ -52,18 +52,22 @@ dialog.aa7{background:black;overflow:hidden}
 .aa5 .aaReveal{animation-delay:0s,8.7s}
 .aa3 p{animation-delay:2.1s}
 .azResult .azDanger{color:#ff755f}
-.azResult .azFake>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:20px}
-.azFake article{background:#20142f;border:1px solid #b19869;border-radius:10px;padding:6px;color:#fce6bd;font:700 clamp(10px,3vw,18px) system-ui;overflow-wrap:anywhere}
-.azFake img{width:100%;display:block}
-.azFake span{display:block;margin:10px 0;color:#83eccf}
-.azTaken article{animation:aaGhost 2s both}
-dialog.azResult:has(.azDark){background:black}
-.azDark{color:white;animation:aaOn .7s both}
+dialog.azResult{background:#010405}
+.azResult section:not(.azDanger) h2,.azPassed footer{color:#83eccf}
+.azResult section,.azResult header{transition:opacity .55s}
+.azQuiet section,.azQuiet header{opacity:0}
+.azStages{display:flex;gap:6px;margin:6px 0;font:700 13px/1.5 monospace;text-align:center}
+.azStages>*{flex:1;background:#0e1518;color:#899698;border-bottom:2px solid currentColor}
+.azStages strong{color:#ffc464;background:#392a16}
+.azStages b,.azPassed .azStages strong{color:#83eccf;background:#103930}
+.azZone input[type=range]{appearance:none;border:0;border-radius:0;background:linear-gradient(to right,#526065 calc(50% - var(--band)),#4df3a9 0 calc(50% + var(--band)),#526065 0) center/100% 9px no-repeat}
+.azZone input::-webkit-slider-thumb{appearance:none;width:18px;height:24px;border:2px solid #181a20;border-radius:5px;background:#ffe4a3}
+.azZone input::-moz-range-thumb{width:16px;height:22px;border:2px solid #181a20;border-radius:5px;background:#ffe4a3}
 @media(prefers-reduced-motion:reduce){.azVisitor{transform:translateX(-50%)}}
 @media(max-height:520px) and (orientation:landscape){
  .azPlate{display:grid;grid-template-columns:36% 1fr;gap:4px 12px;padding:6px}
  .azPlate>*{grid-column:1}
- .azZone{grid-column:2;grid-row:1/6;align-self:center;gap:4px}
+ .azZone{grid-column:2;grid-row:1/7;align-self:center;gap:4px}
  .azReadout{flex-wrap:wrap}
  .azReadout h2{margin:4px 0}
  .azConsole header{letter-spacing:0;font-size:10px}
