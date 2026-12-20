@@ -7,8 +7,8 @@ window.LastShift=(()=>{
  const cache=new Map();
  function read(k){try{return localStorage.getItem(k)??cache.get(k)}catch{return cache.get(k)}}
  function save(k,v){cache.set(k,v);try{localStorage.setItem(k,v)}catch{}}
- const id=s=>"sr.shift.run."+(s.runId??s.missionId);
- const key=u=>"sr.shift.medals."+JSON.stringify(u||null);
+ const id=s=>"sr.release1.shift.run."+(s.runId??s.missionId);
+ const key=u=>"sr.release1.shift.medals."+JSON.stringify(u||null);
  function collection(u){
   const box=document.createElement("details"),got=read(key(u))||"";
   box.className="azCollection";

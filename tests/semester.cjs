@@ -45,6 +45,7 @@ const tick=()=>{now+=50;frame(now)}
  click("Semestr 2");click("Start");assert.equal(s.r.semester,2)
  s.r.ects=s.r.nextXP;tick();main().children[0].onclick();assert.equal(s.r.perks.reduce((a,b)=>a+b),1)
  s.r.hp=0;tick();click("Warunek");click("Wznów");assert(s.r.used)
- s.r.hp=0;tick();click("Zakończ");assert.equal(JSON.parse(save['sr.endless.1.["guest","local"]']).run,null)
+ s.r.hp=0;tick();click("Zakończ");assert.equal(JSON.parse(save['sr.release1.endless.["guest","local"]']).run,null)
  console.log('20s mini, access, save/resume, shop, 2nd semester, draft, revival, death OK')
 })()
+

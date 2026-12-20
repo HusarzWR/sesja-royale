@@ -4,8 +4,8 @@ Statyczny interfejs bez bibliotek zewnętrznych. GitHub Pages: Settings → Page
 
 ## Wydanie 6.1
 
-- [Gra](https://husarzwr.github.io/sesja-royale/index.html?v=6.1.1)
-- [Podgląd portretów bez głosowania](https://husarzwr.github.io/sesja-royale/index.html?portrety&v=6.1.1)
+- [Gra](https://husarzwr.github.io/sesja-royale/index.html?v=6.1.3)
+- [Podgląd portretów bez głosowania](https://husarzwr.github.io/sesja-royale/index.html?portrety&v=6.1.3)
 
 Komplet 20 portretów znajduje się w `assets/characters/`. Po publikacji otwórz podgląd w nowej karcie. Sprawdź 20/20, podpisy, obie przemiany oraz przycisk kontroli układu. Brak pliku uruchamia szary portret zastępczy, a w razie awarii obu obrazków pozostaje skrót nazwiska. Podgląd nie wysyła głosów.
 

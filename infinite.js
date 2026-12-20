@@ -3,7 +3,7 @@ window.Infinite=(()=>{
  const T=window.Term,cache=new Map();
  function get(k){if(cache.has(k))return cache.get(k);try{return JSON.parse(localStorage.getItem(k))}catch{return cache.get(k)}}
  function put(k,v){try{localStorage.setItem(k,JSON.stringify(v));cache.delete(k);return true}catch{cache.set(k,v);return false}}
- const proofKey="sr.flight.classic";
+ const proofKey="sr.release1.flight.classic";
  function unlock(run,variants){put(proofKey,{runId:run.runId,runToken:run.runToken,variants})}
  function access(a,pending){
   const proof=get(proofKey)||pending?.run;
@@ -77,7 +77,7 @@ window.Infinite=(()=>{
    page("<h3>Sprawdzam zaliczenie klasyka…</h3>");
    try{
     info=await request(account,proof);if(!dlg.open)return;if(info.locked)return gate();
-    key="sr.endless.1."+JSON.stringify(info.profile?["account",info.alias]:["guest","local"]);
+    key="sr.release1.endless."+JSON.stringify(info.profile?["account",info.alias]:["guest","local"]);
     state=get(key)||{best:null,run:null,arsenal:[],played:0};
     r=state.run;s=null;home()
    }catch{page("<p>Nie udało się potwierdzić wyniku. Sprawdź połączenie. Postęp zostaje na urządzeniu.</p>");btn("Ponów",check)}

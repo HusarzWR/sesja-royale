@@ -28,7 +28,7 @@ const MILESTONES={
   "80":{"title":"🔥 FINAL BOSS","text":"Pozostało ostatnie starcie."}
 };
 const API="https://xpukolsfjypczycqzjjp.supabase.co/functions/v1/ascension";
-const KEY="sr4.season01.";
+const KEY="sr.release1.main.";
 const CATEGORIES=[
   ["class","◆ Klasy gracza",10],
   ["general","⚡ Osiągnięcia ogólne",37],
@@ -1488,7 +1488,7 @@ function renderLeaderboard(){
 
 function render(){
   if(evolutionFrame)return;
-  const shell=div("shell",el("header",{class:"top"},txt("span","⚡ SR // CONTROL"),txt("span","SEASON 01 · 6.1.1")));
+  const shell=div("shell",el("header",{class:"top"},txt("span","⚡ SR // CONTROL"),txt("span","SEASON 01 · 6.1.3")));
   if(error)shell.append(el("div",{class:"error",role:"alert"},error));
   if(notice)shell.append(txt("p",notice,"status"));
   switch(view){
