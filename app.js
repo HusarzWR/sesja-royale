@@ -69,18 +69,19 @@ async function next(){
 }
 // Reconstruct the same evolution on resume without changing saved answers or rewards.
 const BUTRYM_AVATAR="./assets/characters/gagan-butrym.webp";
-const BUTRYM_CHANCES=[0,0,0,0,.05,.10,.20,.35,.50,.75,1];
+const BUTRYM_CHANCES=[0,0,0,0,.10,.20,.40,.65,1];
 function butrymThreshold(key){
  // Stable independent-looking draws for each run, including synced Bounty missions.
  let seed=2166136261;
  for(const ch of String(key))seed=Math.imul(seed^ch.charCodeAt(0),16777619);
- for(let n=4;n<10;n++){
+ const guaranteed=BUTRYM_CHANCES.length-1;
+ for(let n=4;n<guaranteed;n++){
   let t=seed=(seed+0x6D2B79F5)|0;
   t=Math.imul(t^(t>>>15),t|1);
   t^=t+Math.imul(t^(t>>>7),t|61);
   if(((t^(t>>>14))>>>0)/4294967296<BUTRYM_CHANCES[n])return n;
  }
- return 10;
+ return guaranteed;
 }
 function gaganCount(answers){return answers.filter(pair=>pair[1]===5).length}
 // Find the exact new Gagan vote even if Auto-Pilot returned several rounds.
@@ -206,8 +207,8 @@ function personalWorst(id){
 function mutationHint(n){
  if(n<4)return null;
  return el("div",{class:"mutationHint","aria-hidden":"true"},
-  n>=8?el("img",{src:BUTRYM_AVATAR,alt:""}):null,
-  n>=6?txt("b","Wykryto niestabilność genetyczną"):null);
+  n>=7?el("img",{src:BUTRYM_AVATAR,alt:""}):null,
+  n>=5?txt("b","Wykryto niestabilność genetyczną"):null);
 }
 function worstEffect(id,count,hit,evolved){
  const special=hit?personalWorst(id):null;
@@ -236,7 +237,7 @@ function voteBoard(round,b,w,change,answers,key){
    const evolved=id===5&&transformed;
    const status=state==="best"?"✓ BEST":state==="worst"?"✓ WORST":state==="neutral"?"NEUTRAL":"WYBIERZ";
    return el("article",{class:"voteCard voteCard-"+state+(evolved?" butrym":"")+(visualVote?.id===id&&state===visualVote.role?" energyHit":""),"data-energy":String(id),"aria-label":NAMES[id]+" — "+status},
-    div("energyPortrait",portrait(id,true,evolved),id===5&&!evolved&&worstHit&&w===5?mutationHint(worstCount):null,state==="best"?div("powerRings",el("i"),el("i"),el("i"),visualVote?.id===id&&visualVote.role==="best"?el("div",{class:"comicPower","aria-hidden":"true"},[0,1,2,3,4,5,6,8,9,10,11,12,13,14,15,17,18,19].includes(id)?el("img",{class:"drawnPower",src:"./powers/power-"+id+".svg?v=9",alt:""}):null,el("span",{class:"powerSatellite a"},["💧","⚡","⚡","💥","01","🔥","⚡","✨","✦","✦","⚙️","✦","⚡","🍃",")))","⚡","✴","🫧","⚙️","👊"][id]),el("span",{class:"powerSatellite b"},["💧","⚡","⚡","💥","01","🔥","⚡","✨","✦","✦","⚙️","✦","⚡","🍃",")))","⚡","✴","🫧","⚙️","👊"][id])):null):state==="worst"?worstEffect(id,worstCount,worstHit,evolved):null),txt("b",evolved?"Gagan · forma butrymska":NAMES[id],"voteName"),txt("span",status,"voteStatus"),
+    div("energyPortrait",portrait(id,true,evolved),id===5&&!evolved&&worstHit&&w===5?mutationHint(worstCount):null,state==="best"?div("powerRings",el("i"),el("i"),el("i"),visualVote?.id===id&&visualVote.role==="best"?el("div",{class:"comicPower","aria-hidden":"true"},[0,1,2,3,4,5,6,8,9,10,11,12,13,14,15,17,18,19].includes(id)?el("img",{class:"drawnPower",src:evolved?"./powers/butrym-engine.svg":"./powers/power-"+id+".svg?v=9",alt:""}):null,el("span",{class:"powerSatellite a"},["💧","⚡","⚡","💥","01","🔥","⚡","✨","✦","✦","⚙️","✦","⚡","🍃",")))","⚡","✴","🫧","⚙️","👊"][id]),el("span",{class:"powerSatellite b"},["💧","⚡","⚡","💥","01","🔥","⚡","✨","✦","✦","⚙️","✦","⚡","🍃",")))","⚡","✴","🫧","⚙️","👊"][id])):null):state==="worst"?worstEffect(id,worstCount,worstHit,evolved):null),txt("b",evolved?"Gagan · forma butrymska":NAMES[id],"voteName"),txt("span",status,"voteStatus"),
     div("voteActions",roleButton(id,"best",id===b),roleButton(id,"worst",id===w)))
   })),
   el("p",{class:"voteHint",role:"status","aria-live":"polite"},complete?"Gotowe — trzecia postać pozostaje neutralna.":b!==null?"Wybierz WORST.":w!==null?"Wybierz BEST.":"Wybierz BEST i WORST na dwóch różnych kartach.")

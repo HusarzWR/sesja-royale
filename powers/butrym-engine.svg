@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 220">
+<title>Silniki cieplne — Gagan w formie butrymskiej</title>
+<defs>
+ <linearGradient id="steel" x2="0" y2="1"><stop stop-color="#fff5c5"/><stop offset=".34" stop-color="#afb8ce"/><stop offset="1" stop-color="#465064"/></linearGradient>
+ <linearGradient id="heat" x2="0" y2="1"><stop stop-color="#ffec7c"/><stop offset=".36" stop-color="#ff6200"/><stop offset="1" stop-color="#a61108"/></linearGradient>
+</defs>
+<g stroke="#210f17" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+ <path fill="none" stroke-width="21" d="M56 59H30Q12 59 12 41V29M184 59H210Q228 59 228 41V29"/>
+ <path fill="none" stroke="url(#steel)" stroke-width="11" d="M56 59H30Q12 59 12 41V29M184 59H210Q228 59 228 41V29"/>
+ <rect x="22" y="130" width="196" height="67" rx="22" fill="#613127" stroke="#ffae30"/>
+ <path d="M118 33V142" stroke-width="24" stroke="#422733"/>
+ <g transform="translate(68 0)">
+  <rect x="-39" y="22" width="78" height="120" rx="9" fill="#261b27" stroke="#ffc65d"/>
+  <rect x="-29" y="31" width="58" height="98" fill="url(#heat)" stroke="none"/>
+  <path fill="#fff496" stroke="none" d="M-25 34H25V57L17 48 10 69 2 43 -9 63 -14 46 -25 55Z">
+   <animate attributeName="opacity" values=".1;1;.1" dur=".52s" repeatCount="indefinite"/>
+  </path>
+  <rect x="-44" y="16" width="88" height="20" rx="6" fill="url(#steel)"/>
+  <path d="M-9 16V6H9V16" fill="#ffb01c"/>
+  <circle cy="166" r="41" fill="#3c2230" stroke="#ffbb40"/>
+  <g transform="translate(0 166)">
+   <g transform="rotate(0)">
+    <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur=".52s" repeatCount="indefinite"/>
+    <circle r="33" fill="none" stroke="url(#steel)" stroke-width="7"/>
+    <path d="M0 -30V30M-30 0H30" stroke="#dc8821" stroke-width="10"/>
+    <circle r="11" fill="#ffbf3e"/>
+   </g>
+  </g>
+  <g transform="translate(0 77)">
+   <animateTransform attributeName="transform" type="translate" values="0 77;0 77.82;0 80.19;0 83.87;0 88.46;0 93.53;0 98.63;0 103.37;0 107.46;0 110.74;0 113.1;0 114.53;0 115;0 114.53;0 113.1;0 110.74;0 107.46;0 103.37;0 98.63;0 93.53;0 88.46;0 83.87;0 80.19;0 77.82;0 77" dur=".52s" repeatCount="indefinite"/>
+   <g>
+    <animateTransform attributeName="transform" type="rotate" values="0;-4.03;-7.8;-11.07;-13.6;-15.2;-15.75;-15.2;-13.6;-11.07;-7.8;-4.03;0;4.03;7.8;11.07;13.6;15.2;15.75;15.2;13.6;11.07;7.8;4.03;0" dur=".52s" repeatCount="indefinite"/>
+    <path fill="url(#steel)" d="M-7 0H7L10 70H-10Z"/>
+    <circle cy="70" r="11" fill="#ffda54"/>
+   </g>
+   <rect x="-29" y="-19" width="58" height="30" rx="4" fill="url(#steel)"/>
+   <path d="M-28 -10H28" stroke-width="4"/>
+   <circle r="6" fill="#ffd46d" stroke-width="3"/>
+  </g>
+ </g>
+ <g transform="translate(172 0)">
+  <rect x="-39" y="22" width="78" height="120" rx="9" fill="#261b27" stroke="#ffc65d"/>
+  <rect x="-29" y="31" width="58" height="98" fill="url(#heat)" stroke="none"/>
+  <path fill="#fff496" stroke="none" d="M-25 34H25V57L17 48 10 69 2 43 -9 63 -14 46 -25 55Z">
+   <animate attributeName="opacity" values="1;.1;1" dur=".52s" repeatCount="indefinite"/>
+  </path>
+  <rect x="-44" y="16" width="88" height="20" rx="6" fill="url(#steel)"/>
+  <path d="M-9 16V6H9V16" fill="#ffb01c"/>
+  <circle cy="166" r="41" fill="#3c2230" stroke="#ffbb40"/>
+  <g transform="translate(0 166)">
+   <g transform="rotate(180)">
+    <animateTransform attributeName="transform" type="rotate" from="180" to="540" dur=".52s" repeatCount="indefinite"/>
+    <circle r="33" fill="none" stroke="url(#steel)" stroke-width="7"/>
+    <path d="M0 -30V30M-30 0H30" stroke="#dc8821" stroke-width="10"/>
+    <circle r="11" fill="#ffbf3e"/>
+   </g>
+  </g>
+  <g transform="translate(0 115)">
+   <animateTransform attributeName="transform" type="translate" values="0 115;0 114.53;0 113.1;0 110.74;0 107.46;0 103.37;0 98.63;0 93.53;0 88.46;0 83.87;0 80.19;0 77.82;0 77;0 77.82;0 80.19;0 83.87;0 88.46;0 93.53;0 98.63;0 103.37;0 107.46;0 110.74;0 113.1;0 114.53;0 115" dur=".52s" repeatCount="indefinite"/>
+   <g>
+    <animateTransform attributeName="transform" type="rotate" values="0;4.03;7.8;11.07;13.6;15.2;15.75;15.2;13.6;11.07;7.8;4.03;0;-4.03;-7.8;-11.07;-13.6;-15.2;-15.75;-15.2;-13.6;-11.07;-7.8;-4.03;0" dur=".52s" repeatCount="indefinite"/>
+    <path fill="url(#steel)" d="M-7 0H7L10 70H-10Z"/>
+    <circle cy="70" r="11" fill="#ffda54"/>
+   </g>
+   <rect x="-29" y="-19" width="58" height="30" rx="4" fill="url(#steel)"/>
+   <path d="M-28 -10H28" stroke-width="4"/>
+   <circle r="6" fill="#ffd46d" stroke-width="3"/>
+  </g>
+ </g>
+</g>
+</svg>
