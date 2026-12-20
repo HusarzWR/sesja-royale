@@ -360,7 +360,7 @@
 .contractList{display:grid;gap:8px}.contract{display:grid;gap:9px;padding:13px;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--card)}
 .contractHeading,.focusResult{display:flex;align-items:center;gap:9px}.contractText{display:grid;gap:4px;flex:1;min-width:0}.contractText small{font-size:12px;color:var(--muted-foreground)}.contractRule{font-size:12px!important;color:var(--muted-foreground)}
 .portrait{position:relative;width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;overflow:hidden;border:1px solid #9a7649;border-radius:8px;background:#30251d;color:var(--primary)}
-.portraitLarge{width:45px;height:45px;flex-basis:45px}.portraitFallback{font-family:var(--font-family-monospace);font-size:11px;font-weight:600;letter-spacing:.02em}.portrait img{position:absolute;width:100%;height:100%;object-fit:cover}.portraitFallback[hidden]{display:none}
+.portraitLarge{width:45px;height:45px;flex-basis:45px}.portraitFallback{font-family:var(--font-family-monospace);font-size:11px;font-weight:600;letter-spacing:.02em}.portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.portraitFallback[hidden]{display:none}
 .choiceLabel{display:flex;align-items:center;gap:10px;width:100%;text-align:left}.selectionTick{margin-left:auto;font-weight:800}.pick{min-height:54px}.pick.bestSelected .portrait{border-color:#171411}.pick.worstSelected .portrait{border-color:#e58176}
 .missionStrip{display:grid;gap:4px;border-left:3px solid var(--primary);padding:10px 12px;background:var(--card)}.missionStrip small{color:var(--muted-foreground);font-size:11px}
 .bountyResult{display:grid;text-align:center;gap:8px;justify-items:center;padding:20px;border-radius:var(--radius-lg);background:#292119;border:1px solid var(--border)}
@@ -587,11 +587,6 @@ dialog.gaganFilm{width:min(94vw,630px);max-width:96vw;max-height:96dvh;margin:au
 dialog.gaganFilm[open]{animation:gaganEntrance .52s 1.33s both}
 @keyframes gaganBlackout{from{background:transparent}to{background:#030106fa}}
 @keyframes gaganEntrance{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
-.mutationHint{position:absolute;inset:0;z-index:6;pointer-events:none;container-type:inline-size}
-.mutationHint img{width:100%;height:100%;object-fit:contain;animation:mutationFace 1.15s both}
-.mutationHint b{position:absolute;bottom:0;left:0;width:100%;padding:4% 1%;color:#ffe49e;background:#350419ed;font:800 9cqw/1.1 system-ui;animation:mutationFace 1.7s .78s both}
-@keyframes mutationFace{0%,100%{opacity:0}18%,76%{opacity:1}}
-.voteCard-worst.energyHit:has(.mutationHint) .energyPortrait{animation:srShake .23s 2}
 .voteCard.butrym{border-color:#ff8f33;box-shadow:0 0 15px #fd621449}
 .butrym .voteName{color:#ffd184}
 .voteCard.butrym{--energy:#ff9427}
@@ -606,6 +601,32 @@ dialog.gaganFilm[open]{animation:gaganEntrance .52s 1.33s both}
 }
 @keyframes butrymRift{from{opacity:0;transform:scale(1.7)}25%{opacity:1}to{opacity:0;transform:scale(.45) rotate(65deg)}}
 @media(prefers-reduced-motion:reduce){
- dialog.gaganFilm[open],.gaganFilm[open]::backdrop,.voteCard-worst.energyHit:has(.mutationHint) .energyPortrait{animation:none}
- .mutationHint,.butrym.voteCard-worst.energyHit .energyPortrait:after{display:none}
+ dialog.gaganFilm[open],.gaganFilm[open]::backdrop{animation:none}
+ .butrym.voteCard-worst.energyHit .energyPortrait:after{display:none}
+}
+
+/* Ballots: equal frame sizes even while artwork is loading. */
+.portrait img[hidden]{display:block;visibility:hidden}
+.voteCard{grid-template-columns:minmax(0,1fr)}
+.voteCard .energyPortrait{width:100%;min-width:0;aspect-ratio:1;isolation:isolate}
+.energyPortrait>.portrait{position:absolute;inset:0;height:100%}
+.voteName{hyphens:none;text-wrap:balance;letter-spacing:0}
+.voteStatus{min-width:0}
+.voteRole{letter-spacing:0}
+.rankedBoard .voteCard:is(.butrym,.absolute):is(.voteCard-idle,.voteCard-neutral){
+ border-color:var(--border);box-shadow:none
+}
+.rankedBoard .voteCard:is(.butrym,.absolute) .voteName{color:inherit}
+.rankedBoard .voteCard.absolute .energyPortrait{animation:none;border-radius:8px}
+.rankedBoard .voteCard.absolute .energyPortrait:before,
+.rankedBoard .voteCard.absolute .energyPortrait:after{display:none}
+.extraBadges{padding:12px}
+.extraBadges>summary{cursor:pointer}
+@media(max-width:420px){
+ .voteCard .voteName{font:700 clamp(10px,2.85vw,12px)/1.2 system-ui,sans-serif}
+ .voteStatus{font-size:9px}
+}
+@media(max-width:374px){
+ .voteCard .voteActions{grid-template-columns:1fr;gap:4px}
+ .voteRole{font-size:11px}
 }

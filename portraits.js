@@ -8,7 +8,7 @@ window.SR_PORTRAITS = Object.freeze({
   "4": "./assets/characters/forenc.webp",
   "5": "./assets/characters/gagan.webp",
   "6": "./assets/characters/holdynski.webp",
-  "7": "./assets/characters/domyslny_mezczyzna.webp",
+  "7": "./assets/characters/idzkowski.webp",
   "8": "./assets/characters/kusy.webp",
   "9": "./assets/characters/lukaszewicz.webp",
   "10": "./assets/characters/monkos.webp",
@@ -17,7 +17,7 @@ window.SR_PORTRAITS = Object.freeze({
   "13": "./assets/characters/rusak.webp",
   "14": "./assets/characters/skibko.webp",
   "15": "./assets/characters/sobolewski.webp",
-  "16": "./assets/characters/domyslny_mezczyzna.webp",
+  "16": "./assets/characters/steczkowski.webp",
   "17": "./assets/characters/swislocka.webp",
   "18": "./assets/characters/zareba.webp",
   "19": "./assets/characters/karateka.webp"

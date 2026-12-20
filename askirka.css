@@ -94,16 +94,16 @@ dialog.aa4{background:#000;overflow:hidden;animation:aaOn 2.1s both}
 .aa5 .aaSpeech{position:relative;text-shadow:0 1px 6px black}
 .aa5:before,.aa5:after{content:"";position:absolute;inset:0 0 auto;height:6vh;background:black;border-bottom:1px solid #222}
 .aa5:after{inset:auto 0 0}
-.voteCard.absolute,.voteCard.signal4{border-color:#ffe8a6;box-shadow:inset 0 0 12px #9b42ee77,0 0 9px #f09732aa}
+.voteCard.absolute{border-color:#ffe8a6;box-shadow:inset 0 0 12px #9b42ee77,0 0 9px #f09732aa}
 .voteCard.absolute .voteName{color:#ffdb91}
-[data-energy="1"]:is(.signal1,.signal2,.signal3,.signal4,.absolute) .energyPortrait:before{
+[data-energy="1"].absolute .energyPortrait:before{
  content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(100deg,#e747ff,#fff,#6ad3ff);
  clip-path:polygon(0 43%,14% 32%,9% 46%,24% 39%,3% 57%,12% 45%,0 50%);animation:aaArc 4s infinite}
-.signal2 .energyPortrait:after,.signal3 .energyPortrait:after{content:"";position:absolute;inset:0;background:center/cover url("./powers/shattered.svg");opacity:.45;pointer-events:none;mask-image:radial-gradient(transparent 40%,black 67%)}
-.signal3 .energyPortrait{box-shadow:inset 0 0 15px red;outline:2px solid #ff5149}
-.signal3 .voteName:before{content:"⚠ ";color:#ff5741}
-.voteCard:is(.signal4,.absolute) .energyPortrait:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-conic-gradient(#fff4a8 0deg,#db862a 7deg,transparent 9deg 45deg);mask-image:radial-gradient(circle,transparent 64%,black 66% 69%,transparent 71%);animation:aaSpin 15s linear infinite}
-.voteCard:is(.signal4,.absolute) .energyPortrait{border-radius:50%;animation:aaAura 2s ease-in-out infinite alternate}
+
+
+
+.voteCard.absolute .energyPortrait:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-conic-gradient(#fff4a8 0deg,#db862a 7deg,transparent 9deg 45deg);mask-image:radial-gradient(circle,transparent 64%,black 66% 69%,transparent 71%);animation:aaSpin 15s linear infinite}
+.voteCard.absolute .energyPortrait{border-radius:50%;animation:aaAura 2s ease-in-out infinite alternate}
 @keyframes aaArc{0%,62%,81%,100%{opacity:0}70%{opacity:.95}}
 @keyframes aaAura{from{box-shadow:0 0 3px #ffd795}to{box-shadow:0 0 10px #c847ff}}
 .atomicPower{z-index:2}
@@ -122,9 +122,9 @@ dialog.aa4{background:#000;overflow:hidden;animation:aaOn 2.1s both}
 @keyframes aaBolt{0%,100%{opacity:0}15%,37%{opacity:1}50%{opacity:.3}70%{opacity:.9}}
 @media(prefers-reduced-motion:no-preference){
  .aa3 section{animation:aaBeacon 1.2s 4 alternate}
- .signal3 .voteName:before{animation:aaBeacon .85s infinite alternate}
- .signal3 .energyPortrait{animation:aaStatic 3s infinite}
+
+
  .aa4 .aaBurst h2{position:relative;z-index:2}
 }
-@keyframes aaStatic{0%,88%,100%{transform:none}90%{transform:translateX(-2px)}94%{transform:translateX(2px)}}
+
 @media(prefers-reduced-motion:reduce){dialog.aa4[open],.aa5 .aaReveal{animation:none!important}.aaBurst:before,.aaBurst:after{display:none}}

@@ -1,6 +1,6 @@
 const assert=require("node:assert/strict"),fs=require("node:fs");
-const code=fs.readFileSync(__dirname+"/../app.js","utf8");
-const state=Function(code.slice(code.indexOf("const BUTRYM_CHANCES"),code.indexOf("let evolutionFrame"))+";return storyState")();
+const window={};require("node:vm").runInNewContext(fs.readFileSync(__dirname+"/../events.js","utf8"),{window});
+const state=(...args)=>JSON.parse(JSON.stringify(window.SRStory(...args)));
 for(const mode of ["guest","arcade","bounty"]){
  const s={mode,runId:"A",rounds:Array(30).fill([1,2,3])};
  const best=[1,2],worst=[2,1],neutral=[2,3];
