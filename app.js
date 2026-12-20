@@ -83,14 +83,14 @@ function worstVerdict(roll=Math.random()*100){
   roll-=weight;
  }
 }
-function worstEffect(count,hit){
+function worstEffect(id,count,hit){
  const label=hit?worstVerdict():"";
  return el("div",{class:"verdictFX","aria-hidden":"true"},
   div("shattered"),
   count>=3?div("redBolts"):null,
-  count>=5?div("inferno",Array.from({length:9},(_,i)=>el("i",{style:{animationDelay:(-i*.17)+"s",height:(44+(i*19)%48)+"%"}}))):null,
+  count>=5?div("crtNoise",div("crtRed",portrait(id,true)),div("crtCyan",portrait(id,true))):null,
   count>=8?div("demonGaze",el("i"),el("i")):null,
-  hit?div("verdictBurst",Array.from({length:12},(_,i)=>el("i",{style:{transform:"rotate("+i*30+"deg)"}}))):null,
+  hit?div("verdictFlash"):null,
   hit?div("gradeStamp",txt("b","2.0"),txt("span",label,label.length>15?"longVerdict":"")):null
  );
 }
@@ -107,7 +107,7 @@ function voteBoard(round,b,w,change,answers){
    const state=id===b?"best":id===w?"worst":complete?"neutral":"idle";
    const status=state==="best"?"✓ BEST":state==="worst"?"✓ WORST":state==="neutral"?"NEUTRAL":"WYBIERZ";
    return el("article",{class:"voteCard voteCard-"+state+(visualVote?.id===id&&state===visualVote.role?" energyHit":""),"data-energy":String(id),"aria-label":NAMES[id]+" — "+status},
-    div("energyPortrait",portrait(id,true),state==="best"?div("powerRings",el("i"),el("i"),el("i"),visualVote?.id===id&&visualVote.role==="best"?el("div",{class:"comicPower","aria-hidden":"true"},[0,1,2,3,4,5,6,8,9,10,11,12,13,14,15,17,18,19].includes(id)?el("img",{class:"drawnPower",src:"./powers/power-"+id+".svg?v=9",alt:""}):null,el("span",{class:"powerSatellite a"},["💧","⚡","⚡","💥","01","🔥","⚡","✨","✦","✦","⚙️","✦","⚡","🍃",")))","⚡","✴","🫧","⚙️","👊"][id]),el("span",{class:"powerSatellite b"},["💧","⚡","⚡","💥","01","🔥","⚡","✨","✦","✦","⚙️","✦","⚡","🍃",")))","⚡","✴","🫧","⚙️","👊"][id])):null):state==="worst"?worstEffect(worstCount,worstHit):null),txt("b",NAMES[id],"voteName"),txt("span",status,"voteStatus"),
+    div("energyPortrait",portrait(id,true),state==="best"?div("powerRings",el("i"),el("i"),el("i"),visualVote?.id===id&&visualVote.role==="best"?el("div",{class:"comicPower","aria-hidden":"true"},[0,1,2,3,4,5,6,8,9,10,11,12,13,14,15,17,18,19].includes(id)?el("img",{class:"drawnPower",src:"./powers/power-"+id+".svg?v=9",alt:""}):null,el("span",{class:"powerSatellite a"},["💧","⚡","⚡","💥","01","🔥","⚡","✨","✦","✦","⚙️","✦","⚡","🍃",")))","⚡","✴","🫧","⚙️","👊"][id]),el("span",{class:"powerSatellite b"},["💧","⚡","⚡","💥","01","🔥","⚡","✨","✦","✦","⚙️","✦","⚡","🍃",")))","⚡","✴","🫧","⚙️","👊"][id])):null):state==="worst"?worstEffect(id,worstCount,worstHit):null),txt("b",NAMES[id],"voteName"),txt("span",status,"voteStatus"),
     div("voteActions",roleButton(id,"best",id===b),roleButton(id,"worst",id===w)))
   })),
   el("p",{class:"voteHint",role:"status","aria-live":"polite"},complete?"Gotowe — trzecia postać pozostaje neutralna.":b!==null?"Wybierz WORST.":w!==null?"Wybierz BEST.":"Wybierz BEST i WORST na dwóch różnych kartach.")
