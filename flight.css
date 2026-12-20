@@ -49,3 +49,20 @@ dialog.flyDialog{margin:auto;padding:0;width:min(96vw,790px);max-width:98vw;max-
 .flyImpact span,.flyImpact img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;animation:flyText 2s .27s both}
 .flyImpact span{display:grid;place-items:center;font-size:min(21vw,155px);animation:flyCrash 1.65s both}
 .flyImpact b{position:absolute;bottom:0;background:#11243e;width:100%;padding:12px 0;text-align:center}
+
+.flyDialog canvas,.flyKeys{touch-action:none;user-select:none;-webkit-user-select:none}
+.flyDialog canvas{cursor:crosshair}
+.flyKeys .flyDrop{flex:1.55}
+.flyDraft{padding:clamp(14px,3vw,32px);background:radial-gradient(ellipse at top,#184c60,#081b2f);text-align:center}
+.flyDraft h2{font-size:clamp(25px,4vw,40px)}
+.flyDraft>div{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.flyDraft button{display:flex;align-items:center;flex-direction:column;justify-content:center;gap:12px;padding:24px 12px;font-weight:500;line-height:1.4;background:linear-gradient(160deg,#275572,#10253b)}
+.flyDraft button:hover{background:#235475;transform:translateY(-3px)}
+.flyDraft button span{font-size:48px}
+.flyDraft button b{font-size:18px;color:#ffe599}
+.flyProf{background:radial-gradient(#ffe676,#af6620);border-radius:50%;border:5px solid gold;aspect-ratio:1;position:relative;text-align:center;line-height:1;container-type:inline-size}
+.flyProf>div{font-size:51cqw;margin-top:8%}.flyProf>b{font:900 35cqw/1 serif;position:absolute;top:15%;left:29%;color:#0a1a31;transform:rotate(180deg)}
+.flyProf span{position:absolute;top:51%;left:12%;font-size:32cqw}.flyProf em{position:absolute;top:79%;left:18%;background:white;color:#112745;font:bold 7cqw monospace;padding:2%}
+@media(max-width:580px),(max-height:490px){
+.flyDraft>div{grid-template-columns:1fr}.flyDraft button{display:grid;grid-template-columns:46px 1fr;gap:3px 8px;padding:10px;text-align:left}.flyDraft button span{font-size:30px;grid-row:1/3}.flyDraft button b{font-size:15px}.flyKeys button{padding:5px}.flyKeys .flyPause{flex:1.4}
+}
