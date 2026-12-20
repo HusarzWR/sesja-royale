@@ -121,13 +121,18 @@ window.Flight=(()=>{
   for(let side of [-1,1]){
    for(let i=0;i<4;i++){
     const y=(i*198+t*103+(side>0?99:0))%792-165,x=lane(side*1.83,y);
+    const park=lane(side*1.83,y+99);
+    box(park-62,y+76,124,46,"#546c73");
+    for(let n=-2;n<=2;n++)box(park+29*n,y+78,2,42,"#c4cbb6");
+    for(let n of [-1.5,.5,1.5]){
+     c.save();c.translate(park+n*29,y+99);c.scale(.6,.6);car(0,0,n===.5?red:cream);c.restore();
+    }
     c.save();c.translate(x,y);c.scale(.75+y*.00065,.75+y*.00065);
     box(-60,-32,145,124,"#14393755");box(-72,-40,144,106,"#ac6849");
     for(let j=0;j<7;j++)box(-65+20*j,35,13,22,"#234150");
     box(-76,-63,152,90,"#f1dfbd");box(-70,-57,140,77,"#d4c3a9");box(-53,-38,106,38,ink);
     txt(i%2?"WE • PB":"PB",-1,-10,23);c.restore();
    }
-   for(let i=0;i<3;i++)car(320+side*282,(t*side*86+i*210+6000)%630-60,i===0?red:cream)
   }
   for(const a of s.items){
    let left=a.at-t;
