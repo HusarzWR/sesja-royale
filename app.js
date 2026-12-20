@@ -60,7 +60,7 @@ async function next(){
  best=worst=null;
  const event=evolutionTrigger(before,answers);
  if(event)await playEvolution(before,event);
- const intervention=!!event||window.rectorEvent?.();
+ const intervention=!!event||window.rectorEvent?.(answers.length);
  if([50,81].includes(answers.length))move("checkpoint");
  else{
   render();window.scrollTo(0,0);

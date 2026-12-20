@@ -3,8 +3,10 @@ window.rectorEvent = (() => {
  const lines = ["Na podstawie decyzji władz uczelni…", "…nic się nie zmienia."];
  const preview = new URLSearchParams(location.search).has("rektor");
  let active = false;
- function show(demo = false) {
-  if (active || (!demo && Math.random() >= .001)) return false;
+ function show(demo = false, round = 0) {
+  // Bounty Hunt uses the base rate. Classic passes the confirmed round number.
+  const chance = round >= 71 ? .009 : round >= 51 ? .005 : .001;
+  if (active || (!demo && Math.random() >= chance)) return false;
   const dialog = document.createElement("dialog");
   if (!dialog.showModal) return false;
   active = true;
@@ -113,5 +115,5 @@ window.rectorEvent = (() => {
   return ready || active;
  }
  if (preview) show(true);
- return () => show(false);
+ return round => show(false, round);
 })();
