@@ -1,0 +1,51 @@
+dialog.flyDialog{margin:auto;padding:0;width:min(96vw,790px);max-width:98vw;max-height:96dvh;background:#0d2136;border:1px solid #e5bf72;border-radius:16px;box-shadow:0 20px 70px #000b;font:600 16px/1.35 system-ui;color:#fff4d2;overflow:auto}
+.flyDialog::backdrop{background:#040919f2}
+.flyDialog header,.flyDialog footer,.flyKeys{display:flex;align-items:center;padding:9px;gap:7px;flex-wrap:wrap}
+.flyDialog header b,.flyDialog small,.flyDialog footer{color:#ffd078;font:800 clamp(11px,2vw,14px) monospace}
+.flyDialog header b{flex:1}
+.flyDialog button{font:800 clamp(13px,2vw,16px) system-ui;color:#ffefcd;border:1px solid #557798;background:#1a3b59;border-radius:8px;cursor:pointer;touch-action:manipulation;user-select:none;padding:10px}
+.flyDialog button:hover,.flyDialog button:focus-visible{border-color:white}
+.flyDialog .flyGo,.flyDialog .flyBack,.flyDialog .flyDrop:enabled{color:#151c36;border-color:#ffe08c;background:#ffd15a}
+.flyDialog .flyGo{padding:14px 21px}
+.flyDialog footer button{font-size:13px;padding:8px}
+.flyDialog footer label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.flyIntro,.flyBrief,.flyEnd{position:relative;display:flex;align-items:center;padding:clamp(20px,4vw,36px);min-height:425px;gap:22px;overflow:hidden;isolation:isolate}
+.flyIntro:before,.flyEnd:before,.flyBrief:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,transparent 22%,#091727a1 48%,#071523f7 65%),url("./assets/zieba.webp") 22% 30%/cover}
+.flyIntro>div{margin-left:auto;width:45%}
+.flyDialog h2{color:#ffe49a;font:1000 italic clamp(34px,6vw,63px)/.95 system-ui;letter-spacing:-.05em;text-transform:uppercase;margin:15px 0;overflow-wrap:anywhere}
+.flyDialog p{margin:14px 0;text-wrap:pretty}
+.flyBrief{align-items:flex-end;justify-content:center}
+.flyBrief:before{background:linear-gradient(transparent 46%,#071826 94%),url("./assets/zieba.webp") center/cover;animation:flyOut 3.4s both}
+.flyBrief p{font:italic 700 clamp(19px,3vw,26px) Georgia;max-width:490px}
+.flyBrief span{position:absolute;font-size:58px;animation:flyHop 3s both}
+.flyPortrait{position:relative;flex:0 0 39%;overflow:hidden}
+.flyPortrait img{display:block;width:100%;border-radius:50%}
+.flyEnd:before{filter:brightness(.38)}
+.flyEnd h2{font-size:clamp(24px,4vw,38px)}
+.flyDialog canvas{display:block;width:100%;height:auto;max-height:calc(96dvh - 128px);object-fit:contain}
+.flyKeys button{flex:1;min-height:46px;touch-action:none}
+.flyKeys button:disabled{opacity:.52}
+.pbFlyFx{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:9;container-type:inline-size}
+.pbFlyFx i{position:absolute;bottom:-28%;font:normal 24cqw/1 system-ui;animation:flyBird 1.4s var(--lag) ease-in both}
+.pbFlyFx.glass i{animation-direction:reverse;animation-delay:calc(.4s + var(--lag))}
+.pbFlyFx strong{position:absolute;left:25%;top:20%;font-size:46cqw;animation:flyCrash 2.3s both}
+.pbFlyFx img{position:absolute;inset:0;width:100%;height:100%;animation:flyText 2s .35s both}
+.pbFlyFx b{position:absolute;bottom:13%;width:100%;text-align:center;left:0;background:#091628dc;color:#ffdc7f;font:1000 italic 8cqw/1.15 system-ui;animation:flyText 2s .2s both}
+@keyframes flyBird{from{transform:translate(15%)}to{transform:translate(-45%,-143cqw) rotate(-18deg)}}
+@keyframes flyCrash{0%{transform:scale(.1)}16%{transform:scale(1.5,.85)}28%{transform:rotate(20deg)}100%{transform:translateY(165%) rotate(100deg)}}
+@keyframes flyText{0%,100%{opacity:0}9%,81%{opacity:1}}
+@keyframes flyOut{from{transform:scale(1.5)}to{transform:scale(1)}}
+@keyframes flyHop{0%{left:-10%;top:50%}32%,47%{left:18%;top:33%}70%{left:41%;top:21%}100%{left:97%;top:-20%}}
+@media(max-width:600px){
+.flyIntro{padding-top:185px}.flyIntro>div{width:100%}.flyIntro h2 br{display:none}.flyIntro h2 br:after{content:" "}
+.flyIntro:before{background:linear-gradient(transparent 110px,#091727 230px),url("./assets/zieba.webp") top center/100% auto no-repeat}
+.flyEnd{display:block}.flyPortrait{width:150px;margin:auto}.flyDialog p{font-size:14px}.flyDialog header button{padding:7px}
+.flyBrief{min-height:370px}.flyKeys button{padding:7px}
+}
+@media(max-height:460px){.flyDialog header,.flyKeys{padding:3px}.flyDialog button{padding:5px}.flyKeys button{min-height:36px}.flyDialog canvas{max-height:calc(96dvh - 85px)}.flyIntro,.flyEnd,.flyBrief{min-height:0;padding:14px}.flyBrief{height:220px}.flyDialog h2{font-size:27px;margin:6px 0}.flyDialog p{font-size:13px;margin:7px 0}}
+@media(prefers-reduced-motion:reduce){.flyBrief:before,.flyBrief span,.pbFlyFx b{animation:none}.pbFlyFx i,.pbFlyFx strong{display:none}}
+
+.flyImpact{position:relative;overflow:hidden;height:min(60vw,53dvh);background:repeating-linear-gradient(90deg,transparent 0 30%,#234255 30% 31%),linear-gradient(145deg,#b0e3ff,#376698)}
+.flyImpact span,.flyImpact img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;animation:flyText 2s .27s both}
+.flyImpact span{display:grid;place-items:center;font-size:min(21vw,155px);animation:flyCrash 1.65s both}
+.flyImpact b{position:absolute;bottom:0;background:#11243e;width:100%;padding:12px 0;text-align:center}
