@@ -1,0 +1,78 @@
+/* Protokół Zero: operator console */
+dialog.azConsole{color:#f3e7c9;background:repeating-linear-gradient(130deg,#373d3d 0 2px,#323737 2px 4px);border:2px solid #878779;border-radius:13px;width:min(94vw,540px);max-width:96vw;max-height:96dvh;margin:auto;padding:9px;overflow:auto;box-sizing:border-box;font:600 15px/1.35 system-ui}
+.azConsole::backdrop{background:#050807f2}
+.azPlate{background:#171f20;border:1px solid #05090b;padding:clamp(10px,3vw,20px);border-radius:7px;box-shadow:inset 0 1px 6px black}
+.azConsole header,.azReadout{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.azConsole header{font:700 12px monospace;color:#efbe61;letter-spacing:.08em}
+.azConsole button{border:1px solid #878678;border-bottom:4px solid #101515;background:linear-gradient(#454f50,#2b3436);color:#fff3db;padding:10px;min-height:44px;border-radius:7px;cursor:pointer;font:700 15px system-ui;touch-action:manipulation}
+.azConsole button:not(:disabled):active{transform:translateY(2px);border-bottom-width:1px}
+.azConsole button:disabled{opacity:.52}
+.azConsole [hidden]{display:none!important}
+.azConsole .azSkip{font-size:12px;padding:4px 10px;min-height:34px}
+.azReadout h2{color:#fff2cf;font:800 clamp(18px,5vw,25px)/1.08 system-ui;margin:16px 0}
+.azReadout output{background:#0b100f;color:#ff9067;text-shadow:0 0 8px #ea4d1288;box-shadow:inset 0 2px 6px #000;padding:5px 8px;font:700 23px monospace}
+.azConsole progress{display:block;width:100%;height:8px;accent-color:#e6ac50}
+.azConsole .azTask{color:#f4ead5;margin:12px 0}
+.azConsole footer{color:#94ffd7;margin-top:12px;font:600 13px monospace;text-align:center;min-height:1em}
+.azZone{display:grid;gap:9px}
+.azZone label{display:grid;grid-template-columns:1fr 1fr 52px;align-items:center;position:relative;background:#0b1413;border:1px solid #54615e;border-radius:7px;padding:8px 10px 0;font:600 14px monospace;color:#dfccb3}
+.azZone label b{color:#ff9870}
+.azZone label.azOK{border-color:#69f3a5}
+.azZone label.azOK b{color:#69f3a5}
+.azZone input{grid-row:2;grid-column:1/-1;width:100%;height:35px;accent-color:#e2af62;cursor:pointer;padding:0;margin:0}
+.azZone label:before{content:"";position:absolute;top:5px;right:10px;width:50px;height:24px;border-radius:50px 50px 0 0;background:repeating-conic-gradient(from -90deg at bottom,#b6a387 0 3deg,transparent 3deg 18deg),#353531}
+.azZone label i{height:20px;width:3px;justify-self:center;transform-origin:bottom;background:#ffca66}
+.azZone .azStop{grid-column:1/-1;min-height:58px;background:linear-gradient(to right,#29794d var(--held,0%),transparent 0),linear-gradient(#e22e2e,#821615);border:2px solid #fc9b6b;box-shadow:0 3px 0 #440706;touch-action:none;user-select:none;-webkit-touch-callout:none}
+.azWires{grid-template-columns:1fr 1fr}
+.azWires .azPart{color:var(--wire);position:relative;min-height:55px;text-align:left;background:#0a1013}
+.azWires .azPart:after{content:"";position:absolute;inset:40% 8% 40% 26%;background:var(--wire);border-inline:7px solid #bba374;border-radius:8px;box-shadow:inset 0 -3px 2px #1117}
+.azWires .azCut:after{clip-path:polygon(0 0,42% 0,36% 100%,0 100%,0 0,60% 0,100% 0,100% 100%,55% 100%,60% 0)}
+.azFuses{grid-template-columns:repeat(4,1fr)}
+.azFuses button:not(.azPart){grid-column:1/-1}
+.azFuses .azPart:before{content:"";display:block;width:26px;height:44px;margin:0 auto 6px;background:linear-gradient(#fabc56 42%,#140f0b 45%);border:3px solid #101514;border-radius:5px}
+.azFuses .azCut:before{transform:rotate(180deg);filter:hue-rotate(95deg)}
+.azField{width:min(100%,47dvh,350px);min-width:min(100%,245px);aspect-ratio:1;position:relative;margin:auto;border-radius:50%;background:radial-gradient(circle,#fff 1%,#ffb024 4%,#e83a19 8%,transparent 14%),repeating-radial-gradient(circle,#0b2228 0 12%,#38736e 12.5% 13%)}
+.azField button,.azField button:not(:disabled):active{position:absolute;width:44px;height:44px;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #9cedff;background:#117197;color:white;box-shadow:0 0 15px #13cbe3;padding:0;font:900 24px/1 monospace}
+.azCollection{padding:10px;color:#ead6a9;font-size:14px}
+.azCollection summary{cursor:pointer}
+.azCollection small{display:block;color:#b8adca}
+.aaMenu label{display:block;width:min(100%,480px);margin:14px auto;text-align:left}
+.aaMenu select{display:block;width:100%;padding:10px;background:#152727;color:#cfffea;border:1px solid #6ead94;border-radius:5px;font:16px system-ui}
+.aaMenu section button:first-of-type{background:#adfddd;color:#091210}
+.aa4 .aaAlarm,.aa7 .aaHere,.aa7 header{display:none}
+dialog.aa4[open]{animation:aaOn .3s both}
+.aa4 .aaCam{animation:aaOff .3s 4.1s both}
+.aa4 .aaCam img{filter:brightness(.7)}
+.azVisitor{position:absolute;width:min(46vmin,420px);aspect-ratio:1;bottom:15%;left:50%;background:center/cover url("./assets/characters/askirka-zero.webp");clip-path:ellipse(22% 28% at 50% 43%);animation:azNear 4.3s steps(1,end) both}
+@keyframes azNear{0%{opacity:0}18%{opacity:.8;transform:translate(-50%,-24%) scale(.6);filter:brightness(.1)}51%{transform:translate(-50%,-20%) scale(1.7);filter:brightness(.24)}80%,100%{opacity:1;transform:translate(-50%,-10%) scale(5);filter:grayscale(1) contrast(1.4)}}
+dialog.aa7{background:black;overflow:hidden}
+.aa7 section{width:100%;height:100%;padding:0}
+.aa7 .aaBurst{overflow:hidden;position:relative}
+.aa5 section{animation-delay:9.8s}
+.aa5 .aaReveal{animation-delay:0s,8.7s}
+.aa3 p{animation-delay:2.1s}
+.azResult .azDanger{color:#ff755f}
+.azResult .azFake>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:20px}
+.azFake article{background:#20142f;border:1px solid #b19869;border-radius:10px;padding:6px;color:#fce6bd;font:700 clamp(10px,3vw,18px) system-ui;overflow-wrap:anywhere}
+.azFake img{width:100%;display:block}
+.azFake span{display:block;margin:10px 0;color:#83eccf}
+.azTaken article{animation:aaGhost 2s both}
+dialog.azResult:has(.azDark){background:black}
+.azDark{color:white;animation:aaOn .7s both}
+@media(prefers-reduced-motion:reduce){.azVisitor{transform:translateX(-50%)}}
+@media(max-height:520px) and (orientation:landscape){
+ .azPlate{display:grid;grid-template-columns:36% 1fr;gap:4px 12px;padding:6px}
+ .azPlate>*{grid-column:1}
+ .azZone{grid-column:2;grid-row:1/6;align-self:center;gap:4px}
+ .azReadout{flex-wrap:wrap}
+ .azReadout h2{margin:4px 0}
+ .azConsole header{letter-spacing:0;font-size:10px}
+ .azZone label{padding-top:3px}
+ .azZone input{height:26px}
+ .azField{min-width:215px}
+}
+.azZone label{padding-left:62px}
+.azZone .azDial{position:absolute;left:6px;top:50%;width:46px;height:46px;transform:translateY(-50%);border:2px solid #736956;border-radius:50%;touch-action:none;cursor:grab;background:radial-gradient(circle,#515c60 42%,#1f272c 46% 55%,transparent 57%),repeating-conic-gradient(#928a75 0 4deg,#242426 5deg 15deg)}
+.azDial:after{content:"";position:absolute;left:46%;top:9%;height:41%;width:8%;background:#ffc95f;transform-origin:bottom;transform:rotate(var(--turn))}
+.azZone .azDial:active{cursor:grabbing}
+@media(max-width:390px){.azZone label{font-size:12px;padding-left:52px;padding-right:3px;grid-template-columns:1.3fr 1fr 38px}.azZone .azDial{width:39px;height:39px}.azZone label:before{width:36px;height:20px;right:4px}.azZone label i{height:16px}}
