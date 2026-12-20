@@ -45,19 +45,65 @@ function autoPanel(){if(run?.mode!=="arcade")return null;const idx=run.answers.l
 const selectField=(label,value,opts,onchange)=>el("label",{},label,el("select",{class:"input autoSelect",value:String(value),onchange:e=>{onchange(e.target.value);render()}},opts.map(([v,t])=>el("option",{value:String(v),selected:String(v)===String(value)},t))));
 return div("classicTool",button(div("toolHeading",txt("b","⚡ AUTO-PILOT"),txt("small",autoOpen?"Zwiń −":"Rozwiń +")),()=>{autoOpen=!autoOpen;render()},"outline",{class:"toolToggle",attrs:{"aria-expanded":String(autoOpen)}}),autoOpen?div("toolBody",note("Wyłącznie Arcade Classic. Symulacja wyklucza osiągnięcia czasowe. ULTIMATE ASCENSION wymaga ręcznego przejścia."),selectField("Liczba starć",autoAmount,[[5,"5"],[10,"10"],[20,"20"],[81,"Wszystkie pozostałe (z przerwą na grafikę)"]],v=>autoAmount=Number(v)),selectField("Strategia",autoStrategy,[["random","🎲 Chaos — losowo"],["consistent","🧠 Logika — zgodność wcześniejszych ocen"],["balanced","⚖️ Balans — wyrównywanie BEST i WORST"]],v=>autoStrategy=v),selectField("Chroniona postać",autoProtect,[[-1,"Brak — symuluj wszystkie"],...run.names.map((n,i)=>[i,n])],v=>autoProtect=Number(v)),note("Automat zatrzyma się przed starciem chronionej postaci i na ekranie 50/81."),div("metrics",metric(possible,"SYMULACJA"),metric(idx+possible+"/81","PO SYMULACJI"),metric((run.autoCount||0)+possible,"AUTO ŁĄCZNIE")),possible===0?note("Najbliższe starcie wymaga ręcznego wyboru lub zmiany ochrony."):null,best!==null||worst!==null?note("Niezatwierdzony ręczny wybór zostanie zastąpiony symulacją."):null,button(busy?"Symulowanie…":"Symuluj "+possible+" starć →",simulateClassic,"primary",{disabled:possible===0}),note("Do Weterana sesji potrzeba minimum 41 ręcznych starć.")):null)}
 function simulateClassic(){if(!run||run.mode!=="arcade"||!account)return;const r=run;task(async()=>{const out=await api("arcade_auto",{runId:r.runId,runToken:r.runToken,answers:r.answers,count:autoAmount,strategy:autoStrategy,protect:autoProtect<0?[]:[autoProtect]},account.token);setRun({...r,answers:out.answers,autoCount:out.autoCount});best=worst=null;const idx=run.answers.length;move(idx===81||(idx===50&&!run.checkpointSeen)?"checkpoint":"battle");notice="Zasymulowano "+out.simulated+" starć."+ (out.protectedStop?" Chroniona postać — przejmij sterowanie.":"");render()})}
-function resumeClassic(){const r=run;task(async()=>{const out=await api("arcade_sync",{runId:r.runId,runToken:r.runToken},account.token);if(out.completed){result=out.result;mode="arcade";historical=false;setRun(null);move("report");return}const server=out.answers||[],local=r.answers||[],matches=server.every((a,i)=>local[i]&&a[0]===local[i][0]&&a[1]===local[i][1]);const answers=matches?local:server;setRun({...r,answers,autoCount:out.autoCount,checkpointSeen:answers.length>50||answers.length===50&&r.checkpointSeen});mode="arcade";best=worst=null;historical=false;move(answers.length===81||(answers.length===50&&!run.checkpointSeen)?"checkpoint":"battle");if(!matches){notice="Odzyskano ostatni serwerowy zapis Auto-Pilota.";render()}})}
+function resumeClassic(){const r=run;task(async()=>{const out=await api("arcade_sync",{runId:r.runId,runToken:r.runToken},account.token);if(out.completed){result=out.result;mode="arcade";historical=false;setRun(null);move("report");if(hasGaganForm(result))showGaganFilm();return}const server=out.answers||[],local=r.answers||[],matches=server.every((a,i)=>local[i]&&a[0]===local[i][0]&&a[1]===local[i][1]);const answers=matches?local:server;setRun({...r,answers,autoCount:out.autoCount,checkpointSeen:answers.length>50||answers.length===50&&r.checkpointSeen});mode="arcade";best=worst=null;historical=false;move(answers.length===81||(answers.length===50&&!run.checkpointSeen)?"checkpoint":"battle");if(!matches){notice="Odzyskano ostatni serwerowy zapis Auto-Pilota.";render()}})}
 
 function start(set){task(async()=>{if(mode==="arcade"&&!account){auth("login",false,"choose");return}const data=await api("start",{set,mode},mode==="arcade"?account.token:undefined);setRun({...data,set,mode,answers:[],autoCount:0,checkpointSeen:false});resetClassicPanels();result=null;best=null;worst=null;historical=false;move("battle")})}
 function resume(){if(!run)return;if(run.mode==="arcade"&&!account){auth("login",false,"home");return}if(run.mode==="arcade"){resumeClassic();return}mode=run.mode;best=null;worst=null;historical=false;move(run.answers.length===81||(run.answers.length===50&&!run.checkpointSeen)?"checkpoint":"battle")}
 function roundTransition(n){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const overlay=div("roundWarp warp"+(Math.floor(n/5)%5),div("warpLines"),div("warpTitle",txt("small","HIGH VOLTAGE"),txt("b","ROUND "+String(n).padStart(2,"0"))));overlay.setAttribute("aria-hidden","true");document.body.append(overlay);setTimeout(()=>overlay.remove(),620)}
 function next(){if(!run||best===null||worst===null||best===worst)return;setRun({...run,answers:[...run.answers,[best,worst]]});best=null;worst=null;const intervention=window.rectorEvent?.();if([50,81].includes(run.answers.length))move("checkpoint");else{render();window.scrollTo(0,0);if(!intervention&&(run.answers.length+1)%5===0)roundTransition(run.answers.length+1)}}
-function complete(){if(!run)return;const r=run;task(async()=>{const out=await api("finish",{runId:r.runId,runToken:r.runToken,answers:r.answers},r.mode==="arcade"?account?.token:undefined);result=out;mode=r.mode;historical=false;if(r.mode==="guest")setPending({run:{runId:r.runId,runToken:r.runToken},result:out});setRun(null);move("report")})}
+// The server awards PA50. Playback never updates a run or unlocks rewards.
+const GAGAN_FORM="PA50";
+function hasGaganForm(report){
+ return !!(report?.unlocked?.includes(GAGAN_FORM)||report?.newUnlocked?.includes(GAGAN_FORM));
+}
+function gaganReplay(){
+ return button("▶ Butrymizacja Gagana",()=>showGaganFilm(true),"outline",{size:"sm"});
+}
+function showGaganFilm(preview=false){
+ if(document.querySelector(".gaganFilm")||typeof HTMLDialogElement==="undefined")return;
+ const video=el("video",{controls:true,playsInline:true,preload:"metadata","aria-label":"Butrymizacja Gagana"});
+ const play=el("button",{type:"button",class:"button primary",onclick:start},"▶ Odtwórz z dźwiękiem");
+ const message=el("span",{role:"status"});
+ const exit=el("button",{type:"button",class:"button outline",onclick:()=>dialog.close()},preview?"Zamknij":"Pomiń");
+ const dialog=el("dialog",{class:"gaganFilm","aria-labelledby":"gaganTitle"},
+  el("h2",{id:"gaganTitle"},"Butrymizacja Gagana"),video,
+  div("gaganControls",message,play,exit));
+ function start(){
+  play.hidden=true;
+  video.play().catch(()=>{
+   if(dialog.open&&!video.error&&video.paused)play.hidden=false;
+  });
+ }
+ video.onplaying=()=>{play.hidden=true};
+ video.onended=()=>{
+  if(!preview)return dialog.close();
+  play.textContent="↻ Odtwórz ponownie";
+  play.hidden=false;
+ };
+ video.onerror=()=>{
+  if(!dialog.open)return;
+  message.textContent="Nie udało się wczytać filmu.";
+  play.hidden=true;
+  exit.textContent="Zamknij";
+ };
+ dialog.onclose=()=>{
+  video.pause();
+  video.removeAttribute("src");
+  video.load();
+  dialog.remove();
+ };
+ document.body.append(dialog);
+ dialog.showModal();
+ video.src="./assets/gagan-butrymizacja.mp4";
+ if(!preview)start();
+}
+function complete(){if(!run)return;const r=run;task(async()=>{const out=await api("finish",{runId:r.runId,runToken:r.runToken,answers:r.answers},r.mode==="arcade"?account?.token:undefined);result=out;mode=r.mode;historical=false;if(r.mode==="guest")setPending({run:{runId:r.runId,runToken:r.runToken},result:out});setRun(null);move("report");if(hasGaganForm(out))showGaganFilm()})}
 async function claim(a,p){await api("claim",{runId:p.run.runId,runToken:p.run.runToken},a.token);setPending(null)}
 function authenticate(e){e.preventDefault();task(async()=>{if(view==="register"&&password!==confirmation)throw Error("Hasła nie są identyczne.");const action=view;const a=await api(action,{username:name,password});setAccount(a);password="";confirmation="";if(claimAfterAuth&&pending){await claim(a,pending);claimAfterAuth=false}if(returnView==='leaderboard'){leaderboard=await api('leaderboard',{},a.token);move('leaderboard')}else await loadProfile(a)})}
 function logout(){task(async()=>{try{if(account)await api("logout",{},account.token)}finally{setAccount(null);profile=null;mission=null;bountyResult=null;bBest=bWorst=null;password="";move("home")}})}
 function pendingReport(){if(!pending)return;result=pending.result;mode="guest";historical=false;move("report")}
 function achievedFor(r){const ids=new Set([...(r?.unlocked||[]),...(r?.careerUnlocked||[])]);return catalog.filter(c=>ids.has(c.id))}
-function achievement(c,r,owned){let isNew=!!r&&(r.newUnlocked?.includes(c.id)||r.careerUnlocked?.includes(c.id));return el("article",{class:"unlock"+(owned===false?" locked":"")},txt("span",owned===false?"◇":c.category==="class"?"◆":"✦"),div("",txt("b",c.title),isNew?txt("span","NOWE W KOLEKCJI","tag"):null,txt("small",c.description),owned&&profile?txt("small","Zdobyto "+(profile.unlocks.find(u=>u.achievement_id===c.id)?.times||1)+"×"):null))}
+function achievement(c,r,owned){let isNew=!!r&&(r.newUnlocked?.includes(c.id)||r.careerUnlocked?.includes(c.id));return el("article",{class:"unlock"+(owned===false?" locked":"")},txt("span",owned===false?"◇":c.category==="class"?"◆":"✦"),div("",txt("b",c.title),isNew?txt("span","NOWE W KOLEKCJI","tag"):null,txt("small",c.description),c.id===GAGAN_FORM&&(owned||hasGaganForm(r))?gaganReplay():null,owned&&profile?txt("small","Zdobyto "+(profile.unlocks.find(u=>u.achievement_id===c.id)?.times||1)+"×"):null))}
 function statTable(counts){const sorted=[...counts].sort((a,b)=>(2*b.best+b.neutral)/(b.best+b.neutral+b.worst)-(2*a.best+a.neutral)/(a.best+a.neutral+a.worst));return el("details",{class:"reportGroup"},txt("summary","Statystyki tego przejścia"),div("tableWrap",el("table",{},el("thead",{},el("tr",{},["Postać","BEST","N","WORST","%"].map(x=>txt("th",x)))),el("tbody",{},sorted.map(c=>el("tr",{},txt("td",NAMES[c.id]),txt("td",c.best),txt("td",c.neutral),txt("td",c.worst),txt("td",((2*c.best+c.neutral)/(2*(c.best+c.neutral+c.worst))*100).toFixed(1)+"%")))))))}
 function report(){if(!result)return panel(heading("Brak raportu"),button("Menu główne",()=>move("home")));const r=result,achieved=achievedFor(r),classCount=(r.unlocked||[]).filter(id=>id.startsWith("C")).length,achievementCount=(r.unlocked||[]).filter(id=>!id.startsWith("C")).length+(r.careerUnlocked||[]).length;
 const save=mode==="guest"&&pending&&!historical?div("reportGroup",heading("Zachowaj swój progres"),txt("p","Opcjonalnie utwórz profil bez e-maila. Zapiszesz osiągnięcia z tej rozgrywki."),account?button("Zapisz do profilu "+account.username,()=>task(async()=>{await claim(account,pending);await loadProfile(account)})):button("Zapisz progres i odblokuj Arcade",()=>auth("register",true,"report")),!account?button("Mam już konto",()=>auth("login",true,"report"),"outline"):null):null;
@@ -127,7 +173,7 @@ function bountyNav(){return button("‹ Profil Arcade",()=>task(()=>loadProfile(
 function bountyStart(id){task(async()=>{mission=await api("bounty_start",{targetId:id},account.token);bBest=bWorst=null;bountyHistory=false;move(mission.answers.length===25?"bountySubmit":"bountyBattle")})}
 function bountyResume(){task(async()=>{mission=await api("bounty_resume",{},account.token);bBest=bWorst=null;bountyHistory=false;move(mission.answers.length===25?"bountySubmit":"bountyBattle")})}
 function bountyNext(){if(!mission||bBest===null||bWorst===null||bBest===bWorst)return;const answers=[...mission.answers,[bBest,bWorst]];task(async()=>{await api("bounty_save",{missionId:mission.missionId,answers},account.token);mission={...mission,answers};bBest=bWorst=null;window.rectorEvent?.();if(answers.length===25)move("bountySubmit");else{render();window.scrollTo(0,0)}})}
-function bountyFinish(){if(!mission)return;task(async()=>{bountyResult=await api("bounty_finish",{missionId:mission.missionId,answers:mission.answers},account.token);mission=null;bountyHistory=false;move("bountyReport")})}
+function bountyFinish(){if(!mission)return;task(async()=>{bountyResult=await api("bounty_finish",{missionId:mission.missionId,answers:mission.answers},account.token);mission=null;bountyHistory=false;move("bountyReport");if(bountyResult.success&&bountyResult.targetId===GAGAN_FORM)showGaganFilm()})}
 function bountyAbandon(){const id=mission?.missionId||profile?.bounty?.active?.id;if(!id)return;task(async()=>{await api("bounty_abandon",{missionId:id},account.token);mission=null;bBest=bWorst=null;profile=await api("profile",{},account.token);move("bounty")})}
 function bountyBoard(){if(!profile)return panel(heading("Zaloguj się do Arcade"),button("Menu",()=>move("home")));const b=profile.bounty||{eligible:false,completed:0,successful:0,abandoned:0,history:[]},owned=new Set(profile.unlocks.map(u=>u.achievement_id)),personal=catalog.filter(c=>c.category==="personal"),remaining=personal.filter(c=>!owned.has(c.id)),done=personal.length-remaining.length;
 const filterList=()=>{const q=bountySearch.trim().toLocaleLowerCase("pl");return remaining.filter(c=>!q||[c.title,c.description,...bountyFocus(c.id).map(i=>NAMES[i])].join(" ").toLocaleLowerCase("pl").includes(q))};
@@ -143,6 +189,7 @@ let bountySelected=null;
 function bountyDetails(){const c=catalog.find(x=>x.id===bountySelected);if(!c)return panel(note("Wybierz cel ponownie."),button("Tablica kontraktów",openBounty));return panel(button("‹ Tablica kontraktów",openBounty,"ghost"),kicker("BOUNTY / BRIEFING"),div("contractHeading",...bountyFocus(c.id).map(id=>portrait(id,true)),div("contractText",heading(c.title),txt("small",bountyFocus(c.id).map(i=>NAMES[i]).join(" · ")))),div("metrics",metric(25,"STARCIA"),metric("75%","STABILNOŚĆ"),metric(1,"NAGRODA")),heading("Cel misji"),txt("p",bountyRule(c.id)),note("Zachowaj zgodność ocen powtarzanych par. Postęp jest zapisywany po każdym zatwierdzonym starciu. Nie zobaczysz liczników ocen przed zakończeniem."),button("Rozpocznij polowanie",()=>bountyStart(c.id)),button("Wróć",openBounty,"outline"))}
 function bountyBattle(){if(!mission)return panel(note("Wznów aktywną misję."),button("Wznów",bountyResume));const idx=mission.answers.length,round=mission.rounds[idx];if(!round)return panel(note("Misja gotowa do weryfikacji."),button("Zobacz raport",bountyFinish));return panel(kicker("BOUNTY HUNT / ZESTAW "+mission.set),div("missionStrip",txt("b",bountyTitle(mission.targetId)),txt("small","Cel: osiągnięcie personalne · "+mission.required+"/"+mission.pairCount+" zgodnych par")),div("progressHead",heading("Starcie "+(idx+1)+" / 25"),txt("span",Math.round(idx/25*100)+"%")),progress(idx/25*100),voteBoard(round,bBest,bWorst,(b,w)=>{bBest=b;bWorst=w;render()},mission.answers),button(busy?"Zapisywanie…":"Zatwierdź i kontynuuj →",bountyNext,"primary",{disabled:bBest===null||bWorst===null}),note("Zapisane starcia: "+idx+"/25 · dostępne również na innym urządzeniu."),button("Zapisane odpowiedzi i wyjdź",openBounty,"ghost"),button("Porzuć misję…",()=>move("bountyAbandon"),"ghost"))}
 function bountyReport(){const r=bountyResult;if(!r)return panel(button("Tablica kontraktów",openBounty));const won=!!r.newUnlocked?.includes(r.targetId),c=catalog.find(x=>x.id===r.targetId),failed=[];if(!r.goalPassed)failed.push("Warunek personalny nie został spełniony.");if(!r.stabilityPassed)failed.push("Brakuje "+Math.max(0,r.required-r.consistent)+" zgodnych par.");return panel(kicker("BOUNTY HUNT / FINAL REPORT"),div("bountyResult "+(r.success?"win":"fail"),txt("div",r.success?"🏆":"⚠","big"),heading(r.success?"BOUNTY COMPLETE":"BOUNTY FAILED"),txt("p",bountyTitle(r.targetId))),div("metrics",metric(r.goalPassed?"✓":"✕","CEL GŁÓWNY"),metric(r.consistent+"/"+r.pairCount,"ZGODNE PARY"),metric(r.stability.toFixed(1)+"%","STABILNOŚĆ")),div("reportGroup",heading("Weryfikacja"),txt("p",bountyRule(r.targetId)),note("Wymagane: "+r.required+" zgodnych par · uzyskane: "+r.consistent),progress(r.stability),r.dominance?note(r.dominance.kind+": wynik celu "+r.dominance.target+" · maksymalny możliwy wynik rywala "+r.dominance.maxOtherPotential):null,...(r.focus||[]).map(x=>div("focusResult",portrait(x.id,true),div("contractText",txt("b",x.name),txt("small","BEST "+x.best+" · neutralne "+x.neutral+" · WORST "+x.worst),txt("small","Sekwencja: "+x.sequence,"sequence"))))),
+r.success&&r.targetId===GAGAN_FORM?gaganReplay():null,
 r.success?div("milestone",txt("b",won?"OSIĄGNIĘCIE ODBLOKOWANE":"CEL SPEŁNIONY"),txt("small",won?c?.title||r.targetId:"To osiągnięcie było już w kolekcji. Nie naliczono go ponownie.")):div("reportGroup failMessage",heading("Co poszło nie tak?"),...failed.map(x=>txt("p",x))),
 (r.careerUnlocked||[]).length?div("reportGroup",heading("Nagrody za stan kolekcji"),...(r.careerUnlocked||[]).map(id=>txt("p",bountyTitle(id))),note("Oddzielne od nagrody za misję.")):null,
 Number.isFinite(r.elapsedSeconds)?note("Czas misji: "+Math.floor(r.elapsedSeconds/60)+" min "+r.elapsedSeconds%60+" s"):null,
@@ -175,3 +222,5 @@ default:view="home";render();return;
 }
 shell.append(el("footer",{},"⚡ PRIMAL SPARK / ASCENSION · SEASON 01"));root.replaceChildren(shell)}
 render();loadCatalog();
+
+if(new URLSearchParams(location.search).has("butrymizacja")&&!document.querySelector("dialog[open]"))showGaganFilm(true);

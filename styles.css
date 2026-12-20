@@ -571,3 +571,13 @@ html{background:#100b1a}.main{background:radial-gradient(ellipse at 50% 10%,#572
 .xpDialog small{display:block;margin:0 auto 5%;width:40%;border:1px solid #444;border-radius:2px;background:#faf8f1}
 @keyframes xpOpen{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.deportation,.xpErrors{display:none}}
+
+/* PA50 — square film, original framing and soundtrack */
+dialog.gaganFilm{width:min(94vw,630px);max-width:96vw;max-height:96dvh;margin:auto;padding:clamp(10px,2vh,20px);background:linear-gradient(155deg,#351024,#100914 65%);border:1px solid #d59b50;border-radius:16px;color:#ffe4a8;text-align:center;box-sizing:border-box;box-shadow:0 12px 70px #95072955}
+.gaganFilm::backdrop{background:#040108ed}
+.gaganFilm h2{margin:0 0 12px;font-size:clamp(18px,4vmin,30px);color:#ffe4a8}
+.gaganFilm video{display:block;width:min(100%,65vh);width:min(100%,65dvh);aspect-ratio:1;object-fit:contain;background:#000;margin:auto;border-radius:6px}
+.gaganControls{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.gaganControls .button{width:auto;padding:8px 14px;min-height:40px}
+.gaganControls .button[hidden],.gaganControls span:empty{display:none}
+@media(max-height:420px){.gaganFilm video{width:min(100%,54dvh)}}
