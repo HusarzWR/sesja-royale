@@ -1,0 +1,50 @@
+const vm=require("vm"),fs=require("fs"),assert=require("node:assert")
+let dlg,frame,now=0,locked=true,post,handlers={},save={},created=[]
+const c=new Proxy({createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})},{get:(t,k)=>t[k]||(()=>{})})
+class E{
+ constructor(t){this.nodes={};this.children=[];if(t==="dialog")dlg=this}
+ set innerHTML(v){this.nodes={};this.html=v;this.children=[]}
+ get innerHTML(){return this.html}
+ querySelector(k){return this.nodes[k]??=new E()}
+ append(e){this.children.push(e)}
+ showModal(){this.open=true}setAttribute(){}remove(){}focus(){}close(){this.open=false;this.onclose()}getContext(){return c}
+}
+const ctx={window:{SR_PORTRAITS:{},addEventListener:(k,v)=>handlers[k]=v,removeEventListener(){}},location:{search:""},URLSearchParams,document:{createElement:t=>new E(t),body:new E(),querySelector:()=>null,addEventListener(){},removeEventListener(){}},console,fetch:async(url,opt)=>({ok:true,json:async()=>{post=JSON.parse(opt.body);return locked?{locked:true}:{alias:"test",profile:false,scores:[]}}}),localStorage:{getItem:k=>save[k],setItem:(k,v)=>save[k]=v},Image:class{},AbortSignal,requestAnimationFrame:f=>frame=f,cancelAnimationFrame(){},performance:{now:()=>now}}
+for(let n of ['pigeon','sky','flight','term','campus','infinite'])vm.runInNewContext(fs.readFileSync(require("path").join(__dirname,"..",n+".js"),"utf8"),ctx)
+let {Term:T,Infinite:I,Pigeon:P}=ctx.window
+for(let bot of [true,false]){
+ let s=P.init(),result;
+ while(!result){
+  const a=s.objects.find(a=>!a.done)
+  if(bot&&a&&s.y>a.y+24&&s.v>0)P.act(s)
+  result=P.step(s,1/60);ctx.window.drawPigeon(c,s)
+ }
+ assert.equal(result,bot?"finish":"glass")
+}
+const wait=()=>new Promise(r=>setImmediate(r))
+const main=()=>dlg.querySelector('main')
+function click(l){let v=main().children.find(e=>e.textContent?.includes(l));if(!v)throw Error(l+" "+main().html);v.onclick()}
+const tick=()=>{now+=50;frame(now)}
+;(async()=>{
+ I.open();assert(main().html.includes("ZABLOKOWANY"));dlg.close()
+ I.unlock({runId:"A",runToken:"B"},{})
+ I.open();await wait();assert(main().html.includes("ZABLOKOWANY"));dlg.close()
+ locked=false
+ I.open();await wait();click("Nowa");click("Sesja");main().children[0].onclick()
+ let s;const init=T.init;T.init=r=>(s=init(r))
+ click("Start");for(let i=0;i<123;i++)tick()
+ const before=s.t;dlg.close();I.open();await wait();click("Wznów");click("Wznów");assert.equal(s.t,before)
+ s.t=119.95;tick();tick();click("Dalej");click("Start");assert.equal(s.idx,1)
+ s.enemies=[];tick();click("Dalej");click("Start")
+ for(let i=2;i<=6;i++){
+  assert.equal(s.idx,i)
+  if(i<5){s.enemies=[];s.r.bosses++}else s.t=i===5?39.99:59.99
+  tick()
+  if(i<6){click("Dalej");click("Start")}
+ }
+ click("Semestr 2");click("Start");assert.equal(s.r.semester,2)
+ s.r.ects=s.r.nextXP;tick();main().children[0].onclick();assert.equal(s.r.perks.reduce((a,b)=>a+b),1)
+ s.r.hp=0;tick();click("Warunek");click("Wznów");assert(s.r.used)
+ s.r.hp=0;tick();click("Zakończ");assert.equal(JSON.parse(save['sr.endless.1.["guest","local"]']).run,null)
+ console.log('20s mini, access, save/resume, shop, 2nd semester, draft, revival, death OK')
+})()

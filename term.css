@@ -1,0 +1,28 @@
+dialog.term{width:min(96vw,920px);max-width:98vw;max-height:96dvh;overflow:auto;box-sizing:border-box;margin:auto;padding:0;border:1px solid #9a814a;border-radius:16px;background:radial-gradient(ellipse at top,#19385b,#081329 68%);color:#f6f3dd;font:600 16px/1.45 system-ui;text-align:center}
+.term::backdrop{background:#020513f5}html:has(.term[open]){overflow:hidden}
+.term header,.termKeys{display:flex;gap:8px;align-items:center;padding:8px;background:#09152a}
+.term header b{flex:1;text-align:left;letter-spacing:.07em;color:#ffdd7d;font-size:clamp(11px,2vw,15px)}
+.term main{padding:clamp(14px,3vw,30px)}
+.term main:has(canvas){padding:0}
+.term button{font:800 clamp(13px,2vw,16px)/1.3 system-ui;background:#1a3557;border:1px solid #547792;border-radius:9px;color:#fff4d8;padding:12px 15px;cursor:pointer;margin:4px;touch-action:manipulation;user-select:none}
+.term button:hover,.term button:focus-visible{border-color:#ffe48b;background:#255178}
+.term button.gold,#termFire{background:#ffcf59;color:#172135;border-color:#fff5be}
+.term button.warn{color:#ffb1ab;border-color:#c84668}
+.term button:disabled{opacity:.42;cursor:default}
+.term button.wide{display:block;width:100%;margin:10px auto}
+.termGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));margin:15px auto}
+.term h2{color:#ffe49e;font:950 italic clamp(26px,4.7vw,54px)/1.02 system-ui;letter-spacing:-.035em;margin:15px 0;text-transform:uppercase}
+.term i,.termNotice{font:700 14px/1.4 monospace;color:#93efdf}
+.termNotice:not(:empty){display:block;padding:12px}
+.term p{margin:15px auto;max-width:680px;text-wrap:pretty}
+.termHero{background:linear-gradient(90deg,#091326fa,#091326cd 39%,transparent 85%),url("./assets/zieba.webp") 79% 27%/cover;border-radius:12px;padding:26px 18px;text-align:left;margin-bottom:12px;min-height:220px}
+.termHero p{max-width:49%;margin:8px 0}
+.termRow{border-bottom:1px solid #617490;padding:9px}
+.termFaces{display:flex;justify-content:center;flex-wrap:wrap}
+.termFaces img{width:min(21%,145px);aspect-ratio:1;object-fit:cover;border-radius:50%;border:2px solid #fdd36e}
+.termIntro{background:linear-gradient(#07122533,#071225ea),url("./assets/zieba.webp") center 23%/cover;padding:105px 14px 14px;width:100%;border-radius:8px}
+.term canvas{display:block;width:100%;height:auto;max-height:calc(96dvh - 146px);object-fit:contain;touch-action:none;outline:none;cursor:crosshair}
+.termKeys button{flex:1;touch-action:none}
+.term header button,.termKeys button{margin:0}
+@media(max-width:600px){.termHero{padding:14px}.termHero p{max-width:78%}.term button{padding:10px}.term h2{font-size:clamp(21px,6vw,32px)}.term p{font-size:14px}}
+@media(max-height:500px){.term header,.termKeys{padding:3px}.term header button,.termKeys button{padding:6px}.term canvas{max-height:calc(96dvh - 80px)}}
