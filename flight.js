@@ -43,7 +43,7 @@ window.Flight=(()=>{
    function pause(){paused=!paused;reset();q(".flyPause").textContent=paused?"▶ Wznów":"Ⅱ Pauza"}
    const hide=()=>{if(document.hidden&&active&&!paused)pause()};
    document.addEventListener("visibilitychange",hide);window.addEventListener("blur",reset);
-   d.onclose=()=>{clear();document.removeEventListener("visibilitychange",hide);window.removeEventListener("blur",reset);audio?.close();d.remove();resolve()};
+   d.onclose=()=>{clear();window.removeEventListener("keydown",keydown,true);window.removeEventListener("keyup",keyup,true);document.removeEventListener("visibilitychange",hide);window.removeEventListener("blur",reset);audio?.close();d.remove();resolve()};
    q(".flyQuit").onclick=()=>d.close();
    q(".flySound").onclick=e=>{mute=!mute;e.target.textContent=mute?"Dźwięk ×":"Dźwięk ✓"};
    function end(type){
@@ -82,12 +82,14 @@ window.Flight=(()=>{
     if(["intro","alarm","versus"].includes(s.scene))return scene({intro:"fly",alarm:"versus",versus:"boss"}[s.scene]);
     P.act(s,sound)
    }
-   d.onkeydown=e=>{
-    if(!active)return;
+   const keydown=e=>{
+    if(!active||!d.open)return;
     const key=aliases[e.code];if(!key)return;e.preventDefault();if(e.repeat)return;
     if(key==="pause")pause();else if(key==="act")action();else if(!paused){keys.add(key);k.point=null}
    };
-   d.onkeyup=e=>keys.delete(aliases[e.code]);
+   const keyup=e=>keys.delete(aliases[e.code]);
+   window.addEventListener("keydown",keydown,true);
+   window.addEventListener("keyup",keyup,true);
    function transition(to){
     if(to==="glass"){
      clear();sound(74,.4);
@@ -108,7 +110,7 @@ window.Flight=(()=>{
     const label={fly:"↑ Machaj",raid:"Zrzut",space:"Strzał",boss:"Salwa",final:"Atak"}[name]||"Pomiń scenę";
     const sides=["raid","boss","space","final"].includes(name);
     area.innerHTML='<canvas width="720" height="480" aria-label="Lot nad kampusem"></canvas><div class="flyKeys">'+(sides?'<button data-go="l" aria-label="Lewo">◀</button>':"")+'<button class="flyDrop">'+label+'</button>'+(sides?'<button data-go="r" aria-label="Prawo">▶</button>':"")+'<button class="flyPause">Ⅱ Pauza</button></div>';
-    const canvas=q("canvas");ctx=canvas.getContext("2d");
+    const canvas=q("canvas");canvas.tabIndex=-1;canvas.focus({preventScroll:true});ctx=canvas.getContext("2d");
     q(".flyPause").onclick=pause;
     q(".flyDrop").onpointerdown=e=>{if(e.button===0)action()};
     q(".flyDrop").onclick=e=>{if(!e.detail)action()};
