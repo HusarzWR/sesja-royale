@@ -581,3 +581,24 @@ dialog.gaganFilm{width:min(94vw,630px);max-width:96vw;max-height:96dvh;margin:au
 .gaganControls .button{width:auto;padding:8px 14px;min-height:40px}
 .gaganControls .button[hidden],.gaganControls span:empty{display:none}
 @media(max-height:420px){.gaganFilm video{width:min(100%,54dvh)}}
+
+/* Butrymizacja */
+.gaganFilm[open]::backdrop{background:#030106fa;animation:gaganBlackout 1.55s ease-in-out both}
+dialog.gaganFilm[open]{animation:gaganEntrance .52s 1.33s both}
+@keyframes gaganBlackout{from{background:transparent}to{background:#030106fa}}
+@keyframes gaganEntrance{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+.mutationHint{position:absolute;inset:0;z-index:6;pointer-events:none;container-type:inline-size}
+.mutationHint img{width:100%;height:100%;object-fit:contain;animation:mutationFace 1.15s both}
+.mutationHint b{position:absolute;bottom:0;left:0;width:100%;padding:4% 1%;color:#ffe49e;background:#350419ed;font:800 9cqw/1.1 system-ui;animation:mutationFace 1.7s .78s both}
+@keyframes mutationFace{0%,100%{opacity:0}18%,76%{opacity:1}}
+.voteCard-worst.energyHit:has(.mutationHint) .energyPortrait{animation:srShake .23s 2}
+.voteCard.butrym{border-color:#ff8f33;box-shadow:0 0 15px #fd621449}
+.butrym .voteName{color:#ffd184}
+.butrym.voteCard-best.energyHit .drawnPower{animation:butrymFire 1.05s both;filter:drop-shadow(0 0 7px #ff5200)}
+.butrym.voteCard-worst.energyHit .energyPortrait:after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 18px 6px #ff4d00;background:repeating-conic-gradient(from 25deg,#ff8236aa 0deg,transparent 9deg 30deg);mask-image:radial-gradient(transparent 27%,black 68%);animation:butrymRift 1.1s both}
+@keyframes butrymFire{0%{opacity:0;transform:translateY(60%) scale(.25) rotate(-35deg)}40%,63%{opacity:1;transform:scale(1.38)}100%{opacity:0;transform:translateY(-65%) scale(.65) rotate(25deg)}}
+@keyframes butrymRift{from{opacity:0;transform:scale(1.7)}25%{opacity:1}to{opacity:0;transform:scale(.45) rotate(65deg)}}
+@media(prefers-reduced-motion:reduce){
+ dialog.gaganFilm[open],.gaganFilm[open]::backdrop,.voteCard-worst.energyHit:has(.mutationHint) .energyPortrait{animation:none}
+ .mutationHint,.butrym.voteCard-worst.energyHit .energyPortrait:after{display:none}
+}

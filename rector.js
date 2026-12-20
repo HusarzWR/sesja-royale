@@ -86,7 +86,7 @@ window.rectorEvent = (() => {
    later(() => speak(0,2600,() => later(() => speak(1,2050,() => {
     dialog.classList.add("rcExit");
     later(() => { dialog.classList.remove("rcExit"); finish(); },420);
-   }),520)),2100);
+   }),520)),3500);
   }
   skip.onclick = close;
   play.onclick = start;
