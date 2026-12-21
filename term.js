@@ -179,6 +179,7 @@ window.Term=(()=>{
   if(k.target&&length<5)mx=my=0;
   if(k.dash&&s.dash<=0){s.boost=.17;s.inv=Math.max(s.inv,.37);s.dash=3;s.bx=mx||(!my?1:0);s.by=my}
   k.dash=false;
+  mx*=k.throttle??1;my*=k.throttle??1;
   const blend=Math.min(1,dt*(r.risks.includes(0)?4:curse(0)?6:24));
   if(physics===3||physics===0){p.vx=clamp(p.vx+mx*dt*450,-260,260);p.vy=clamp(p.vy+my*dt*450,-260,260)}
   else{p.vx+=(mx*speed-p.vx)*blend;p.vy+=(my*speed-p.vy)*blend}

@@ -2,6 +2,7 @@ const vm=require("vm"),fs=require("fs"),assert=require("node:assert")
 let dlg,frame,now=0,locked=true,post,handlers={},save={},created=[]
 const c=new Proxy({createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})},{get:(t,k)=>t[k]||(()=>{})})
 class E{
+ style={};setPointerCapture(){}
  constructor(t){this.nodes={};this.children=[];if(t==="dialog")dlg=this}
  set innerHTML(v){this.nodes={};this.html=v;this.children=[]}
  get innerHTML(){return this.html}
@@ -32,7 +33,22 @@ const tick=()=>{now+=50;frame(now)}
  locked=false
  I.open();await wait();click("Nowa");click("Sesja");main().children[0].onclick()
  let s;const init=T.init;T.init=r=>(s=init(r))
- click("Start");for(let i=0;i<123;i++)tick()
+ ctx.window.matchMedia=()=>({matches:true})
+ dlg.close();I.open();await wait();click("Wznów");click("Start")
+ const pad=dlg.querySelector("#termPad"),fire=dlg.querySelector("#termFire"),toggle=dlg.querySelector("#termAuto")
+ const finger=(x,id=1)=>({pointerType:"touch",pointerId:id,clientX:x,clientY:100})
+ const step=T.step;let input
+ T.step=(s,k,d)=>{input={...k};return step(s,k,d)}
+ pad.onpointerdown(finger(80));tick();assert.equal(input.x,0)
+ pad.onpointermove(finger(94));tick();assert(input.throttle>0&&input.throttle<1);assert.equal(input.x,1)
+ pad.onpointerdown(finger(20,2));pad.onpointermove(finger(150));tick();assert.equal(input.throttle,1)
+ dlg.querySelector("#termDash").onpointerdown();tick();assert(s.dash>0&&s.bx===1)
+ pad.onpointercancel(finger(150));tick();assert.equal(input.x,0)
+ assert(fire.hidden);toggle.onclick();assert(!fire.hidden)
+ fire.onpointerdown(finger(40,3));tick();assert(input.fire);fire.onlostpointercapture(finger(40,3));tick();assert(!input.fire)
+ toggle.onclick();s.enemies.push({hack:0,x:20,y:80,k:0,hp:3,next:10});tick();assert(input.fire);s.enemies.pop()
+ T.step=step
+ for(let i=0;i<123;i++)tick()
  const before=s.t;dlg.close();I.open();await wait();click("Wznów");click("Wznów");assert.equal(s.t,before)
  s.t=119.95;tick();tick();click("Dalej");click("Start");assert.equal(s.idx,1)
  s.enemies=[];tick();click("Dalej");click("Start")

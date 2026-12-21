@@ -26,6 +26,8 @@ window.Infinite=(()=>{
    imgs[id]=new Image();imgs[id].src=path
   }
   let info,key,state,r,s,raf,audio,muted=false,active=false,lastSaved=0,mode=1,offers,checkpoint;
+  const mobile=!!window.matchMedia?.("(pointer: coarse)").matches;
+  let auto=mobile;
   const pressed=new Set(),control={x:0,y:0,fire:false,dash:false},touch=new Map();
   function reset(){pressed.clear();touch.clear();Object.assign(control,{target:null,aim:null,fire:false,dash:false,x:0,y:0})}
   function stop(){active=false;cancelAnimationFrame(raf);reset()}
@@ -93,7 +95,7 @@ window.Infinite=(()=>{
    main.append(window.Flight.collection(info.profile?account?.username:null));note("Automatyczny zapis na tym urządzeniu. Wyniki lotów są niezależne od głosowania.")
   }
   function guide(){
-   page("<h2>Zasady lotu</h2><p>WASD lub strzałki poruszają gołębiem. Przytrzymaj spację, aby strzelać do najbliższego celu. Przytrzymanie myszy na planszy pozwala celować ręcznie. Shift wykonuje unik, P wstrzymuje lot.</p><p>Na telefonie przeciągnij palec na planszy, by lecieć. Drugim palcem przytrzymaj Ogień. Zbieraj 🍞 na amunicję, 💚 na leczenie i 🧊 w kotłowni. Unikaj czerwonych pól i fałszywych 🥐.</p><p>Broń, karty, przedmioty i ECTS przechodzą na następny semestr. Utrata ostatniego życia kończy lot, chyba że przysługuje Ci poprawka. Co semestr rośnie trudność. W siódmym czeka komisja.</p>");
+   page("<h2>Zasady lotu</h2><p>WASD lub strzałki poruszają gołębiem. Przytrzymaj spację, aby strzelać do najbliższego celu. Przytrzymanie myszy na planszy pozwala celować ręcznie. Shift wykonuje unik, P wstrzymuje lot.</p><p>Na telefonie przesuń kciuk po lewym polu lub planszy. Im większe wychylenie, tym szybszy lot. Auto strzela do najbliższego celu. Dotknij Auto, by przejść na ręczny ogień, i przytrzymaj Ogień, by strzelać. Zbieraj 🍞 na amunicję, 💚 na leczenie i 🧊 w kotłowni. Unikaj czerwonych pól i fałszywych 🥐.</p><p>Broń, karty, przedmioty i ECTS przechodzą na następny semestr. Utrata ostatniego życia kończy lot, chyba że przysługuje Ci poprawka. Co semestr rośnie trudność. W siódmym czeka komisja.</p>");
    btn("Wróć",home)
   }
   async function ranking(action="check"){
@@ -138,7 +140,7 @@ window.Infinite=(()=>{
    if(id===0&&!r.live)q(".termFaces").innerHTML='<div class="termIntro">„Spójrzmy na to z lotu ptaka!”<br>⚡ Student → Gołąb</div>';
    for(const b of id===6?["art"]:group){const im=imgs[b===1&&(r.variants.absolute||r.semester>=6)?"absolute":b===2&&(r.variants.fire||r.semester>=6)?"fire":b];q(".termFaces").append(im)}
    for(const n of [r.curse,r.anomaly])if(n>=0){const p=document.createElement("p");p.textContent="⚠ "+T.curses[n];main.append(p)}
-   btn(r.live?"▶ Wznów lot":"▶ Start",launch,"gold");btn("Menu",home);note("Ruch: WASD lub przeciąganie · Ogień: spacja lub mysz · Unik: Shift · Pauza: P")
+   btn(r.live?"▶ Wznów lot":"▶ Start",launch,"gold");btn("Menu",home);note(mobile?"Lewy kciuk steruje lotem · Prawy wykonuje unik · Auto przełącza ostrzał":"Ruch: WASD lub przeciąganie · Ogień: spacja lub mysz · Unik: Shift · Pauza: P")
   }
   function score(){
    const b={semester:r.semester,bosses:r.bosses,ects:r.ects,seconds:Math.floor(r.seconds),conditions:r.conditions,weapon:r.weapon,level:r.level};
@@ -195,7 +197,7 @@ window.Infinite=(()=>{
    stop();snapshot();ready()
   }
   function launch(){
-   page('<canvas width="800" height="500" tabindex="-1" aria-label="Arena lotu"></canvas><div class="termKeys"><button id="termFire">Ogień</button><button id="termDash">Unik</button><button id="termPause">Ⅱ Pauza</button></div>');
+   page('<canvas width="800" height="500" tabindex="-1" aria-label="Arena lotu"></canvas><div class="termKeys"><div id="termPad" aria-label="Joystick"><i></i></div><button id="termAuto"></button><button id="termFire">Ogień</button><button id="termDash">Unik</button><button id="termPause">Ⅱ Pauza</button></div>');
    s=T.init(r);
    if(r.live){
     Object.assign(s,r.live);s.shots=s.shots.map(b=>({...b,hit:new Set(b.hit)}));delete r.live
@@ -203,19 +205,42 @@ window.Infinite=(()=>{
    const c=q("canvas"),ctx=c.getContext("2d");c.focus({preventScroll:true});active=true;lastSaved=s.t;sound(660);
    const coords=e=>{const b=c.getBoundingClientRect(),scale=Math.min(b.width/800,b.height/500);
     return {x:400+(e.clientX-b.left-b.width/2)/scale+(s.camera?.x||0),y:250+(e.clientY-b.top-b.height/2)/scale+(s.camera?.y||0)}};
+   const pad=q("#termPad"),knob=q("#termPad i"),toggle=q("#termAuto"),fire=q("#termFire");
+   function showAuto(){
+    toggle.textContent=auto?"Auto ✓":"Auto ✕";
+    toggle.setAttribute("aria-pressed",String(auto));
+    fire.hidden=auto
+   }
+   toggle.onclick=()=>{auto=!auto;showAuto()};
+   showAuto();
+   let stick=null;
    function handle(e){
-    if(!touch.has(e.pointerId))return;
-    if(e.pointerType==="mouse")control.aim=coords(e);else control.target=coords(e)
+    if(touch.get(e.pointerId)==="aim"){control.aim=coords(e);return}
+    if(stick?.id!==e.pointerId)return;
+    const dx=e.clientX-stick.x,dy=e.clientY-stick.y,len=Math.hypot(dx,dy);
+    // Let the origin follow a long swipe so reversing takes only a short flick.
+    const radius=34,scale=Math.min(1,radius/(len||1));
+    stick.x+=dx*(1-scale);stick.y+=dy*(1-scale);
+    stick.dx=len>4?dx/len:0;stick.dy=len>4?dy/len:0;
+    stick.power=Math.min(1,Math.max(0,(len-4)/(radius-4)));
+    knob.style.transform="translate("+dx*scale+"px,"+dy*scale+"px)"
    }
    function release(e){
     const type=touch.get(e.pointerId);touch.delete(e.pointerId);
-    if(type==="aim")control.aim=null;if(type==="move")control.target=null
+    if(type==="aim")control.aim=null;
+    if(stick?.id===e.pointerId){stick=null;knob.style.transform=""}
    }
-   for(const b of [c,q("#termFire")]){
-    b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);touch.set(e.pointerId,b===c?(e.pointerType==="mouse"?"aim":"move"):"fire");if(b===c)handle(e)};
+   for(const b of [c,pad,fire]){
+    b.onpointerdown=e=>{
+     const type=b===fire?"fire":b===c&&e.pointerType==="mouse"?"aim":"move";
+     if(type==="move"&&stick)return;
+     b.setPointerCapture(e.pointerId);touch.set(e.pointerId,type);
+     if(type==="move")stick={id:e.pointerId,x:e.clientX,y:e.clientY};
+     handle(e)
+    };
+    b.onpointermove=handle;b.oncontextmenu=e=>e.preventDefault();
     b.onlostpointercapture=b.onpointercancel=b.onpointerup=release
    }
-   c.onpointermove=handle;c.oncontextmenu=e=>e.preventDefault();
    q("#termDash").onpointerdown=()=>control.dash=true;q("#termPause").onclick=pause;
    let prev=performance.now(),beat=0,lastLoss=r.loss;
    function loop(now){
@@ -223,7 +248,12 @@ window.Infinite=(()=>{
     const keys=(...a)=>Number(a.some(n=>pressed.has(n)));
     control.x=keys("ArrowRight","KeyD")-keys("ArrowLeft","KeyA");
     control.y=keys("ArrowDown","KeyS")-keys("ArrowUp","KeyW");
-    control.fire=keys("Space")||control.aim||[...touch.values()].includes("fire");
+    control.throttle=1;
+    if(stick&&!control.x&&!control.y){
+     control.x=stick.dx;control.y=stick.dy;control.throttle=stick.power
+    }
+    const automatic=auto&&s.enemies.some(a=>!a.dead&&!a.hack);
+    control.fire=automatic||keys("Space")||control.aim||[...touch.values()].includes("fire");
     s.aim=control.aim;let dt=Math.min(.18,(now-prev)/1000);prev=now;
     while(dt>0){
      const f=Math.min(1/90,dt),out=T.step(s,control,f);dt-=f;
