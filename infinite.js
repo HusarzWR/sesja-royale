@@ -1,6 +1,6 @@
 // Dedicated mode. Access is checked against an official result before opening the campaign.
 window.Infinite=(()=>{
- const T=window.Term,cache=new Map();
+ const U=window.Study,T=window.Term,cache=new Map();
  function get(k){if(cache.has(k))return cache.get(k);try{return JSON.parse(localStorage.getItem(k))}catch{return cache.get(k)}}
  function put(k,v){try{localStorage.setItem(k,JSON.stringify(v));cache.delete(k);return true}catch{cache.set(k,v);return false}}
  const proofKey="sr.release1.flight.classic";
@@ -81,13 +81,13 @@ window.Infinite=(()=>{
     info=await request(account,proof);if(!dlg.open)return;if(info.locked)return gate();
     key="sr.release1.endless."+JSON.stringify(info.profile?["account",info.alias]:["guest","local"]);
     state=get(key)||{best:null,run:null,arsenal:[],played:0};
-    r=state.run;s=null;home()
+    r=U.migrate(state.run);s=null;home()
    }catch{page("<p>Nie udało się potwierdzić wyniku. Sprawdź połączenie. Postęp zostaje na urządzeniu.</p>");btn("Ponów",check)}
   }
   const time=v=>Math.floor(v/60)+" min "+Math.floor(v%60)+" s";
   const record=b=>"S"+b.semester+" · "+b.bosses+" bossów · "+b.ects+" ECTS · "+time(b.seconds)+" · warunki "+b.conditions+" · "+T.weapons[b.weapon]+" "+b.level+"/5";
   function home(){
-   page('<div class="termHero"><i>ZIĘBA-ZARĘBA　/　LOT ∞</i><h2>Sesja<br>nieskończona</h2><p>Około 10 min na semestr. Po zaliczeniu możesz lecieć dalej.</p></div>');
+   page('<div class="termHero"><i>ZIĘBA-ZARĘBA　/　LOT ∞</i><h2>Sesja<br>nieskończona</h2><p>Trzy misje, egzaminy i finał z Zarębą. Po zaliczeniu możesz lecieć dalej.</p></div>');
    if(r)btn("▶ Wznów • semestr "+r.semester+" • "+T.stages[r.stage],resume,"gold");
    btn("Nowa kampania",()=>{if(!r)return setup();page("<h3>Rozpocząć od nowa?</h3><p>Wybór nowej broni zastąpi zapis tej kampanii.</p>");btn("Wybierz poziom",setup);btn("Wróć",home)},r?"":"gold");
    btn("🏆 Ranking lotów",ranking);btn("Sterowanie i zasady",guide);
@@ -96,6 +96,7 @@ window.Infinite=(()=>{
   }
   function guide(){
    page("<h2>Zasady lotu</h2><p>WASD lub strzałki poruszają gołębiem. Przytrzymaj spację, aby strzelać do najbliższego celu. Przytrzymanie myszy na planszy pozwala celować ręcznie. Shift wykonuje unik, P wstrzymuje lot.</p><p>Na telefonie przesuń kciuk po lewym polu lub planszy. Im większe wychylenie, tym szybszy lot. Auto strzela do najbliższego celu. Dotknij Auto, by przejść na ręczny ogień, i przytrzymaj Ogień, by strzelać. Po wyczerpaniu amunicji po 2,4 s dostaniesz 6 jednostek rezerwy. Zbieraj 🍞 na amunicję (+15), 💚 na leczenie i 🧊 w kotłowni. Unikaj czerwonych pól i fałszywych 🥐.</p><p>Broń, karty, przedmioty i ECTS przechodzą na następny semestr. Utrata ostatniego życia kończy lot, chyba że przysługuje Ci poprawka. Co semestr rośnie trudność. W siódmym czeka komisja.</p>");
+   main.append("XP dają karty, ECTS wydajesz po kampusie i egzaminie. Poziom V broni i pasująca karta uruchamiają ewolucję. W pauzie zajrzyj do indeksu.")
    btn("Wróć",home)
   }
   async function ranking(action="check"){
@@ -118,8 +119,8 @@ window.Infinite=(()=>{
    btn("Wróć",home)
   }
   function weapons(){
-   page("<h2>Wybierz broń</h2><p>Rozwiniesz ją w sklepiku do poziomu 5.</p>");
-   for(const i of offers)btn(T.weapons[i]+" • "+T.descriptions[i],()=>{
+   page("<h2>Wybierz broń</h2><p>Rozwiń broń do poziomu V i zdobądź pasującą kartę, aby uruchomić ewolucję.</p>");
+   for(const i of offers)btn(T.weapons[i]+" • "+T.descriptions[i]+" • "+T.cards[U.needs[i]]+" → "+U.names[i],()=>{
     r=T.fresh(i,mode,proof?.variants||{});state.played++;if(!state.arsenal.includes(i))state.arsenal.push(i);
     save();ready()
    },"wide");
@@ -127,6 +128,7 @@ window.Infinite=(()=>{
   }
   function resume(){
    if(r.tab==="death")return death();
+   if(r.tab==="event")return event();
    if(r.tab==="shop")return shop();
    if(r.tab==="draft")return draft();
    if(r.tab==="passed")return passed();
@@ -134,13 +136,13 @@ window.Infinite=(()=>{
   }
   function ready(){
    const st=T.stats(r),id=r.stage,group=r.groups[id-2]||[];
-   const titles=["Ucieczka z wydziału","Kampus • blokada USOS",...r.groups.map(a=>a.map(i=>T.foes[i]).join(" + ")),"Stratosfera","Zięba-Zaręba"];
-   const hint=["Przetrwaj 75 s w sali • 5 fal. Zbieraj ECTS za pokonane przybory i wybieraj ulepszenia.","Znajdź 3 urządzenia. Zdejmij osłony w zielonych kręgach. Pole WE wymaga 22 s, radar i USOS po 29 s. Zniszcz urządzenia w dowolnej kolejności.",...r.groups.map(a=>a.map(i=>T.attacks[i]).join(" • ")),"Przetrwaj lot na orbitę przez 40 s.","Przetrwaj 60 sekund wykładu. Zdrowie Zaręby jest nieskończone."];
-   page('<i>SEMESTR '+r.semester+'　/　'+T.forms[T.form(r.semester)]+'</i><h2>'+titles[id]+'</h2><div class="termFaces"></div><p>'+hint[id]+'</p><p>'+T.weapons[r.weapon]+" "+r.level+"/5 · ♥ "+r.hp+"/"+r.max+" · "+r.cash+" ECTS · HP wrogów ×"+st.hp.toFixed(2)+'</p>');
+   const titles=["Ucieczka z wydziału","Operacja Dziekanat",...r.groups.map(a=>a.map(i=>T.foes[i]).join(" + ")),"Stratosfera","Zięba-Zaręba"];
+   const hint=["Przetrwaj 75 s w sali • 5 fal. Zbieraj XP za pokonane przybory i wybieraj ulepszenia.","Wykonaj trzy misje. Leć za celownikiem. Od III semestru uważaj na dodatkowy remont.",...r.groups.map(a=>a.map(i=>T.attacks[i]).join(" • ")),"60 s do orbity. Trzymaj się nad papierami. Zielony tunel chroni przed nimi i meteorami.","Po 5 s pęknie tarcza. Pokonaj Zarębę w trzech fazach."];
+   page('<i>SEMESTR '+r.semester+'　/　'+T.forms[T.form(r.semester)]+'</i><h2>'+titles[id]+'</h2><div class="termFaces"></div><p>'+hint[id]+'</p><p>'+weaponTitle()+" · ♥ "+r.hp+"/"+r.max+" · "+r.cash+" ECTS · HP wrogów ×"+(group.length||id===6?st.boss:st.hp).toFixed(2)+'</p>');
    if(id===0&&!r.live)q(".termFaces").innerHTML='<div class="termIntro">„Spójrzmy na to z lotu ptaka!”<br>⚡ Student → Gołąb</div>';
    for(const b of id===6?["art"]:group){const im=imgs[b===1&&(r.variants.absolute||r.semester>=6)?"absolute":b===2&&(r.variants.fire||r.semester>=6)?"fire":b];q(".termFaces").append(im)}
    for(const n of [r.curse,r.anomaly])if(n>=0){const p=document.createElement("p");p.textContent="⚠ "+T.curses[n];main.append(p)}
-   btn(r.live?"▶ Wznów lot":"▶ Start",launch,"gold");btn("Menu",home);note(mobile?"Lewy kciuk steruje lotem · Prawy wykonuje unik · Auto przełącza ostrzał":"Ruch: WASD lub przeciąganie · Ogień: spacja lub mysz · Unik: Shift · Pauza: P")
+   btn(r.live?"▶ Wznów lot":"▶ Start",launch,"gold");btn("Indeks studenta",()=>indexPage(ready));btn("Menu",home);note(r.migrated?"Nowe zasady • wznowienie od początku etapu":r.quiz?"Kartkówka • dodatkowy ostrzał":mobile?"Lewy kciuk steruje lotem · Prawy wykonuje unik · Auto przełącza ostrzał":"Ruch: WASD lub przeciąganie · Ogień: spacja lub mysz · Unik: Shift · Pauza: P")
   }
   function score(){
    const b={semester:r.semester,bosses:r.bosses,ects:r.ects,seconds:Math.floor(r.seconds),conditions:r.conditions,weapon:r.weapon,level:r.level};
@@ -148,47 +150,171 @@ window.Infinite=(()=>{
    if(!a||b.semester>a.semester||b.semester===a.semester&&(b.bosses>a.bosses||b.bosses===a.bosses&&(b.ects>a.ects||b.ects===a.ects&&b.seconds>a.seconds)))state.best=b;
    return b
   }
-  function pass(){
-   window.Flight.award(info.profile?account?.username:null,[...(r.kills>=5?[2]:[]),...(r.stage===1?[3]:[]),...r.won.map(n=>[6,7,8,9,11][n]),...(r.stage===6&&r.loss===r.beforeLoss?[10]:[])]);
-   stop();delete r.live;delete r.backup;T.credit(r,12);score();
-   if(r.stage===6){r.tab="passed";save();passed();return}
-   if(r.stage>=2&&r.stage<=4)r.hp=Math.min(r.max,r.hp+1);
-   r.stage++;if(r.semester===7&&r.stage===3)r.stage++;
-   r.bag=T.pick([0,1,2,3,4,5,6,7,8],r.semester>=5?5:9);
-   r.tab="shop";save();shop()
+  function indexPage(back){
+   const u=r.perks,w=r.weapon,slots=[1,2,3].map(i=>U.labels[i]+" "+U.owned(r,i).length+"/"+U.limit(r,i)).join(" · ")
+   const lines=U.owned(r).map(i=>'<div class="termRow tier'+U.tier(i)+'">'+U.rows[i][1]+" "+u[i]+"/"+U.max(r,i)+" · "+U.rows[i][2]+"</div>").join("")
+   const dmg=([5,32,12,4.6,3.8,11][w]*U.power(r)).toFixed(1)
+   const delay=([.18,1.13,.62,.61,.13,.44][w]/U.rate(r)).toFixed(2)
+   page('<i>INDEKS STUDENTA • S'+r.semester+'</i><h2>'+weaponTitle()+'</h2><p>♥ '+r.hp+'/'+r.max+' · '+r.cash+' ECTS · '+r.xp+'/'+r.nextXP+' XP · awanse '+r.adv+'</p><p>Obrażenia pocisku '+dmg+' · średnio co '+delay+' s · lot '+Math.round(U.speed(r))+' px/s · unik '+(u[32]?"wyłączony":U.dash(r).toFixed(1)+' s')+' · magazynek '+(r.risks.includes(2)?"∞":U.ammo(r))+'</p><p>Pokonani '+r.total+' · bossowie '+r.bosses+'</p><p>'+evoHint()+'</p><i>'+slots+'</i>'+lines+'<p>'+[...U.active(r),...r.pen.map(i=>U.penalties[i]),...r.risks.map(i=>T.risks[i]),...[r.curse,r.anomaly].filter(i=>i>=0).map(i=>T.curses[i])].join(" • ")+'</p>')
+   btn("Wróć",back,"gold")
   }
-  function shop(){
-   const list=[["Bułka • +1 ♥",5,()=>r.hp++,r.hp>=r.max],["Kawa • +18% prędkości",10,()=>T.give(r,1),r.perks[1]>=4],["Wzmacniacz • +30% mocy",15,()=>T.give(r,0)],["Młodszy rocznik • pomocnik",20,()=>T.give(r,7)],["Immunitet starosty • tarcza",25,()=>T.give(r,4)],["Warunek • dodatkowe życie",30,()=>r.revive=true,r.revive||r.mode===3||r.used],["Legitymacja • −50%",15,()=>r.discount=true,r.discount],["Tajemniczy przedmiot",12,()=>T.give(r,T.pick(T.available(r),1)[0])],["Ulepsz broń do "+(r.level+1)+"/5",10*r.level,()=>r.level++,r.level===5]];
-   page("<i>ETAP ZALICZONY</i><h2>Sklepik studencki</h2><p>"+r.cash+" ECTS · ♥ "+r.hp+"/"+r.max+" · "+T.weapons[r.weapon]+" "+r.level+"/5</p><div class='termGrid'></div>");
-   for(const i of r.bag){
-    const [label,cost,apply,off]=list[i];if(off)continue;const price=Math.ceil(cost*(r.discount?.5:1));
-    btn(label+" · "+price+" ECTS",()=>{r.cash-=price;apply();r.bag=r.bag.filter(n=>n!==i);save();shop()},"",q(".termGrid")).disabled=r.cash<price
-   }
-   btn("Dalej • "+T.stages[r.stage],()=>{r.tab="ready";save();ready()},"gold");btn("Zapisz i wyjdź",home)
+  function weaponTitle(){return U.evolved(r)?U.names[r.weapon]:T.weapons[r.weapon]+" "+r.level+"/5"}
+  function evoHint(){
+   const w=r.weapon
+   return U.names[w]+" • "+["przebijające serie","przyciąga wrogów","wybuch przy powrocie","wachlarz 9 kartek","eksplozje ognia","podwójna fala"][w]+" • "+(U.evolved(r)?"aktywna":"wymaga broni V i karty „"+T.cards[U.needs[w]]+"”")
+  }
+  function card(i){return U.labels[U.tier(i)]+" · "+T.cards[i]+" "+(r.perks[i]+1)+"/"+U.max(r,i)+" — "+U.rows[i][2]+(U.replace(r,i)?" • wymiana":"")}
+  function acquire(i,finish,back){
+   if(!U.replace(r,i)){if(U.upgrade(r,i))finish();else back();return}
+   page("<h2>Wymiana</h2><p>"+card(i)+"</p><p>Wybierz kartę do oddania ze wszystkimi jej poziomami. Utrata wymaganej karty wyłącza ewolucję.</p>")
+   for(const old of U.owned(r,U.tier(i)))btn("Oddaj "+T.cards[old]+" ×"+r.perks[old],()=>{if(U.upgrade(r,i,old))finish()},"wide")
+   btn("Anuluj",back)
+  }
+  function pass(){
+   window.Flight.award(info.profile?account?.username:null,[...(r.kills>=5?[2]:[]),...(r.stage===1?[3]:[]),...r.won.filter(n=>n<5).map(n=>[6,7,8,9,11][n]),...(r.stage===6&&r.loss===r.beforeLoss?[10]:[])])
+   stop();delete r.live;delete r.backup
+   if(r.bonus)T.credit(r,10);delete r.quiz;delete r.bonus
+   if(r.stageLoss===r.loss)T.credit(r,5)
+   const id=r.stage
+   if(id>=2&&id<=4)r.hp=Math.min(r.max,r.hp+1)
+   r.queue=[]
+   if(id===1||id===4)r.queue.push("shop")
+   if(id===r.eventStage)r.queue.push("event")
+   if(id===6)r.queue.push("passed")
+   else{r.stage++;if(r.semester===7&&r.stage===3)r.stage++}
+   score()
+   const boss=id>=2&&id!==5
+   if(U.due(r)){U.level(r);return choose(boss,"awans")}
+   if(boss)return choose(true,"nagroda")
+   next()
+  }
+  function next(){
+   r.tab=r.queue?.shift()||"ready"
+   if(r.tab==="shop"){r.refresh=0;stock()}
+   if(r.tab==="event")r.event=Math.floor(Math.random()*7)
+   r.stageLoss=r.loss;save();resume()
+  }
+  function choose(epic,kind){
+   r.tab="draft";r.kind=kind;r.options=U.draw(r,3,epic)
+   r.offer=kind==="awans"&&r.live?T.pick([0,1,2,3,4,5].filter(i=>!r.risks.includes(i)&&(i!==2||r.max>1)),1)[0]:null
+   save();draft()
   }
   function draft(){
-   page("<i>AWANS ZA ECTS</i><h2>Wybierz kartę</h2>");
-   function done(){r.tab="ready";save();launch()}
-   r.options.forEach(i=>btn(T.cards[i],()=>{T.give(r,i);done()},"wide"));
-   if(r.offer!==undefined&&r.offer!==null)btn("⚠ Ryzyko • "+T.risks[r.offer],()=>{T.risk(r,r.offer);done()},"wide warn")
+   page("<i>"+r.xp+" XP · "+r.cash+" ECTS</i><h2>"+(r.kind==="awans"?"Awans za XP":r.kind==="bonus"?"Wydarzenie":"Nagroda za walkę")+"</h2><p>"+evoHint()+"</p>")
+   function done(){
+    if(!r.live)return next()
+    r.tab="ready";save();launch()
+   }
+   for(const i of r.options)btn(card(i),()=>acquire(i,done,draft),"wide tier"+U.tier(i))
+   if(r.offer!=null)btn("⚠ "+T.risks[r.offer],()=>{T.risk(r,r.offer);done()},"wide warn")
+   btn("Odrzuć • +4 ECTS",()=>{T.credit(r,4);done()})
+   btn("Indeks",()=>indexPage(draft))
+  }
+  function stock(){
+   const held=r.lock!=null&&U.eligible(r).includes(r.lock)?[r.lock]:[]
+   r.bag=[...new Set([...held,...U.draw(r,5)])].slice(0,4)
+   if(!held.length)delete r.lock
+   r.black=r.mode!==3&&r.max>1&&Math.random()<.25?U.draw(r,5,true).find(i=>!r.bag.includes(i)&&U.tier(i)>=2):null
+  }
+  function shop(){
+   const price=k=>U.price(r,k)
+   page('<i>'+r.cash+' ECTS · ♥ '+r.hp+'/'+r.max+'</i><h2>Sklepik wydziałowy</h2><p>'+weaponTitle()+" • "+evoHint()+'</p>')
+   function pay(label,cost,fn){btn(label+" • "+cost+" ECTS",()=>{if(cost>r.cash)return;r.cash-=cost;fn();save();shop()}).disabled=cost>r.cash}
+   if(r.hp<r.max)pay("Leczenie +1 ♥",price(0),()=>r.hp++)
+   if(!r.used&&!r.revive&&r.mode!==3)pay("Dodatkowe życie",price(5),()=>r.revive=true)
+   if(r.level<5)pay("Broń +1",price(1)+5*(r.level-1),()=>r.level++)
+   function buy(i,black){
+    const cost=black?0:price(U.tier(i)+1)
+    btn((black?"Czarny rynek · −1 maks. ♥":cost+" ECTS")+" • "+card(i),()=>acquire(i,()=>{
+     r.cash-=cost
+     if(black){r.max--;r.hp=Math.min(r.hp,r.max);r.black=null}
+     r.bag=r.bag.filter(v=>v!==i);if(r.lock===i)delete r.lock
+     save();shop()
+    },shop),"wide tier"+U.tier(i)).disabled=black?r.max<=1:r.cash<cost
+   }
+   for(const i of r.bag.filter(i=>U.eligible(r).includes(i))){
+    buy(i,false)
+    btn(r.lock===i?"🔒 Odblokuj":"Zachowaj ofertę",()=>{r.lock=r.lock===i?null:i;save();shop()})
+   }
+   if(r.black!=null&&U.eligible(r).includes(r.black))buy(r.black,true)
+   pay("Odśwież",price(6)+5*r.refresh,()=>{r.refresh++;stock()})
+   btn("Sprzedaj kartę",()=>{
+    page("<h2>Sprzedaż</h2><p>Oddajesz wszystkie poziomy. Sprzedaż wymaganej karty wyłącza ewolucję.</p>")
+    for(const i of U.owned(r)){
+     const value=Math.floor([15,30,55,100][U.tier(i)]*.3*r.perks[i])
+     btn("Sprzedaj "+T.cards[i]+" ×"+r.perks[i]+" • +"+value+" ECTS",()=>{U.remove(r,i);r.cash+=value;save();shop()},"wide")
+    }
+    btn("Wróć",shop)
+   })
+   btn("Indeks",()=>indexPage(shop));btn("Dalej • "+T.stages[r.stage],next,"gold");btn("Zapisz i wyjdź",home)
+  }
+  function event(){
+   const [title,a,b]=[
+    ["Prowadzący nie przyszedł","Wracam • +2 ♥","Czekam • 60% na kartę, inaczej kartkówka"],
+    ["Erasmus","Stypendium • +8 ECTS","Wyjazd • karta za 5 ECTS"],
+    ["Pendrive z odpowiedziami","Oddaj • +20 XP","Otwórz • karta albo kartkówka"],
+    ["Oferta starszego rocznika","Notatki • +30 XP","Kup wskazówkę • karta za 5 ECTS"],
+    ["Stypendium rektora","Gotówka • +12 ECTS","Grant • +45 XP"],
+    ["Weekend przed sesją","Sen • +2 ♥","Nauka • +40 XP"],
+    ["Kontrola obecności","Podpisz • +10 XP","Zaryzykuj • karta albo kartkówka"]
+   ][r.event]
+   page("<i>MIĘDZY ZAJĘCIAMI</i><h2>"+title+"</h2><p>"+r.cash+" ECTS • ♥ "+r.hp+"/"+r.max+"</p>")
+   btn(a,()=>{
+    if([0,5].includes(r.event))r.hp=Math.min(r.max,r.hp+2)
+    else if([1,4].includes(r.event))T.credit(r,r.event===1?8:12)
+    else r.xp+=r.event===6?10:r.event===2?20:30
+    next()
+   },"wide")
+   const paid=[1,3].includes(r.event)
+   btn(b,()=>{
+    if([4,5].includes(r.event)){r.xp+=r.event===4?45:40;return next()}
+    if(paid)r.cash-=5
+    if(paid||Math.random()<.6)return choose(false,"bonus")
+    r.quiz=true;next()
+   },"wide").disabled=paid&&r.cash<5
+   if(!r.event)btn("Dziekanat • kartkówka za 10 ECTS po etapie",()=>{r.quiz=true;r.bonus=true;next()})
   }
   function passed(){
-   page('<div class="termHero"><i>SEMESTR '+r.semester+' ZALICZONY</i><h2>'+(r.semester===7?"Inżynier Gołąb":r.loss!==r.beforeLoss?"Zaliczone!":"Doktor rehabilitowany")+'</h2></div><p>'+(r.semester===7?"„Komisja jednogłośnie podjęła decyzję… Może pan kontynuować na drugim stopniu.”":"„No dobrze, proszę państwa. To teraz przypadek nieco bardziej skomplikowany.”")+'</p><p>'+record(score())+'</p>');
-   btn("Semestr "+(r.semester+1)+" • zachowaj ekwipunek",()=>{r.semester++;r.hp=r.max;T.plan(r);save();ready()},"gold");
+   page('<div class="termHero"><i>SEMESTR '+r.semester+' ZALICZONY</i><h2>'+(r.semester===7?"Inżynier Gołąb":"Zaliczone!")+'</h2><p>'+record(score())+'</p></div><p>'+(r.semester===7?"Studia II stopnia • 4 epickie, 3 legendarne, statystyki do VII.":"Kolejny semestr wymaga wyboru utrudnienia.")+'</p>')
+   function proceed(){
+    r.picks??=T.pick(U.penalties.map((_,i)=>i).filter(i=>(i<6||i>=8||r.semester>=7)&&!r.pen.includes(i)),3)
+    save();page("<h2>Wybierz utrudnienie</h2><p>Aktywne do końca lotu lub wymiany przy pięciu karach.</p>")
+    function begin(i,old){
+     r.pen=r.pen.filter(v=>v!==old);r.pen.push(i);delete r.picks
+     r.semester++;r.hp=r.max;T.plan(r);save();ready()
+    }
+    for(const i of r.picks)btn(U.penalties[i],()=>{
+     if(r.pen.length<5)return begin(i)
+     page("<h2>Co zastąpić?</h2><p>"+U.penalties[i]+"</p>")
+     for(const old of r.pen)btn(U.penalties[old],()=>begin(i,old),"wide")
+     btn("Wróć",proceed)
+    },"wide warn")
+    btn("Wróć",passed)
+   }
+   btn(r.semester===7?"Tak":"Semestr "+(r.semester+1),proceed,"gold")
+   if(r.semester===7)btn("Tak, ale z warunkiem • +1 życie za 60 ECTS",()=>{r.cash-=60;r.revive=true;save();proceed()}).disabled=r.cash<60||r.revive||r.used||r.mode===3
    btn("Przerwa • wróć później",home);btn("Ranking",()=>ranking())
   }
   function death(){
    page("<i>PRZYCZYNA • "+r.reason+"</i><h2>"+(r.used||r.mode===3?"Skreślony z listy":"Wizyta w dziekanacie")+"</h2><p>"+record(score())+"</p>");
    function revive(repeat=false,credit=false){
-    if(repeat){const elapsed=r.seconds,damage=r.loss;r=JSON.parse(r.backup);r.seconds=elapsed;r.loss=damage}
-    if(credit){let n=2;for(let i=0;i<8&&n;i++)while(n&&r.perks[i]){r.perks[i]--;n--;if(i===6)r.max=Math.max(1,r.max-1)}}
+    if(repeat){const elapsed=r.seconds,damage=r.loss;r=U.migrate(JSON.parse(r.backup));r.seconds=elapsed;r.loss=damage}
+    if(credit){
+     let n=2
+     for(const i of U.owned(r))while(n&&r.perks[i]){
+      if(r.perks[i]===1)U.remove(r,i)
+      else{r.perks[i]--;if(i===6)r.max=Math.max(1,r.max-1)}
+      n--
+     }
+     if(r.live){r.live.maxAmmo=U.ammo(r);r.live.ammo=Math.min(r.live.ammo,r.live.maxAmmo);r.live.shield=Math.min(r.live.shield,r.perks[4])}
+    }
     r.used=true;r.conditions++;r.hp=repeat||credit?r.max:1;r.tab="ready";
     if(r.live){r.live.inv=3;r.live.heat=0}save();ready()
    }
    if(!r.used&&r.mode!==3){
     btn("Warunek • wróć z 1 ♥",()=>revive());
     if(r.perks.reduce((a,b)=>a+b)>=2)btn("Kredyt ECTS • pełne życie za 2 ulepszenia",()=>revive(false,true));
-    btn("Powtórz etap od początku",()=>revive(true))
+    if(r.backup)btn("Powtórz etap od początku",()=>revive(true))
    }
    btn("Zakończ lot",()=>{r=null;save();home()},"warn")
   }
@@ -201,7 +327,7 @@ window.Infinite=(()=>{
    s=T.init(r);
    if(r.live){
     Object.assign(s,r.live);s.shots=s.shots.map(b=>({...b,hit:new Set(b.hit)}));delete r.live
-   }else{delete r.backup;r.backup=JSON.stringify(r)}
+   }else{delete r.migrated;delete r.backup;r.backup=JSON.stringify(r)}
    const c=q("canvas"),ctx=c.getContext("2d");c.focus({preventScroll:true});active=true;lastSaved=s.t;sound(660);
    const coords=e=>{const b=c.getBoundingClientRect(),scale=Math.min(b.width/800,b.height/500);
     return {x:400+(e.clientX-b.left-b.width/2)/scale+(s.camera?.x||0),y:250+(e.clientY-b.top-b.height/2)/scale+(s.camera?.y||0)}};
@@ -241,6 +367,7 @@ window.Infinite=(()=>{
     b.onpointermove=handle;b.oncontextmenu=e=>e.preventDefault();
     b.onlostpointercapture=b.onpointercancel=b.onpointerup=release
    }
+   if(r.perks[32]){q("#termDash").disabled=true;q("#termDash").textContent="Siatka"}
    q("#termDash").onpointerdown=()=>control.dash=true;q("#termPause").onclick=pause;
    let prev=performance.now(),beat=0,lastLoss=r.loss;
    function loop(now){
@@ -264,9 +391,7 @@ window.Infinite=(()=>{
       return death()
      }
      if(out==="level"){
-      r.tab="draft";r.options=T.pick(T.available(r),3);
-      r.offer=T.pick([0,1,2,3,4,5].filter(i=>!r.risks.includes(i)&&(i!==2||r.max>1)),1)[0]??null;
-      snapshot();sound(1100);return draft()
+      snapshot();sound(1100);return choose(false,"awans")
      }
     }
     if(s.t-lastSaved>=5){snapshot();lastSaved=s.t}

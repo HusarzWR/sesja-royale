@@ -11,7 +11,7 @@ class E{
  showModal(){this.open=true}setAttribute(){}remove(){}focus(){}close(){this.open=false;this.onclose()}getContext(){return c}
 }
 const ctx={window:{SR_PORTRAITS:{},addEventListener:(k,v)=>handlers[k]=v,removeEventListener(){}},location:{search:""},URLSearchParams,document:{createElement:t=>new E(t),body:new E(),querySelector:()=>null,addEventListener(){},removeEventListener(){}},console,fetch:async(url,opt)=>({ok:true,json:async()=>{post=JSON.parse(opt.body);return locked?{locked:true}:{alias:"test",profile:false,scores:[]}}}),localStorage:{getItem:k=>save[k],setItem:(k,v)=>save[k]=v},Image:class{},AbortSignal,requestAnimationFrame:f=>frame=f,cancelAnimationFrame(){},performance:{now:()=>now}}
-for(let n of ['pigeon','sky','flight','term','campus','infinite'])vm.runInNewContext(fs.readFileSync(require("path").join(__dirname,"..",n+".js"),"utf8"),ctx)
+for(let n of ['pigeon','sky','flight','study','routes','term','campus','infinite'])vm.runInNewContext(fs.readFileSync(require("path").join(__dirname,"..",n+".js"),"utf8"),ctx)
 let {Term:T,Infinite:I,Pigeon:P}=ctx.window
 for(let bot of [true,false]){
  let s=P.init(),result;
@@ -50,18 +50,37 @@ const tick=()=>{now+=50;frame(now)}
  T.step=step
  for(let i=0;i<123;i++)tick()
  const before=s.t;dlg.close();I.open();await wait();click("Wznów");click("Wznów");assert.equal(s.t,before)
- s.t=74.95;tick();tick();click("Dalej");click("Start");assert.equal(s.idx,1)
- s.enemies=[];tick();click("Dalej");click("Start")
- for(let i=2;i<=6;i++){
-  assert.equal(s.idx,i)
-  if(i<5){s.enemies=[];s.r.bosses++}else s.t=i===5?39.99:59.99
-  tick()
-  if(i<6){click("Dalej");click("Start")}
+ handlers.keydown({code:"KeyP",preventDefault(){}})
+ click("Indeks");assert(main().html.includes("INDEKS"));click("Wróć");click("Wznów")
+ for(let sem=1;sem<=8;sem++){
+  let shops=0
+  for(let i=0;i<7;i++){
+   if(sem===7&&i===3)continue
+   assert.equal(s.idx,i)
+   if(i===0)s.t=74.99
+   else if(i===1)s.complete=true
+   else if(i===5)s.t=59.99
+   else {s.enemies=[];s.r.bosses++}
+   tick()
+   if(s.r.tab==="draft"){
+    assert(s.r.options.some(x=>ctx.window.Study.tier(x)===2))
+    click("Odrzuć")
+   }
+   if(s.r.tab==="shop"){
+    shops++;assert([1,4].includes(i))
+    click("Indeks");click("Wróć");click("Dalej")
+   }
+   if(s.r.tab==="event")main().children[0].onclick()
+   if(i<6)click("Start")
+  }
+  assert.equal(shops,2)
+  click(sem===7?"Tak":"Semestr "+(sem+1));main().children[0].onclick()
+  if(sem>=6)main().children[0].onclick()
+  click("Start");assert.equal(s.r.semester,sem+1);assert.equal(s.r.pen.length,Math.min(5,sem))
  }
- click("Semestr 2");click("Start");assert.equal(s.r.semester,2)
- s.r.ects=s.r.nextXP;tick();main().children[0].onclick();assert.equal(s.r.perks.reduce((a,b)=>a+b),1)
+ s.r.seconds+=31;s.r.xp=s.r.nextXP;tick();main().children[0].onclick();assert.equal(s.r.perks.reduce((a,b)=>a+b),1)
  s.r.hp=0;tick();click("Warunek");click("Wznów");assert(s.r.used)
  s.r.hp=0;tick();click("Zakończ");assert.equal(JSON.parse(save['sr.release1.endless.["guest","local"]']).run,null)
- console.log('20s mini, access, save/resume, shop, 2nd semester, draft, revival, death OK')
+ console.log('20s mini, access, save/resume, shop, 8 semesters, draft, revival, death OK')
 })()
 

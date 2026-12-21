@@ -1,0 +1,148 @@
+// Stable numeric IDs are part of saved campaigns.
+window.Study=(()=>{
+ const rows=[
+ [0,"Moc znamionowa","Moc +20% na start, +60% na V"],
+ [0,"Aerodynamika","Szybkość lotu od +12%"],
+ [0,"Pole magnetyczne","Przyciąga zapasy z większej odległości"],
+ [0,"Nadprzewodnictwo","Szybkostrzelność od +15%"],
+ [1,"Immunitet starosty","Tarcza odnawia się co 30 s bez obrażeń"],
+ [0,"Pojemność kondensatora","Większy magazynek i zapas od +15"],
+ [1,"Wydłużona sesja","+1 maks. ♥ i leczenie"],
+ [1,"Młodszy rocznik","Gołąb wspiera ogniem"],
+ [0,"Przerwa między zajęciami","Unik odnawia się szybciej, od −0,4 s"],
+ [0,"Grubszy papier","Większe pociski"],
+ [0,"Stypendium naukowe","Od +15% ECTS"],
+ [1,"Połączenie równoległe","Boczny pocisk od 40% mocy"],
+ [1,"Prawo odbicia","Odbicia od brzegów areny"],
+ [1,"Zwarcie","Poraża sąsiedni cel"],
+ [1,"Ładunek elektrostatyczny","Unik zostawia minę"],
+ [1,"Recykling sprawozdań","Szansa odzyskania amunicji po trafieniu"],
+ [1,"Rezonans","Fala co 10, 8 lub 6 salw"],
+ [1,"Poprawka","Raz na kampanię przeżyjesz cios z 1 ♥ i osłoną"],
+ [1,"Bezwładność","Ciągły lot zwiększa moc"],
+ [2,"Trzy fazy","Trzy kule blokują pociski i ranią wrogów"],
+ [2,"Ksero sprawozdania","Co 5 s kopia powtarza ostrzał"],
+ [2,"Transformator","Nadmiar chleba leczy po 2 lub 1 paczce"],
+ [2,"Termodynamika stosowana","Rosnąca moc, przegrzanie blokuje broń na 3 s"],
+ [2,"Całka oznaczona","Obrysuj przeciwnika zamkniętą pętlą"],
+ [2,"Godziny rektorskie","Po stracie ♥ świat zwalnia na 4 lub 6 s"],
+ [2,"Gwiazda–trójkąt","Co 4 s zamiana skupienia i wachlarza"],
+ [3,"Notatki Askirki","Samonaprowadzanie, −20% prędkości pocisków"],
+ [3,"Silnik Gagana","Ognisty ślad i wybuch uniku. Zbieraj lód"],
+ [3,"Berło Skibki","Wir pochłania pociski, −25% szybkości lotu"],
+ [3,"Licencja SOLIDWORKS","Dwie wieżyczki korzystają z magazynka"],
+ [3,"Umowa z Angielką","Podwójna moc. Co 20 s złap zadanie lub strać ♥"],
+ [3,"Pieczęć Rektora","Raz na kampanię pełne odrodzenie za wszystkie wolne ECTS"],
+ [3,"Papier milimetrowy Zaręby","Siatka zatrzymuje pociski. Bez uniku"],
+ [1,"Dioda","Bardziej wydajny chleb"],
+ [1,"Koło naukowe","Więcej XP za specjalistów"],
+ [1,"Okno dziekańskie","Dłuższa osłona po trafieniu"],
+ [2,"Przebicie izolacji","Pociski przeszywają dodatkowe cele"],
+ [2,"Radiator","Szybsze chłodzenie i niższa temperatura"],
+ [2,"Ostatni termin","Większa moc przy jednym sercu"],
+ [1,"Zasilanie awaryjne","Szybsza awaryjna dostawa amunicji"]
+ ]
+ const combos=[
+  [2,13,"Pole indukcyjne • większy zasięg zwarcia"],[1,8,"Szybki start • unik −0,3 s"],
+  [3,37,"Chłodzenie cieczą • szybsze chłodzenie"],[5,33,"Spiżarnia • chleb +5"],
+  [7,20,"Praca grupowa • szybszy pomocnik"],[16,19,"Rezonator • większa fala"],
+  [4,35,"Starosta • tarcza po 20 s"],[14,27,"Zapłon • większy wybuch min"],
+  [9,36,"Wiertło • +1 przebicie"],[18,28,"Prąd wstępujący • szybszy lot"],
+  [23,26,"Stokes • wydłużona ścieżka"],[15,39,"Odzysk • rezerwa +4"]
+ ]
+ const active=r=>combos.filter(([a,b])=>r.perks[a]&&r.perks[b]).map(v=>v[2])
+ const labels=["Zwykła","Rzadka","Epicka","Legendarna"]
+ const penalties=["Inflacja • ceny +25%","Brak stypendium • ECTS −20%","Obecność • więcej wrogów","Regulamin • HP bossów +25%","7:15 • unik +1 s","Cięcia • mniej amunicji","Magisterka • szybsze pociski","Praca dyplomowa • mniejsze leczenie z dostaw","Ciężki plecak • lot −10%","Krótkie spięcie • mniejszy magazynek"]
+ const needs=[11,2,12,20,22,16],names=["Karabin Gaussa","Generator osobliwości","Nieskończona geometria","Lawina dokumentacji","Reaktor butrymski","Generator fal stojących"]
+ const tier=i=>rows[i][0],limit=(r,t)=>[Infinity,4,r.semester>7?4:3,r.semester>7?3:2][t]
+ const max=(r,i)=>[r.semester>7?7:5,3,2,1][tier(i)]
+ const owned=(r,t)=>rows.map((_,i)=>i).filter(i=>r.perks[i]&&(t==null||tier(i)===t))
+ const replace=(r,i)=>!r.perks[i]&&owned(r,tier(i)).length>=limit(r,tier(i))
+ const evolved=r=>r.level===5&&!!r.perks[needs[r.weapon]]
+ function eligible(r){
+  return rows.map((_,i)=>i).filter(i=>r.perks[i]<max(r,i)&&
+   !(r.mode===3&&[6,17,31].includes(i))&&!(i===17&&r.pop)&&!(i===31&&r.seal)&&
+   !(r.risks.includes(2)&&[5,15,33,39].includes(i)))
+ }
+ function draw(r,count,epic=false){
+  const pool=eligible(r),out=[]
+  while(pool.length&&out.length<count){
+   const v=Math.random()*100,bonus=Math.min(10,(r.semester-1)*1.5),t=epic&&!out.length?2:v<55-bonus?0:v<85-bonus/2?1:v<97-bonus/5?2:3
+   const subset=pool.filter(i=>tier(i)===t),a=subset.length?subset:pool
+   const i=a[Math.floor(Math.random()*a.length)]
+   out.push(i);pool.splice(pool.indexOf(i),1)
+  }
+  return out
+ }
+ function upgrade(r,i,drop){
+  if(!eligible(r).includes(i))return false
+  if(replace(r,i)){
+   if(!owned(r,tier(i)).includes(drop))return false
+   remove(r,drop)
+  }
+  const cap=ammo(r)
+  r.perks[i]++
+  if(i===6){r.max++;r.hp++}
+  if(r.live){
+   if(i===4){r.live.shield++;r.live.protect=r.live.t+30}
+   if(i===5){r.live.maxAmmo=ammo(r);r.live.ammo+=ammo(r)-cap}
+  }
+  return true
+ }
+ function remove(r,i){
+  if(i===6){r.max=Math.max(1,r.max-r.perks[i]);r.hp=Math.min(r.hp,r.max)}
+  r.perks[i]=0
+  if(r.live){
+   if(i===4)r.live.shield=0
+   r.live.maxAmmo=ammo(r);r.live.ammo=Math.min(r.live.maxAmmo,r.live.ammo)
+   if(i===30)delete r.live.task
+   if(i===23)r.live.path=[]
+   if(i===22)r.live.temp=0
+   if(i===27)r.live.heat=0
+  }
+ }
+ const gain=n=>[0,1,1.75,2.3,2.7,3,3.2,3.35][n]||0
+ const ammo=r=>Math.round((36+15*gain(r.perks[5]))*(r.pen.includes(9)?.8:1))
+ const speed=r=>220*(1+.12*gain(r.perks[1]))*(r.perks[28]?(r.perks[18]?.92:.75):1)*(r.risks.includes(1)?1.7:1)*(r.pen.includes(8)?.90:1)
+ const rate=r=>1+.15*gain(r.perks[3])
+ const power=r=>(1+.2*gain(r.perks[0]))*(1+.22*(r.level-1))*(r.perks[30]?2:1)*(r.risks.includes(2)?.75:1)*(r.risks.includes(0)?2:1)*(r.risks.includes(3)?.8:1)*(r.hp===1?1+.35*r.perks[38]:1)*(evolved(r)?1.35:1)
+ const dash=r=>3-.4*gain(r.perks[8])-(r.perks[1]&&r.perks[8]?.3:0)+(r.pen.includes(4)?1:0)
+ function migrate(r){
+  if(!r)return
+  if(!r.version&&r.perks.length===8){
+   if((r.live&&r.tab!=="death")||r.tab==="draft"){delete r.live;delete r.backup;r.tab="ready";r.migrated=true}
+   if(r.tab==="shop"){r.tab="ready";delete r.bag}
+   if(r.tab==="death"){delete r.backup;delete r.live;r.migrated=true}
+   r.nextXP=18+7*r.semester;r.route=window.Term.pick([0,1,2,3,4,5,6,7],3);r.eventStage=1;r.stageLoss=r.loss;
+   r.max=Math.max(1,r.max-Math.max(0,r.perks[6]-3));r.hp=Math.min(r.hp,r.max)
+   r.perks=rows.map((_,i)=>Math.min(max(r,i),r.perks[i]||0))
+   }
+  r.version=7
+  r.pen??=[];r.total??=r.kills||0;r.xp??=0;r.adv??=0;r.lastUp??=-30;r.nextXP??=20;r.fraction??=0
+  return r
+ }
+ function money(r,v){
+  r.fraction+=v*(1+.15*gain(r.perks[10]))*(r.pen.includes(1)?.8:1)
+  const n=Math.floor(r.fraction);r.fraction-=n;r.ects+=n;r.cash+=n
+ }
+ function award(r,a){
+  const boss=a.boss>=0,heavy=a.k>=12,medium=[0,2,3].includes(a.k)
+  r.total++;r.kills++
+  r.xp+=boss?30:heavy?6:medium?2+r.perks[34]:1
+  const balance=r.ects
+  if(boss)money(r,a.k===10?20:10)
+  else if(r.mobCash>=34)return
+  else if(heavy)money(r,a.k===15?3+Math.floor(Math.random()*3):1+Math.floor(Math.random()*2))
+  else if(Math.random()<(medium?.15:.05))money(r,1)
+  if(!boss)r.mobCash=(r.mobCash||0)+r.ects-balance
+ }
+ function due(r){
+  return r.adv<([6,5,4,3,3,2][r.semester-1]||2)&&r.xp>=r.nextXP&&r.seconds-r.lastUp>=30
+ }
+ function level(r){
+  r.adv++;r.lastUp=r.seconds;r.xp-=r.nextXP;r.nextXP+=6+3*r.semester
+ }
+ const prices=[[8,10,12,15,18,21,25],[15,20,25,30,36,43,50],[30,40,50,60,73,86,100],[55,70,90,110,130,155,180],[100,130,165,200,240,285,330],[60,80,100,120,145,170,200],[5,8,11,15,18,22,25]]
+ const price=(r,k)=>Math.ceil(prices[k][Math.min(6,r.semester-1)]*(1+Math.max(0,r.semester-7)*.07)*(r.pen.includes(0)?1.25:1))
+ return {active,rows,labels,penalties,needs,names,tier,limit,max,owned,replace,evolved,eligible,draw,upgrade,remove,gain,ammo,speed,rate,power,dash,migrate,money,award,due,level,price}
+})()

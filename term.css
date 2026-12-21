@@ -53,3 +53,9 @@ dialog.term{width:min(96vw,920px);max-width:98vw;max-height:96dvh;overflow:auto;
  #termFire{grid-row:3}
  #termFire:not([hidden])~#termDash{grid-row:4}
 }
+.term .tier0,.term .tier1,.term .tier2,.term .tier3{border-left:5px solid var(--rarity);text-align:left;padding:13px 15px}
+.term .tier0{--rarity:#ccd8df}
+.term .tier1{--rarity:#63bcff}
+.term .tier2{--rarity:#ca86ff}
+.term .tier3{--rarity:#ff9a37}
+.term .termRow{margin:5px auto;background:#11161e;font-size:14px}
