@@ -76,7 +76,9 @@ const tick=()=>{now+=50;frame(now)}
   assert.equal(shops,2)
   click(sem===7?"Tak":"Semestr "+(sem+1));main().children[0].onclick()
   if(sem>=6)main().children[0].onclick()
+  if(sem===3){assert(main().html.includes("SPECJALIZACJA"));main().children[1].onclick()}
   click("Start");assert.equal(s.r.semester,sem+1);assert.equal(s.r.pen.length,Math.min(5,sem))
+  if(sem>=3)assert.equal(s.r.spec,1)
  }
  s.r.seconds+=31;s.r.xp=s.r.nextXP;tick();main().children[0].onclick();assert.equal(s.r.perks.reduce((a,b)=>a+b),1)
  s.r.hp=0;tick();click("Warunek");click("Wznów");assert(s.r.used)

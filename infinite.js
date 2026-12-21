@@ -96,7 +96,7 @@ window.Infinite=(()=>{
   }
   function guide(){
    page("<h2>Zasady lotu</h2><p>WASD lub strzałki poruszają gołębiem. Przytrzymaj spację, aby strzelać do najbliższego celu. Przytrzymanie myszy na planszy pozwala celować ręcznie. Shift wykonuje unik, P wstrzymuje lot.</p><p>Na telefonie przesuń kciuk po lewym polu lub planszy. Im większe wychylenie, tym szybszy lot. Auto strzela do najbliższego celu. Dotknij Auto, by przejść na ręczny ogień, i przytrzymaj Ogień, by strzelać. Po wyczerpaniu amunicji po 2,4 s dostaniesz 6 jednostek rezerwy. Zbieraj 🍞 na amunicję (+15), 💚 na leczenie i 🧊 w kotłowni. Unikaj czerwonych pól i fałszywych 🥐.</p><p>Broń, karty, przedmioty i ECTS przechodzą na następny semestr. Utrata ostatniego życia kończy lot, chyba że przysługuje Ci poprawka. Co semestr rośnie trudność. W siódmym czeka komisja.</p>");
-   main.append("XP dają karty, ECTS wydajesz po kampusie i egzaminie. Poziom V broni i pasująca karta uruchamiają ewolucję. W pauzie zajrzyj do indeksu.")
+   main.append("XP dają karty, ECTS wydajesz po kampusie i egzaminie. Poziom V broni i pasująca karta uruchamiają ewolucję. Na początku IV semestru wybierzesz jeden z dwóch stylów swojej broni. W pauzie zajrzyj do indeksu.")
    btn("Wróć",home)
   }
   async function ranking(action="check"){
@@ -126,7 +126,18 @@ window.Infinite=(()=>{
    },"wide");
    btn("Wróć",home)
   }
+  function selectPath(){
+   page('<i>SPECJALIZACJA • SEMESTR IV</i><h2>'+T.weapons[r.weapon]+'</h2><p>Wybierz jeden styl na resztę tej kampanii. Ewolucja broni działa z obiema specjalizacjami. Wybór nie zajmuje miejsca w ekwipunku.</p>')
+   U.paths[r.weapon].forEach(([name,desc],i)=>{
+    const preview={...r,spec:i}
+    btn((i?"B":"A")+"  /  "+name+" — "+desc+" • "+U.cost(preview)+" jedn. amunicji",()=>{
+     r.spec=i;save();resume()
+    },"wide tier"+(i+2))
+   })
+   btn("Indeks studenta",()=>indexPage(selectPath));btn("Menu",home)
+  }
   function resume(){
+   if(r.semester>=4&&r.spec==null&&r.tab!=="death")return selectPath()
    if(r.tab==="death")return death();
    if(r.tab==="event")return event();
    if(r.tab==="shop")return shop();
@@ -135,6 +146,7 @@ window.Infinite=(()=>{
    ready()
   }
   function ready(){
+   if(r.semester>=4&&r.spec==null)return selectPath()
    const st=T.stats(r),id=r.stage,group=r.groups[id-2]||[];
    const titles=["Ucieczka z wydziału","Operacja Dziekanat",...r.groups.map(a=>a.map(i=>T.foes[i]).join(" + ")),"Stratosfera","Zięba-Zaręba"];
    const hint=["Przetrwaj 75 s w sali • 5 fal. Zbieraj XP za pokonane przybory i wybieraj ulepszenia.","Wykonaj trzy misje. Leć za celownikiem. Od III semestru uważaj na dodatkowy remont.",...r.groups.map(a=>a.map(i=>T.attacks[i]).join(" • ")),"60 s do orbity. Trzymaj się nad papierami. Zielony tunel chroni przed nimi i meteorami.","Po 5 s pęknie tarcza. Pokonaj Zarębę w trzech fazach."];
@@ -153,15 +165,18 @@ window.Infinite=(()=>{
   function indexPage(back){
    const u=r.perks,w=r.weapon,slots=[1,2,3].map(i=>U.labels[i]+" "+U.owned(r,i).length+"/"+U.limit(r,i)).join(" · ")
    const lines=U.owned(r).map(i=>'<div class="termRow tier'+U.tier(i)+'">'+U.rows[i][1]+" "+u[i]+"/"+U.max(r,i)+" · "+U.rows[i][2]+"</div>").join("")
-   const dmg=([5,32,12,4.6,3.8,11][w]*U.power(r)).toFixed(1)
-   const delay=([.18,1.13,.62,.61,.13,.44][w]/U.rate(r)).toFixed(2)
+   const dmg=([5,32,12,4.6,3.8,11][w]*U.power(r)*U.multiplier(r)).toFixed(1)
+   const delay=(U.interval(r)/U.rate(r)).toFixed(2)
    page('<i>INDEKS STUDENTA • S'+r.semester+'</i><h2>'+weaponTitle()+'</h2><p>♥ '+r.hp+'/'+r.max+' · '+r.cash+' ECTS · '+r.xp+'/'+r.nextXP+' XP · awanse '+r.adv+'</p><p>Obrażenia pocisku '+dmg+' · średnio co '+delay+' s · lot '+Math.round(U.speed(r))+' px/s · unik '+(u[32]?"wyłączony":U.dash(r).toFixed(1)+' s')+' · magazynek '+(r.risks.includes(2)?"∞":U.ammo(r))+'</p><p>Pokonani '+r.total+' · bossowie '+r.bosses+'</p><p>'+evoHint()+'</p><i>'+slots+'</i>'+lines+'<p>'+[...U.active(r),...r.pen.map(i=>U.penalties[i]),...r.risks.map(i=>T.risks[i]),...[r.curse,r.anomaly].filter(i=>i>=0).map(i=>T.curses[i])].join(" • ")+'</p>')
    btn("Wróć",back,"gold")
   }
-  function weaponTitle(){return U.evolved(r)?U.names[r.weapon]:T.weapons[r.weapon]+" "+r.level+"/5"}
+  function weaponTitle(){
+   const base=U.evolved(r)?U.names[r.weapon]:T.weapons[r.weapon]+" "+r.level+"/5"
+   return r.spec==null?base:base+" · "+U.paths[r.weapon][r.spec][0]
+  }
   function evoHint(){
    const w=r.weapon
-   return U.names[w]+" • "+["przebijające serie","przyciąga wrogów","wybuch przy powrocie","wachlarz 9 kartek","eksplozje ognia","podwójna fala"][w]+" • "+(U.evolved(r)?"aktywna":"wymaga broni V i karty „"+T.cards[U.needs[w]]+"”")
+   return (r.spec==null?"Od IV semestru wybierzesz specjalizację. ":U.paths[w][r.spec][1]+" ")+U.names[w]+" • "+["przebijające serie","przyciąga wrogów",r.spec===0?"wybuchy w drugim obrocie":"wybuch przy powrocie",r.spec===1?"podwójny krąg":"wachlarz 9 kartek","eksplozje ognia","podwójna fala"][w]+" • "+(U.evolved(r)?"aktywna":"wymaga broni V i karty „"+T.cards[U.needs[w]]+"”")
   }
   function card(i){return U.labels[U.tier(i)]+" · "+T.cards[i]+" "+(r.perks[i]+1)+"/"+U.max(r,i)+" — "+U.rows[i][2]+(U.replace(r,i)?" • wymiana":"")}
   function acquire(i,finish,back){
@@ -298,7 +313,7 @@ window.Infinite=(()=>{
   function death(){
    page("<i>PRZYCZYNA • "+r.reason+"</i><h2>"+(r.used||r.mode===3?"Skreślony z listy":"Wizyta w dziekanacie")+"</h2><p>"+record(score())+"</p>");
    function revive(repeat=false,credit=false){
-    if(repeat){const elapsed=r.seconds,damage=r.loss;r=U.migrate(JSON.parse(r.backup));r.seconds=elapsed;r.loss=damage}
+    if(repeat){const elapsed=r.seconds,damage=r.loss,spec=r.spec;r=U.migrate(JSON.parse(r.backup));r.spec=spec;r.seconds=elapsed;r.loss=damage}
     if(credit){
      let n=2
      for(const i of U.owned(r))while(n&&r.perks[i]){

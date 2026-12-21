@@ -1,10 +1,23 @@
 // Stable numeric IDs are part of saved campaigns.
 window.Study=(()=>{
+ const paths=[
+  [["Strzelec wyborowy","Jeden szybki pocisk przebija szyk. Moc ×4,5."],["Skrzydło szturmowe","Utrzymuj ogień. Co trzecią kulę zastępuje wachlarz pięciu piór."]],
+  [["Bateria impulsowa","Bez ładowania. Szybkie małe eksplozje."],["Superkondensator","Ładowanie 1,2 s. Wielki wybuch i druga fala po chwili."]],
+  [["Piła tarczowa","Dwie wirujące ekierki osłaniają cię z bliska."],["Bilardysta","Ekierka przeskakuje między pięcioma celami, potem wraca."]],
+  [["Segregator","Skupiona wiązka kartek przeszywa tłum z daleka."],["Dziekanat","Pełny krąg 16 kartek. Wleć między grupy."]],
+  [["Palnik plazmowy","Długa, wąska struga przebija i podpala wrogów."],["Podpalacz","Krótki stożek zostawia płonące pola."]],
+  [["Prąd stały","Prosta wiązka narasta przy ciągłym trafianiu w ten sam cel."],["Prąd przemienny","Trzy fale skaczą między wrogami i spowalniają ich."]]
+ ]
+ const style=r=>r.spec==null?-1:r.weapon*2+r.spec
+ const cost=r=>[3,1,2,7,2,3,3,4,1,2,1,3][style(r)]??[1,5,4,3,1,2][r.weapon]
+ const range=r=>[820,730,620,740,133,440,650,330,420,210,710,620][style(r)]??[730,700,360,330,186,680][r.weapon]
+ const interval=r=>[.66,.15,.38,1.8,.66,.62,.56,.73,.11,.26,.14,.56][style(r)]??[.18,1.13,.62,.61,.13,.44][r.weapon]
+ const multiplier=r=>[4.5,.9,.42,1.4,.65,1.18,.88,.94,1.05,.72,.26,.67][style(r)]??1
  const rows=[
  [0,"Moc znamionowa","Moc +20% na start, +60% na V"],
  [0,"Aerodynamika","Szybkość lotu od +12%"],
  [0,"Pole magnetyczne","Przyciąga zapasy z większej odległości"],
- [0,"Nadprzewodnictwo","Szybkostrzelność od +15%"],
+ [0,"Szybkostrzelność","Szybkostrzelność od +15%"],
  [1,"Immunitet starosty","Tarcza odnawia się co 30 s bez obrażeń"],
  [0,"Pojemność kondensatora","Większy magazynek i zapas od +15"],
  [1,"Wydłużona sesja","+1 maks. ♥ i leczenie"],
@@ -12,9 +25,9 @@ window.Study=(()=>{
  [0,"Przerwa między zajęciami","Unik odnawia się szybciej, od −0,4 s"],
  [0,"Grubszy papier","Większe pociski"],
  [0,"Stypendium naukowe","Od +15% ECTS"],
- [1,"Połączenie równoległe","Boczny pocisk od 40% mocy"],
+ [1,"Podwójny strzał","Dwa równoległe pociski • drugi ma 40 / 55 / 70% mocy"],
  [1,"Prawo odbicia","Odbicia od brzegów areny"],
- [1,"Zwarcie","Poraża sąsiedni cel"],
+ [1,"Porażenie","40 / 60 / 80% szansy na 3 / 5 / 8 przeskoków i ogłuszenie"],
  [1,"Ładunek elektrostatyczny","Unik zostawia minę"],
  [1,"Recykling sprawozdań","Szansa odzyskania amunicji po trafieniu"],
  [1,"Rezonans","Fala co 10, 8 lub 6 salw"],
@@ -34,13 +47,35 @@ window.Study=(()=>{
  [3,"Umowa z Angielką","Podwójna moc. Co 20 s złap zadanie lub strać ♥"],
  [3,"Pieczęć Rektora","Raz na kampanię pełne odrodzenie za wszystkie wolne ECTS"],
  [3,"Papier milimetrowy Zaręby","Siatka zatrzymuje pociski. Bez uniku"],
- [1,"Dioda","Bardziej wydajny chleb"],
+ [1,"Chleb pełnoziarnisty","Dodatkowe 3 / 6 / 9 jednostek amunicji"],
  [1,"Koło naukowe","Więcej XP za specjalistów"],
  [1,"Okno dziekańskie","Dłuższa osłona po trafieniu"],
- [2,"Przebicie izolacji","Pociski przeszywają dodatkowe cele"],
+ [2,"Przebicie","Pociski przeszywają dodatkowe cele"],
  [2,"Radiator","Szybsze chłodzenie i niższa temperatura"],
  [2,"Ostatni termin","Większa moc przy jednym sercu"],
- [1,"Zasilanie awaryjne","Szybsza awaryjna dostawa amunicji"]
+ [1,"Zasilanie awaryjne","Szybsza awaryjna dostawa amunicji"],
+  [2,"Potrójny strzał","Dwa boczne pociski po 30 / 45% mocy"],
+  [1,"Przesterowanie","+35 / 45 / 55% szybkostrzelności"],
+  [2,"Karabin maszynowy","+100 / 125% tempa, −35% obrażeń pocisku"],
+  [1,"Rykoszet","Pocisk skacze na 2 / 3 / 4 kolejne cele"],
+  [2,"Odłamki","Pierwsze trafienie rozrzuca 3 odłamki o mocy 22 / 32%"],
+  [2,"Implozja","Pokonany wróg wciąga tłum z promienia 125 / 185 px"],
+  [1,"Strzał wsteczny","Pocisk za plecy o mocy 50 / 70 / 90%"],
+  [3,"Prawo Kirchhoffa","Trafienie rozdziela pocisk na dwa • 3 generacje po 38% mocy"],
+  [0,"Piekarnia","Od +50% szansy na chleb po pokonaniu wroga"],
+  [1,"Chleb wybuchowy","Chleb wybucha wokół ciebie • zasięg 125 / 150 / 175 px"],
+  [1,"Okruszki","20 / 30 / 40% szansy na drobny zapas amunicji"],
+  [2,"Chleb święcony","Co 5 / 4 bochenki odzyskujesz ♥"],
+  [2,"Nietolerancja glutenu","Podniesienie chleba odrzuca tłum o 85 / 135 px"],
+  [2,"Chleb balistyczny","Chleb wystrzeliwuje 16 pocisków o mocy 45 / 65%"],
+  [3,"Rozmnożenie chleba","25% szansy na dwie dodatkowe porcje z pierwotnego bochenka"],
+  [1,"Kolczuga z rezystorów","Kontakt raz na sekundę razi wroga za 15 / 25 / 35 obrażeń"],
+  [1,"Wyłącznik różnicowoprądowy","Automatycznie czyści pobliskie pociski co 20 / 17 / 14 s"],
+  [1,"Podwójny unik","Drugi niezależny unik • jego odnowienie szybsze o 0 / 15 / 30%"],
+  [1,"Dopalacz","Po uniku szybkostrzelność +50% na 1,5 / 2 / 2,5 s"],
+  [2,"Klatka Faradaya","Co 12 s kopuła zatrzymuje pociski na 2 / 3 s"],
+  [1,"Hamowanie odzyskowe","Po 5 / 4 / 3 zwrotach zyskujesz jednorazową tarczę"],
+  [2,"Awaryjne lądowanie","Przy 1 ♥ pobliscy przeciwnicy i pociski zwalniają o 40 / 60%"]
  ]
  const combos=[
   [2,13,"Pole indukcyjne • większy zasięg zwarcia"],[1,8,"Szybki start • unik −0,3 s"],
@@ -62,7 +97,8 @@ window.Study=(()=>{
  function eligible(r){
   return rows.map((_,i)=>i).filter(i=>r.perks[i]<max(r,i)&&
    !(r.mode===3&&[6,17,31].includes(i))&&!(i===17&&r.pop)&&!(i===31&&r.seal)&&
-   !(r.risks.includes(2)&&[5,15,33,39].includes(i)))
+   !(r.risks.includes(2)&&[5,15,33,39,50].includes(i))&&
+   !(r.perks[32]&&[8,14,57,58].includes(i)))
  }
  function draw(r,count,epic=false){
   const pool=eligible(r),out=[]
@@ -95,6 +131,7 @@ window.Study=(()=>{
   if(r.live){
    if(i===4)r.live.shield=0
    r.live.maxAmmo=ammo(r);r.live.ammo=Math.min(r.live.maxAmmo,r.live.ammo)
+   if(i===60)r.live.brake=false
    if(i===30)delete r.live.task
    if(i===23)r.live.path=[]
    if(i===22)r.live.temp=0
@@ -104,8 +141,8 @@ window.Study=(()=>{
  const gain=n=>[0,1,1.75,2.3,2.7,3,3.2,3.35][n]||0
  const ammo=r=>Math.round((36+15*gain(r.perks[5]))*(r.pen.includes(9)?.8:1))
  const speed=r=>220*(1+.12*gain(r.perks[1]))*(r.perks[28]?(r.perks[18]?.92:.75):1)*(r.risks.includes(1)?1.7:1)*(r.pen.includes(8)?.90:1)
- const rate=r=>1+.15*gain(r.perks[3])
- const power=r=>(1+.2*gain(r.perks[0]))*(1+.22*(r.level-1))*(r.perks[30]?2:1)*(r.risks.includes(2)?.75:1)*(r.risks.includes(0)?2:1)*(r.risks.includes(3)?.8:1)*(r.hp===1?1+.35*r.perks[38]:1)*(evolved(r)?1.35:1)
+ const rate=r=>(1+.15*gain(r.perks[3])+(r.perks[41]?.25+.1*r.perks[41]:0))*(r.perks[42]?1.75+.25*r.perks[42]:1)
+ const power=r=>(r.perks[42]?.65:1)*(1+.2*gain(r.perks[0]))*(1+.22*(r.level-1))*(r.perks[30]?2:1)*(r.risks.includes(2)?.75:1)*(r.risks.includes(0)?2:1)*(r.risks.includes(3)?.8:1)*(r.hp===1?1+.35*r.perks[38]:1)*(evolved(r)?1.35:1)
  const dash=r=>3-.4*gain(r.perks[8])-(r.perks[1]&&r.perks[8]?.3:0)+(r.pen.includes(4)?1:0)
  function migrate(r){
   if(!r)return
@@ -117,6 +154,7 @@ window.Study=(()=>{
    r.max=Math.max(1,r.max-Math.max(0,r.perks[6]-3));r.hp=Math.min(r.hp,r.max)
    r.perks=rows.map((_,i)=>Math.min(max(r,i),r.perks[i]||0))
    }
+  while(r.perks.length<rows.length)r.perks.push(0)
   r.version=7
   r.pen??=[];r.total??=r.kills||0;r.xp??=0;r.adv??=0;r.lastUp??=-30;r.nextXP??=20;r.fraction??=0
   return r
@@ -144,5 +182,5 @@ window.Study=(()=>{
  }
  const prices=[[8,10,12,15,18,21,25],[15,20,25,30,36,43,50],[30,40,50,60,73,86,100],[55,70,90,110,130,155,180],[100,130,165,200,240,285,330],[60,80,100,120,145,170,200],[5,8,11,15,18,22,25]]
  const price=(r,k)=>Math.ceil(prices[k][Math.min(6,r.semester-1)]*(1+Math.max(0,r.semester-7)*.07)*(r.pen.includes(0)?1.25:1))
- return {active,rows,labels,penalties,needs,names,tier,limit,max,owned,replace,evolved,eligible,draw,upgrade,remove,gain,ammo,speed,rate,power,dash,migrate,money,award,due,level,price}
+ return {paths,style,cost,range,interval,multiplier,active,rows,labels,penalties,needs,names,tier,limit,max,owned,replace,evolved,eligible,draw,upgrade,remove,gain,ammo,speed,rate,power,dash,migrate,money,award,due,level,price}
 })()

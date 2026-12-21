@@ -8,7 +8,7 @@ const fresh=()=>T.fresh(0,1,{})
 const old=fresh()
 delete old.version;old.perks=[12,10,5,4,3,7,0,1];old.live={t:35};old.semester=4
 U.migrate(old)
-assert(old.migrated&&!old.live&&old.semester===4&&old.perks.length===40)
+assert(old.migrated&&!old.live&&old.semester===4&&old.perks.length===62)
 for(let n=1;n<11;n++){
  const r=fresh();r.semester=n;T.plan(r);r.xp=1e6
  for(let j=0;j<20;j++){
@@ -49,7 +49,7 @@ for(let i=0;i<12;i++){
  assert(s.ammo>=0&&s.ammo<=s.maxAmmo)
  assert(Number.isFinite(s.p.x+s.p.y))
 }
-console.log("Migration, XP caps, ECTS, 40 cards, 6 evolutions, simulation and drawing OK")
+console.log("Migration, XP caps, ECTS, 62 cards, 6 evolutions, simulation and drawing OK")
 {
  const r=fresh()
  r.level=5

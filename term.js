@@ -2,11 +2,11 @@
 window.Term=(()=>{
  const U=window.Study;
  const weapons=["Pióra kinetyczne","Kondensator","Ekierka","Sprawozdanie","Lutownica","Oscyloskop"];
- const costs=[1,5,4,3,1,2],reach=[730,700,360,330,186,680];
+ const costs=[1,5,4,3,1,2];
  const descriptions=["Seria trzech piór, po 1 jedn.","Przytrzymaj, by wywołać eksplozję • 5 jedn.","Powrót zadaje obrażenia • koszt 4, złapanie zwraca 1","Pięć kartek • największa moc z bliska • 3 jedn.","Krótki płomień podpala grupę • 1 jedn.","Przebija i spowalnia przybory • 2 jedn."];
  const foes=["Skibko","Askirka","Gagan","Łukaszewicz","Angielka","Zięba-Zaręba"];
  const colors=["#54e6b7","#cf91ff","#5aceff","#ff8c67","#f05289"];
- const attacks=["Turbiny i boczny wiatr","Orbity i zmienna grawitacja","Fale i cykl Carnota","Namierzanie i bryły CAD","Kartkówka i latające słowniki"];
+ const attacks=["Turbiny i boczny wiatr","Ładunki elektryczne i lokalna osobliwość","Fale i cykl Carnota","Namierzanie i bryły CAD","Kartkówka i latające słowniki"];
  const forms=["Gołąb zwyczajny","Gołąb laboratoryjny","Gołąb elektryczny","Gołąb cybernetyczny","Gołąb termodynamiczny","Gołąb inżynierski","Inżynier Gołąb","Gołąb transcendentalny","Istota wszechpolitechniczna","Zięba-Zaręba"];
  const curses=["Śliska posadzka","Zajęcia w ciemnościach","Podwójne kolokwium","Przeciwnicy w pośpiechu"];
  const classes=["Student pierwszego roku","Sesja","Kampania wrześniowa","Doktorat"];
@@ -47,7 +47,7 @@ window.Term=(()=>{
  }
  function init(r){
   U.migrate(r);const idx=r.stage,world=idx===1,ids=idx===6?[5]:r.groups[idx-2]||[],n=r.semester;
-  const s={r,route:r.route||pick([0,1,2,3,4,5,6,7],3),done:0,mines:[],trail:[],path:[],orbs:[],t:0,idx,width:world?1440:800,height:world?900:500,p:{x:world?720:400,y:world?450:375,vx:0,vy:0},inv:1.75,fire:0,dash:0,boost:0,
+  const s={r,route:r.route||pick([0,1,2,3,4,5,6,7],3),done:0,arcs:[],zones:[],dash2:0,mines:[],trail:[],path:[],orbs:[],t:0,idx,width:world?1440:800,height:world?900:500,p:{x:world?720:400,y:world?450:375,vx:0,vy:0},inv:1.75,fire:0,dash:0,boost:0,
     shots:[],enemies:[],bullets:[],marks:[],items:[],fx:[],ammo:U.ammo(r),maxAmmo:U.ammo(r),heat:0,shield:r.perks[4],charge:0,
     ids,scale:stats(r),spawn:0,supply:3,attack:2,hazard:3,helper:0,law:"",freeze:0,msg:"",until:0,wave:0,reason:"",id:0};
   const add=(x,y,k,hp,rad,boss=-1)=>{
@@ -69,6 +69,7 @@ window.Term=(()=>{
  function hurt(s,cause){
   const r=s.r;if(s.inv>0||r.hp<=0)return;
   s.inv=[3.5,2.4,1.4,1][r.mode]+(s.idx===0&&r.mode<2?.55:0);
+  if(s.brake&&r.perks[60]){s.brake=false;tell(s,"Hamowanie odzyskowe");return}
   if(s.shield){s.shield--;s.protect=s.t+(r.perks[35]?20:30);tell(s,"IMMUNITET");return}
   s.protect=s.t+(r.perks[35]?20:30);s.inv+=.35*r.perks[35];s.slowUntil=r.perks[24]?s.t+2+2*r.perks[24]:0;
   r.loss++;r.hp--;s.reason=cause;tell(s,"−1 ♥  "+cause);
@@ -94,6 +95,7 @@ window.Term=(()=>{
   if(a.guard>t)return
   if(t<a.next)return;
   a.next=t+(m?3.4:2.05)*(f?.78:1);if(s.idx===1)a.next=t+(a.k===5?3.7:3.1)-.35*(3-s.enemies.filter(e=>e.k>=5).length);
+  if(b===1)return experiment(s,a,ang)
   if(a.phase===3){a.next=t+(m?2.45:1.35);ring(s,a,m?4:8,112,"iskra")}
   switch(b){
    case 5:{
@@ -111,10 +113,6 @@ window.Term=(()=>{
     if(f)ring(s,a,6,89,"iskra");
     for(let i=0;i<(f?3:1);i++)bullet(s,a,ang+(i-1)*.52,98,"tornado",5);
     if(f)warning(s,p.x,250,62,500,"sieć");break;
-   case 1:
-    ring(s,a,m?6:f?14:9,105,"pole");
-    warning(s,p.x,250,54,500,"piorun");
-    if(a.phase===3)warning(s,400,p.y,800,48,"piorun");break;
    case 2:{
     const cycle=Math.floor(t/5)%4;
     if(f&&cycle===0)ring(s,a,13,134,s.fireForm?"ogień":"woda");
@@ -151,7 +149,7 @@ window.Term=(()=>{
    const floor=a.max*(a.phase===1?.65:.30)
    if(a.phase<3&&a.hp-power<=floor){
     a.phase++;a.hp=floor;a.guard=s.t+.55;a.next=a.guard;s.freeze=.52;s.rage=a;s.inv=1.1
-    s.bullets=[];s.marks=[]
+    s.bullets=[];s.marks=[];delete s.field;delete s.chargeLine
     if(a.k===10)tell(s,a.phase===2?"A GDZIE STRONA TYTUŁOWA?!":"Chcę być taki jak Andrzej!")
     return
    }
@@ -164,10 +162,15 @@ window.Term=(()=>{
   if(a.k===4&&rand(6)===0)ring(s,a,4,86,"kartka");
   if(a.k===7)tell(s,"USOS przestał odpowiadać. Jak zwykle.");
   if(r.semester>=2&&Math.random()<.07)ring(s,a,7,91,"iskra");
-  if(!r.risks.includes(2)&&Math.random()<.035)s.items.push({x:a.x,y:a.y,k:"bread",life:12})
+  if(r.perks[45])for(const e of s.enemies)if(!e.dead&&e.boss<0&&e.k!==9&&D(a,e)<65+60*r.perks[45]){
+   e.x+=(a.x-e.x)*.55;e.y+=(a.y-e.y)*.55
+  }
+  if(r.perks[50]&&!r.risks.includes(2)&&Math.random()<.1+.1*r.perks[50])s.items.push({x:a.x,y:a.y,k:"crumb",life:7})
+  if((!r.risks.includes(2)||hasBread(r.perks))&&Math.random()<.035*(1+.5*U.gain(r.perks[48])))s.items.push({x:a.x,y:a.y,k:"bread",life:12})
  }
+ const hasBread=u=>!!(u[49]||u[51]||u[52]||u[53])
  function targetable(s,a,w){
-  return !a.dead&&!a.hack&&!(a.guard>s.t)&&D(a,s.p)<=reach[w]+a.rad&&
+  return !a.dead&&!a.hack&&!(a.guard>s.t)&&D(a,s.p)<=(w===s.r.weapon?U.range(s.r):730)+a.rad&&
     !(a.boss===0&&s.enemies.some(b=>b.k===9&&!b.dead))
  }
  function canFire(s){return s.enemies.some(a=>targetable(s,a,s.r.weapon))}
@@ -180,11 +183,13 @@ window.Term=(()=>{
   let ang=Math.atan2(target.y-p.y,target.x-p.x);
   const u=r.perks,evo=!helper&&U.evolved(r),star=u[25]&&Math.floor(s.t/4)%2
   const power=U.power(r)*(1+(s.moving||0)*u[18]*.03)*(1+(s.temp||0)*.007*u[22])*(star?1+.2*u[25]:1)
-  const dmg=[5,32,12,4.6,3.8,11][weapon]*power*(helper?.45:1);
+  const style=helper?-1:U.style(r),charge=helper?1:U.multiplier(r)
+  const dmg=charge*[5,32,12,4.6,3.8,11][weapon]*power*(helper?.45:1);
   if(!helper){
    if(weapon===0)s.burst=((s.burst||0)+1)%3;
-   s.fire=[s.burst ? .075 : .39,.48,.62,.61,.13,.44][weapon]/U.rate(r);
-   if(!r.risks.includes(2))s.ammo-=costs[weapon];
+   const cycle=style===3?.6:style>=0?U.interval(r):[s.burst ? .075 : .39,.48,.62,.61,.13,.44][weapon]
+   s.fire=cycle/(U.rate(r)*(s.afterburn>s.t?1.5:1))
+   if(!r.risks.includes(2))s.ammo-=U.cost(r);
    s.fired=(s.fired||0)+1
    if(u[16]&&s.fired%(12-2*u[16])===0)pulse(s,p,u[19]?260:180,18*power)
    if(u[22]){
@@ -192,14 +197,24 @@ window.Term=(()=>{
     if(s.temp>=100){s.fire=3;s.temp=0;tell(s,"Przegrzanie • 3 s")}
    }
   }
-  const width=weapon===3?(evo?4:2):0
-  function emit(dir,mul,offset=0){
-   const v=[595,480,455,545,400,560][weapon]*(u[26]?.8:1)
-   s.shots.push({x:p.x+offset,y:p.y,dir,v,dmg:dmg*mul,weapon,evo,pierce:u[36]+(u[9]&&u[36]?1:0)+(evo&&weapon===0?5:0),bounce:u[12],life:[1.6,2,1.45,.64,.49,1.7][weapon]*(u[26]?1.25:1),time:0,hit:new Set()})
+  const width=style===1&&s.fired%3===0?2:style===9||style===11?1:weapon===3?(evo?4:2):0
+  function emit(dir,mul,offset=0,main=false){
+   if(!main&&s.shots.length>=200)return
+   const v=(style===0?985:style===6?780:style===8?850:[595,480,455,545,400,560][weapon])*(u[26]?.8:1)
+   const life=style===4?1.1:style===6?1.15:[1.6,2,1.45,.64,.49,1.7][weapon]
+   const jumps=style===5?5:style===11?2:0
+   s.shots.push({x:p.x-Math.sin(dir)*offset,y:p.y+Math.cos(dir)*offset,dir,v,dmg:dmg*mul,weapon,evo,style,main,
+    pierce:u[36]+(u[9]&&u[36]?1:0)+(evo&&weapon===0?5:0)+(style===0?6:style===6?3:0),
+    bounce:u[12],jumps:Math.max(jumps,u[43]?1+u[43]:0),life:life*(u[26]?1.25:1),time:0,hit:new Set()})
   }
-  for(let i=-width;i<=width;i++)emit(ang+i*.175,1,helper?25:0)
+  if(style===4||style===7){
+   const count=style===4?2:evo?32:16
+   for(let i=0;i<count;i++)emit(ang+i*2*Math.PI/count,1,0,i===0)
+  }else for(let i=-width;i<=width;i++)emit(ang+i*(style===6?.036:style===9?.42:.175),style===1&&width?.53:1,helper?25:u[11]?-7:0,!i)
   if(helper)return
-  if(u[11])emit(ang+.07,.25+.15*u[11],-12)
+  if(u[11])emit(ang,.25+.15*u[11],7)
+  if(u[40])for(const d of [-.35,.35])emit(ang+d,.15+.15*u[40])
+  if(u[46])emit(ang+Math.PI,.3+.2*u[46])
   if(u[20]&&s.t%5<1.6)emit(ang,.4*u[20],36)
   if(u[25]&&!star)for(const d of [-.26,.26])emit(ang+d,.3*u[25])
   if(evo&&weapon===5)emit(ang-.14,.75)
@@ -311,6 +326,106 @@ window.Term=(()=>{
    }
   }
  }
+ // Secondary projectiles cannot recursively trigger ordinary on-hit effects.
+ function fragment(s,from,dir,dmg,depth=0,skip){
+  if(s.shots.length>=155)return
+  s.shots.push({x:from.x,y:from.y,weapon:0,child:true,depth,dir,dmg,v:440,time:0,life:.63,hit:new Set(skip?[skip]:[])})
+ }
+ function nearest(s,a,seen,range){
+  let target
+  for(const e of s.enemies){
+   if(e.dead||e.guard>s.t||seen.has(e.id))continue
+   const d=D(a,e)
+   if(d<range){range=d;target=e}
+  }
+  return target
+ }
+ function discharge(s,a,damage){
+  const u=s.r.perks,l=u[13],seen=new Set([a.id])
+  if(!l||Math.random()>[0,.4,.6,.8][l])return
+  for(let i=0;i<=[0,3,5,8][l];i++){
+   if(a.boss<0)a.stun=s.t+.22
+   if(i===[0,3,5,8][l])break
+   const b=nearest(s,a,seen,u[2]?245:170)
+   if(!b)break
+   if(s.arcs.length<48)s.arcs.push({x:a.x,y:a.y,toX:b.x,toY:b.y,end:s.t+.18})
+   hit(s,b,damage*.46*.88**i)
+   seen.add(b.id);a=b
+  }
+ }
+ function bread(s,item){
+  const {p,r,t}=s,u=r.perks,power=U.power(r)
+  if(u[49])pulse(s,p,100+25*u[49],power*(12+9*u[49]))
+  if(u[51]){
+   r.loaves=(r.loaves||0)+1
+   if(r.loaves>=6-u[51]){r.loaves=0;r.hp=Math.min(r.max,r.hp+1);tell(s,"Chleb święcony +1 ♥")}
+  }
+  if(u[52]){
+   s.fx.push({x:p.x,y:p.y,end:t+.32,rad:210})
+   for(const a of s.enemies)if(a.boss<0&&a.k!==9&&D(p,a)<210){
+    const ang=Math.atan2(a.y-p.y,a.x-p.x),push=35+50*u[52]
+    a.x=clamp(a.x+Math.cos(ang)*push,25,s.width-25);a.y=clamp(a.y+Math.sin(ang)*push,70,s.height-60)
+   }
+  }
+  if(u[53])for(let i=0;i<16;i++)fragment(s,p,i*Math.PI/8,5*power*(.25+.2*u[53]))
+  if(u[54]&&!item.copy&&Math.random()<.25)for(const d of [-1,1]){
+   s.items.push({x:clamp(p.x+105*d,35,s.width-35),y:p.y,k:"bread",life:10,copy:true})
+  }
+ }
+ function defense(s,mx,my){
+  const {p,r,t}=s,u=r.perks
+  s.arcs=s.arcs.filter(v=>v.end>t)
+  s.zones=s.zones.filter(z=>{
+   if(z.fire<=t){
+    if(z.kind==="wave")pulse(s,z,205,z.power)
+    else for(const a of s.enemies)if(D(a,z)<a.rad+48)hit(s,a,z.power)
+    z.fire=t+.28
+   }
+   return z.end>t
+  })
+  if(u[60]&&(mx||my)){
+   if(t>=(s.turnAt||0)&&mx*s.prevX+my*s.prevY<-.55){
+    s.turnAt=t+.35;s.turns=(s.turns||0)+1
+    if(s.turns>=6-u[60]){s.brake=true;s.turns=0}
+   }
+   s.prevX=mx;s.prevY=my
+  }
+  s.cage=u[59]&&t%12<1+u[59]
+  if(s.cage)for(const b of s.bullets)if(D(p,b)<70)b.life=0
+  if(u[56]&&t>=(s.breaker||0)&&s.bullets.some(b=>b.life>0&&D(p,b)<78)){
+   s.breaker=t+23-3*u[56]
+   for(const b of s.bullets)if(D(p,b)<185)b.life=0
+   s.fx.push({x:p.x,y:p.y,end:t+.32,rad:185})
+  }
+ }
+ function experiment(s,a,ang){
+  const {t,p}=s
+  a.next=t+(s.ids.length>1?4.7:a.phase===3?3.2:3.8)
+  a.test=(a.test||0)+1
+  if(a.phase===3&&a.test%3===0){
+   s.field={angle:ang,start:t+1.25,end:t+3.8}
+   tell(s,"Absolut fizyczny • omiń ramiona")
+  }else if(a.test%2){
+   s.chargeLine={x:p.x,y:p.y,dir:ang+.5,start:t+1.25,end:t+1.62}
+   tell(s,"Prawo Coulomba • zejdź z linii")
+  }else{
+   for(let j=-1;j<=1;j++)bullet(s,a,ang+j*.74,100,"ładunek",5)
+   tell(s,"Eksperyment • kule odbijają się od ścian")
+  }
+ }
+ function electricity(s,ask,dt){
+  if(!ask){delete s.field;delete s.chargeLine;return}
+  const {p,t}=s,c=s.chargeLine,f=s.field
+  if(c&&t>=c.start&&t<c.end){
+   const x=p.x-c.x,y=p.y-c.y
+   if(Math.abs(x*Math.sin(c.dir)-y*Math.cos(c.dir))<16&&Math.abs(x*Math.cos(c.dir)+y*Math.sin(c.dir))<228)hurt(s,"Prawo Coulomba")
+  }
+  if(f&&t>=f.start&&t<f.end){
+   f.angle+=dt*.68
+   const x=p.x-400,y=p.y-250
+   if(Math.hypot(x,y)<198&&Math.abs(x*Math.sin(f.angle)-y*Math.cos(f.angle))<14)hurt(s,"Absolut fizyczny")
+  }
+ }
  function step(s,k,dt){
   const {r,p,idx,scale}=s,n=r.semester;
   if(s.freeze>0){s.freeze-=dt;return}
@@ -318,28 +433,30 @@ window.Term=(()=>{
   const t=s.t,curse=i=>r.curse===i||r.anomaly===i;
   const alive=b=>s.enemies.find(a=>a.boss===b&&!a.dead);
   const sk=alive(0),ask=alive(1),gag=alive(2);
-  const physics=ask&&ask.phase>=2?Math.floor(t/4)%4:-1;
-  s.law=["g = 0","CZAS × 0,25","ODWRÓCENIE","TARCIE = 0"][physics]||"";
+  s.law=ask&&ask.phase>=2?"Osobliwość • omiń środek":""
+  electricity(s,ask,dt)
   const cycle=gag&&gag.phase>=2?Math.floor(t/5)%4:-1;
   s.carnot=["Rozprężanie T","Rozprężanie Q","Sprężanie T","Sprężanie Q"][cycle]||"";
-  const d=dt*(s.slowUntil>t?.38:1)*(physics===1?.25:1)*(curse(3)?1.15:1);
-  s.inv-=dt;s.fire-=dt;s.dash-=dt;s.boost-=dt;
+  const d=dt*(s.slowUntil>t?.38:1)*(curse(3)?1.15:1);
+  s.inv-=dt;s.fire-=dt;s.dash-=dt;s.dash2-=dt;s.boost-=dt;
   const speed=U.speed(r),u=r.perks;
   let mx=k.target?k.target.x-p.x:k.x,my=k.target?k.target.y-p.y:k.y;
   let length=Math.hypot(mx,my);
-  if(length>.1){mx/=length;my/=length;if(physics===2){mx=-mx;my=-my}}
+  if(length>.1){mx/=length;my/=length}
   if(k.target&&length<5)mx=my=0;
-  if(k.dash&&!u[32]&&s.dash<=0){
+  defense(s,mx,my)
+  if(k.dash&&!u[32]&&s.boost<=0&&(s.dash<=0||u[57]&&s.dash2<=0)){
+   if(s.dash<=0)s.dash=U.dash(r);else s.dash2=U.dash(r)*(1-.15*(u[57]-1))
+   if(u[58])s.afterburn=t+1+.5*u[58]
    if(u[14])s.mines.push({x:p.x,y:p.y,end:t+8})
    if(u[27])pulse(s,p,158,35*U.power(r))
-   s.boost=.17;s.inv=Math.max(s.inv,.37);s.dash=U.dash(r);s.bx=mx||(!my?1:0);s.by=my}
+   s.boost=.17;s.inv=Math.max(s.inv,.37);s.bx=mx||(!my?1:0);s.by=my}
   k.dash=false;
   mx*=k.throttle??1;my*=k.throttle??1;
   const blend=Math.min(1,dt*(r.risks.includes(0)?4:curse(0)?6:24));
-  if(physics===3||physics===0){p.vx=clamp(p.vx+mx*dt*450,-260,260);p.vy=clamp(p.vy+my*dt*450,-260,260)}
-  else{p.vx+=(mx*speed-p.vx)*blend;p.vy+=(my*speed-p.vy)*blend}
+  p.vx+=(mx*speed-p.vx)*blend;p.vy+=(my*speed-p.vy)*blend
   const dx=400-p.x,dy=250-p.y,dist=Math.hypot(dx,dy)||1;
-  let force=ask?(ask.phase>1?97:28):0;
+  let force=ask&&ask.phase>1?39*Math.max(0,1-dist/165):0;
   if(cycle===1)force-=76;if(cycle===3)force+=93;
   p.x+=dt*((s.boost>0?s.bx*780:p.vx)+force*dx/dist+(sk?Math.sin(t*2)*96:0)+(r.risks.includes(1)?Math.sin(t*12)*58:0));
   p.y+=dt*((s.boost>0?s.by*780:p.vy)+force*dy/dist);
@@ -348,10 +465,10 @@ window.Term=(()=>{
   if(ask&&ask.phase>1&&dist<31)hurt(s,"Osobliwość");
   if(u[27]||gag&&s.fireForm){s.heat+=dt*(3.7-form(n)*.16)/(1+u[37]);if(s.heat>=100){hurt(s,"Przegrzanie");s.heat=55}}
   abilities(s,dt,mx,my,k.fire);
-  const infinite=r.risks.includes(2),empty=!infinite&&s.ammo<costs[r.weapon];
+  const infinite=r.risks.includes(2),empty=!infinite&&s.ammo<U.cost(r);
   if(k.fire&&s.fire<=0&&!empty&&(k.aim||canFire(s))){
-   if(r.weapon===1)s.charge+=dt*U.rate(r);
-   if(r.weapon!==1||s.charge>.65){shoot(s,k);s.charge=0}
+   if(r.weapon===1)s.charge+=dt*U.rate(r)*(s.afterburn>t?1.5:1);
+   if(r.weapon!==1||r.spec===0||s.charge>(r.spec===1?1.2:.65)){shoot(s,k);s.charge=0}
   }else if(!k.fire)s.charge=0;
   if((r.perks[7]||form(n)>=6)&&t>s.helper){s.helper=t+(u[20]?.35:.52)/(1+r.perks[7]*.5);shoot(s,{},true) }
   // A small emergency ration cannot trigger extra health or cooling drops.
@@ -361,14 +478,14 @@ window.Term=(()=>{
   }else s.dry=0;
   if(t>=s.supply){
    s.supply=t+4;
-   if(!infinite||u[21])s.items.push({x:clamp(p.x+rand(410)-205,55,s.width-55),y:clamp(p.y+rand(350)-175,85,s.height-70),life:13,k:"bread"});
+   if(!infinite||u[21]||hasBread(u))s.items.push({x:clamp(p.x+rand(410)-205,55,s.width-55),y:clamp(p.y+rand(350)-175,85,s.height-70),life:13,k:"bread"});
    if(u[27]||gag&&s.fireForm)s.items.push({x:clamp(p.x+rand(410)-205,55,s.width-55),y:clamp(p.y+rand(350)-175,85,s.height-70),life:10,k:"ice"});
    if((!r.pen.includes(7)||rand(2))&&(rand(r.mode>1?8:4)===0||r.mode<2&&(Math.floor(t/4)%(r.mode===0?2:4)===0)))s.items.push({x:clamp(p.x+25,40,s.width-40),y:p.y,life:8,k:"heart"});
    if(n>=5)s.items.push({x:80+rand(640),y:100+rand(310),life:9,k:"fake"})
   }
-  for(const a of s.items){
+  for(const a of s.items.slice()){
    a.life-=dt;
-   if(a.k==="bread"&&(infinite||s.ammo>=s.maxAmmo)&&(!u[21]||r.hp>=r.max))continue;
+   if(a.k==="bread"&&!hasBread(u)&&(infinite||s.ammo>=s.maxAmmo)&&(!u[21]||r.hp>=r.max))continue;
    const dist=D(a,p);
    if(a.k!=="fake"&&r.perks[2]&&dist<35+80*U.gain(u[2])&&dist>35){
     a.x+=(p.x-a.x)*dt*560/dist;a.y+=(p.y-a.y)*dt*560/dist
@@ -378,7 +495,9 @@ window.Term=(()=>{
     if(a.k==="heart"&&r.hp===r.max)continue;
     if(a.k==="heart")r.hp=Math.min(r.max,r.hp+1);
     if(a.k==="ice")s.heat=Math.max(0,s.heat-42);
+    if(a.k==="crumb")s.ammo=Math.min(s.maxAmmo,s.ammo+3)
     if(a.k==="bread"){
+     bread(s,a)
      if(u[21]&&s.ammo===s.maxAmmo&&r.hp<r.max){
       s.food=(s.food||0)+1;if(s.food>=3-u[21]){s.food=0;r.hp++}
      }else s.ammo=Math.min(s.maxAmmo,s.ammo+(r.pen.includes(5)?10:15)+3*u[33]+(u[33]&&u[5]?5:0))
@@ -400,7 +519,7 @@ window.Term=(()=>{
    if(r.quiz)warning(s,p.x,p.y,93,105,"TEST");
    if((n>=3||idx===0)&&!(idx===6&&t<5))warning(s,p.x,p.y,idx===0?215:90,34,"przewód");
    if(n>=6)bullet(s,{x:p.x,y:27},Math.PI/2,125,"linijka");
-   if(ask&&ask.phase>=3)ring(s,{x:400,y:250},9,110,"pole")
+
   }
   for(const a of s.enemies){
    if(a.dead)continue;
@@ -408,29 +527,34 @@ window.Term=(()=>{
     hit(s,a,a.burnPower*dt);
     if(a.dead)continue
    }
-   special(s,a,d);
+   if(a.stun>t)continue
+   const motion=d*(u[61]&&r.hp===1&&a.boss<0&&D(a,p)<179?.8-.2*u[61]:1)
+   special(s,a,motion);
    if(a.k<5||a.k===11){
     const v=(a.elite?83:52)*scale.speed*(a.slow>t?.45:1),dist=D(p,a)||1;
-    if(a.k===0){a.x+=a.vx*d;a.y+=a.vy*d;if(a.x<16||a.x>s.width-16)a.vx*=-1;if(a.y<60||a.y>s.height-55)a.vy*=-1;a.x=clamp(a.x,16,s.width-16);a.y=clamp(a.y,60,s.height-55)}
-    else if(a.k===11){a.y+=d*133;if(a.y>490)a.dead=true}
-    else if(a.k!==2||dist>210){a.x+=(p.x-a.x)*d*v/dist;a.y+=(p.y-a.y)*d*v/dist}
+    if(a.k===0){a.x+=a.vx*motion;a.y+=a.vy*motion;if(a.x<16||a.x>s.width-16)a.vx*=-1;if(a.y<60||a.y>s.height-55)a.vy*=-1;a.x=clamp(a.x,16,s.width-16);a.y=clamp(a.y,60,s.height-55)}
+    else if(a.k===11){a.y+=motion*133;if(a.y>490)a.dead=true}
+    else if(a.k!==2||dist>210){a.x+=(p.x-a.x)*motion*v/dist;a.y+=(p.y-a.y)*motion*v/dist}
     if(n>=3)a.hp=Math.min(a.max,a.hp+d*.45)
    }
    if(a.boss>=0&&s.ids.length===1)a.x=400+Math.sin(t*.87)*163;
    if(!a.dead&&(a.k===2||a.boss>=0))volley(s,a);
    if(a.k===3&&a.next<t){warning(s,a.x,a.y,135,20,"kabel");a.next=t+4}
    if(a.elite&&n>=5&&a.next<t){bullet(s,a,Math.atan2(p.y-a.y,p.x-a.x),132,"7");a.next=t+2}
-   if(D(p,a)<a.rad+(r.risks.includes(4)?18:10))hurt(s,a.boss>=0?foes[a.boss]:"Kolizja")
+   if(D(p,a)<a.rad+(r.risks.includes(4)?18:10)){
+    if(u[55]&&!(a.thorns>t)){a.thorns=t+1;hit(s,a,(5+10*u[55])*U.power(r))}
+    hurt(s,a.boss>=0?foes[a.boss]:"Kolizja")
+   }
   }
-  for(const b of s.shots){
+  for(const b of s.shots.slice()){
    if(b.life<=0)continue;
    b.life-=dt;b.time+=dt;
-   if(b.weapon===2&&b.time>.69){
+   if(b.weapon===2&&b.style!==4&&b.time>(b.style===5?1.05:.69)){
     if(!b.returning){b.returning=true;b.hit.clear()}
     b.dir=Math.atan2(p.y-b.y,p.x-b.x);
-    if(D(b,p)<20){if(!infinite)s.ammo=Math.min(s.maxAmmo,s.ammo+1);b.life=0;continue}
+    if(D(b,p)<20){if(!infinite&&b.main)s.ammo=Math.min(s.maxAmmo,s.ammo+1);b.life=0;continue}
    }
-   if(u[26]&&!b.returning){
+   if(u[26]&&!b.returning&&!b.relay){
     const target=s.enemies.find(a=>!a.dead&&!b.hit.has(a.id)&&D(a,b)<260)
     if(target){const delta=Math.atan2(target.y-b.y,target.x-b.x)-b.dir;b.dir+=clamp(Math.atan2(Math.sin(delta),Math.cos(delta)),-dt*5,dt*5)}
    }
@@ -438,28 +562,53 @@ window.Term=(()=>{
     b.dir=b.x<0||b.x>s.width?Math.PI-b.dir:-b.dir;b.bounce--;b.hit.clear()
     b.x=clamp(b.x,0,s.width);b.y=clamp(b.y,44,s.height-44)
    }
-   const v=b.dir+(b.weapon===5?Math.sin(b.time*23)*.75:0);
-   b.x+=Math.cos(v)*dt*b.v;b.y+=Math.sin(v)*dt*b.v;
+   const v=b.dir+(b.weapon===5&&b.style!==10&&!b.relay?Math.sin(b.time*23)*.75:0);
+   if(b.style===4){
+    b.dir+=dt*7.5;b.x=p.x+97*Math.cos(b.dir);b.y=p.y+97*Math.sin(b.dir)
+    if(b.time>.55&&!b.returning){b.returning=true;b.hit.clear()}
+   }else{b.x+=Math.cos(v)*dt*b.v;b.y+=Math.sin(v)*dt*b.v}
+   if(b.style===9&&b.main&&b.time>.24&&!b.patch){
+    b.patch=true;s.zones.push({x:b.x,y:b.y,fire:t,end:t+1.8,power:b.dmg*.47,kind:"fire"})
+   }
    for(const a of s.enemies){
     if(a.dead||a.hack||b.hit.has(a.id)||D(a,b)>a.rad+U.gain(u[9])*4+(b.weapon===4?24:9))continue;
-    b.hit.add(a.id);hit(s,a,b.dmg)
-    if(u[15]&&Math.random()<.07*u[15])s.ammo=Math.min(s.maxAmmo,s.ammo+1)
-    if(u[13]){
-     const other=s.enemies.find(e=>e!==a&&!e.dead&&D(e,a)<(u[2]?235:145))
-     if(other){hit(s,other,b.dmg*.25*u[13]);s.arc={x:a.x,y:a.y,toX:other.x,toY:other.y,end:t+.1}}
+    b.hit.add(a.id)
+    if(b.style===10&&b.main){
+     s.lockPower=s.lockId===a.id&&s.lockTime>t?Math.min(2,s.lockPower+.15):1
+     s.lockTime=t+.45;s.lockId=a.id
     }
+    hit(s,a,b.dmg*(b.style===10&&b.main?s.lockPower:1))
+    if(b.child){
+     if(b.depth>0)for(const side of [-.52,.52])fragment(s,a,b.dir+side,b.dmg*.38,b.depth-1,a.id)
+     b.life=0;break
+    }
+    if(u[15]&&Math.random()<.07*u[15])s.ammo=Math.min(s.maxAmmo,s.ammo+1)
+    discharge(s,a,b.dmg)
+    if(!b.split){
+     b.split=true
+     if(u[44])for(const d of [-.87,0,.87])fragment(s,a,b.dir+d,b.dmg*(.12+.1*u[44]),0,a.id)
+     if(u[47])for(const side of [-.52,.52])fragment(s,a,b.dir+side,b.dmg*.38,2,a.id)
+    }
+    if(b.style===3)s.zones.push({x:a.x,y:a.y,fire:t+.42,end:t+.55,power:b.dmg*.55,kind:"wave"})
     if(b.evo&&b.weapon===1)s.well={x:a.x,y:a.y,end:t+1.5}
     if(b.evo&&b.weapon===2&&b.returning)pulse(s,a,80,b.dmg*.55)
     if(b.evo&&b.weapon===4)pulse(s,a,65,b.dmg*.3)
     if(b.evo&&b.weapon===5)a.slow=t+3
-    if(b.pierce>0&&b.weapon!==1){b.pierce--;continue}
+
     if(b.weapon===1){
-     s.fx.push({x:a.x,y:a.y,end:t+.32});
-     for(const e of s.enemies)if(e!==a&&D(a,e)<138)hit(s,e,b.dmg*.8)
+     s.fx.push({x:a.x,y:a.y,end:t+.32,rad:b.style===2?76:b.style===3?193:138});
+     for(const e of s.enemies)if(e!==a&&D(a,e)<(b.style===2?76:b.style===3?193:138))hit(s,e,b.dmg*.8)
     }
     if(b.weapon===4){a.burn=t+1.4;a.burnPower=b.dmg*2}
     if(b.weapon===5&&!b.evo&&a.k<5)a.slow=t+1.5;
-    if(b.weapon===1&&b.pierce>0){b.pierce--;continue}
+    if(b.jumps&&!b.returning&&b.style!==4){
+     const other=nearest(s,a,b.hit,310)
+     if(other){
+      b.jumps--;b.relay=true;b.dir=Math.atan2(other.y-b.y,other.x-b.x);b.life=Math.max(.65,b.life)
+      b.dmg*=.74;b.v=Math.max(650,b.v);break
+     }
+    }
+    if(b.pierce>0){b.pierce--;continue}
     if(b.weapon!==2&&b.weapon!==5&&b.weapon!==4){b.life=0;break}
    }
   }
@@ -470,9 +619,13 @@ window.Term=(()=>{
    if((b.k==="rakieta"&&b.time<1.6)||b.k==="McSoul"){
     const ang=Math.atan2(p.y-b.y,p.x-b.x),v=Math.hypot(b.vx,b.vy);b.vx=Math.cos(ang)*v;b.vy=Math.sin(ang)*v
    }
+   if(b.k==="ładunek"){
+    if((b.x<15&&b.vx<0)||(b.x>785&&b.vx>0))b.vx*=-1
+    if((b.y<60&&b.vy<0)||(b.y>440&&b.vy>0))b.vy*=-1
+   }
    if(b.k==="pole"){let a=d*1.1;[b.vx,b.vy]=[b.vx*Math.cos(a)-b.vy*Math.sin(a),b.vx*Math.sin(a)+b.vy*Math.cos(a)]}
-   if(ask&&ask.phase>1){b.vx+=(400-b.x)*d*.32;b.vy+=(250-b.y)*d*.32}
-   b.x+=b.vx*d+(b.k==="sin"?Math.sin(t*12)*d*194:0);b.y+=b.vy*d;
+   const move=d*(u[61]&&r.hp===1&&D(p,b)<178?.8-.2*u[61]:1)
+   b.x+=b.vx*move+(b.k==="sin"?Math.sin(t*12)*move*194:0);b.y+=b.vy*move;
    if(b.life>0&&D(p,b)<(b.k==="tornado"?34:16)+(r.risks.includes(4)?6:0)){hurt(s,b.k);b.life=0}
   }
   s.bullets=s.bullets.filter(b=>b.life>0);

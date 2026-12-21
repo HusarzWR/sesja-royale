@@ -52,12 +52,23 @@ window.drawTerm=(c,s,imgs)=>{
  for(const a of s.mines)text("⚡",a.x,a.y+6,21,Y)
  if(s.well?.end>t)dot(s.well.x,s.well.y,45,"#781dd699")
  if(s.task)text("📕 B2 "+Math.ceil(s.task.end-t),s.task.x,s.task.y,23,Y)
- if(s.arc?.end>t)line(s.arc.x,s.arc.y,s.arc.toX,s.arc.toY,M,5)
+ for(const a of s.arcs){
+  let x=a.x,y=a.y
+  for(let i=1;i<=6;i++){
+   const nx=a.x+(a.toX-a.x)*i/6,ny=a.y+(a.toY-a.y)*i/6+(i===6?0:i%2?7:-7)
+   line(x,y,nx,ny,"#69ceff95",7);line(x,y,nx,ny,W,2);x=nx;y=ny
+  }
+ }
+ for(const a of s.zones)dot(a.x,a.y,a.kind==="wave"?65:48,a.kind==="wave"?"#ffed8b88":"#ff671a77")
+ if(s.cage)dot(p.x,p.y,70,M,4)
+ if(s.brake)dot(p.x,p.y,34,Y,3)
+ if(s.afterburn>t)dot(p.x,p.y,22,"#ff8212",4)
+ if(u[61]&&r.hp===1)dot(p.x,p.y,178,"#7dd9ff77",2)
  for(let i=1;i<s.path.length;i++)line(s.path[i-1].x,s.path[i-1].y,s.path[i].x,s.path[i].y,Y,3)
  if(u[32])for(let i=-1;i<=1;i++){line(p.x-88,p.y+i*30,p.x+88,p.y+i*30,"#67ffe568");line(p.x+i*30,p.y-88,p.x+i*30,p.y+88,"#67ffe568")}
  if(u[29])for(const side of [-1,1])text("⚙",p.x+56*side,p.y,25,Y)
  if(u[20]&&t%5<1.6)text("🕊",p.x+36,p.y,24,M)
- for(const a of s.items){dot(a.x,a.y,15,N);text(({heart:"💚",bread:"🍞",fake:"🥐",ice:"🧊"})[a.k],a.x,a.y+8,23);if(a.k==="fake")dot(a.x,a.y,16,R,2)}
+ for(const a of s.items){dot(a.x,a.y,15,N);text(({crumb:"🌾",heart:"💚",bread:"🍞",fake:"🥐",ice:"🧊"})[a.k],a.x,a.y+8,23);if(a.k==="fake")dot(a.x,a.y,16,R,2)}
  for(const a of s.enemies){
   const {x,y,rad,k,boss:b}=a;
   if(k===8||k===10){
@@ -79,22 +90,36 @@ window.drawTerm=(c,s,imgs)=>{
   if(a.burn>t)dot(a.x,a.y,a.rad+4,"#ff8026",4);
   if(a.slow>t)dot(a.x,a.y,a.rad+7,"#76eeff",3)
  }
+ for(const a of s.enemies)if(a.stun>t)text("⚡",a.x,a.y-a.rad,16,Y)
+ for(const a of [s.chargeLine,s.field]){
+  if(!a||a.end<t)continue
+  const x=a.x??400,y=a.y??250,theta=a.dir??a.angle,len=a.x?228:198
+  const dx=Math.cos(theta)*len,dy=Math.sin(theta)*len,hot=t>=a.start
+  line(x-dx,y-dy,x+dx,y+dy,hot?"#ff3644aa":"#f5d87580",hot?20:5)
+  line(x-dx,y-dy,x+dx,y+dy,hot?W:Y,2)
+  for(const sign of [-1,1]){
+   dot(x+dx*sign,y+dy*sign,15,sign>0?R:"#1860d4")
+   text(sign>0?"+":"−",x+dx*sign,y+dy*sign+6,21,W)
+  }
+ }
  for(const a of s.fx)dot(a.x,a.y,(a.rad||138)*T.clamp(1-(a.end-t)/.32,0,1),"#ffda6988",5);
  for(const b of s.bullets){
-  const label={tornado:"🌪️",rakieta:"🚀",McSoul:"💀",linijka:"📏",opornik:"Ω",kartka:"📄",B2:"B2",sin:"∿","7":"7"}[b.k];
+  const label={ładunek:"±",tornado:"🌪️",rakieta:"🚀",McSoul:"💀",linijka:"📏",opornik:"Ω",kartka:"📄",B2:"B2",sin:"∿","7":"7"}[b.k];
   dot(b.x,b.y,label?11:7,R);if(label)text(label,b.x,b.y+6,b.k==="tornado"?36:18);else dot(b.x,b.y,3,W)
  }
  for(const a of s.shots){
   c.save();c.translate(a.x,a.y);c.rotate(a.dir);
   if(a.evo)dot(0,0,14,["#ffcc55","#c282ff","#68fce1","#fffce3","#ff5015","#6ce6ff"][a.weapon],3)
   const size=1+.14*U.gain(u[9]);c.scale(size,size)
+  if(a.child){dot(0,0,4,Y);c.restore();continue}
+  if(a.style===0||a.style===10)line(-38,0,3,0,a.style===0?Y:M,5)
   switch(a.weapon){
    case 0:line(-15,0,6,0,Y,4);dot(5,0,3,W);break;
    case 1:dot(0,0,12,Y);dot(0,0,7,W);break;
    case 2:c.rotate(t*12);text("📐",0,8,26);break;
    case 3:box(-9,-7,18,14,W);line(-6,0,5,0,N);line(-6,4,1,4,N);break;
    case 4:dot(0,0,10+a.time*27,"#ff641989");dot(0,0,7,Y);break;
-   case 5:for(let i=-21;i<6;i+=3)line(i,6*Math.sin(i*.27),i+3,6*Math.sin((i+3)*.27),"#65f7ff",4);break
+   case 5:if(a.style===10)break;for(let i=-21;i<6;i+=3)line(i,6*Math.sin(i*.27),i+3,6*Math.sin((i+3)*.27),"#65f7ff",4);break
   }
   c.restore()
  }
@@ -112,7 +137,7 @@ window.drawTerm=(c,s,imgs)=>{
  if((r.curse===1||r.anomaly===1)){const v=c.createRadialGradient(p.x,p.y,110,p.x,p.y,390);v.addColorStop(0,"#0000");v.addColorStop(1,"#000d");box(cx,cy,800,500,v)}
  c.restore();
  box(0,0,800,44,N);text("S"+r.semester+" • "+(idx===6?"ZARĘBA":T.stages[idx]),134,28,18,Y,253);
- const unlimited=r.risks.includes(2),empty=!unlimited&&s.ammo<T.costs[r.weapon];
+ const unlimited=r.risks.includes(2),empty=!unlimited&&s.ammo<U.cost(r);
  if(!unlimited){box(375,34,70,5,"#443e39");box(375,34,70*s.ammo/s.maxAmmo,5,s.ammo<=9?R:Y)}
  text("♥ "+r.hp+"/"+r.max,316,28,20,R);text("🍞 "+(r.risks.includes(2)?"∞":s.ammo),410,28,18);
  text("ECTS "+r.cash,536,28,18,M);text([0,5].includes(idx)?Math.max(0,Math.ceil(T.duration[idx]-t))+" s":idx===1?"Misje "+s.done+"/3":"Faza "+Math.max(1,...s.enemies.map(a=>a.phase)),704,28,20);
@@ -122,6 +147,8 @@ window.drawTerm=(c,s,imgs)=>{
  if(s.temp>0)tip+=" • "+Math.floor(s.temp)+"%"
  if(s.heat>0)tip+="  •  "+Math.floor(s.heat)+" °C";
  text(s.until>t?s.msg:empty?"Zbierz chleb • rezerwa za "+(2.4-.4*u[39]-(s.dry||0)).toFixed(1)+" s":tip,300,485,18,s.until>t?Y:W,580);
- text(u[32]?"SIATKA":s.dash>0?"Unik "+s.dash.toFixed(1):"UNIK GOTOWY",699,485,17,s.dash>0?W:M);
+ const charges=Number(s.dash<=0)+Number(!!u[57]&&s.dash2<=0)
+ const cooldown=u[57]?Math.min(s.dash,s.dash2):s.dash
+ text(u[32]?"SIATKA":charges?(u[57]?"UNIK "+charges+"/2":"UNIK GOTOWY"):"Unik "+cooldown.toFixed(1),699,485,17,charges?M:W)
  if(s.freeze>0){box(0,0,800,500,"#12051bdc");text("WYKŁADOWCA STRACIŁ CIERPLIWOŚĆ",400,177,27,R);portrait(s.rage.boss===5?"art":s.rage.boss,400,260,63,Y);text(T.foes[s.rage.boss]+" • FAZA "+s.rage.phase,400,369,29)}
 };
