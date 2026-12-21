@@ -135,6 +135,12 @@ window.drawTerm=(c,s,imgs)=>{
   c.restore()
  }
  A.sparks(c,s,text,line,dot)
+ if(s.bake&&t-s.bake.t<.62){
+  const {x,y,gain}=s.bake,f=(t-s.bake.t)/.62
+  c.save();c.globalAlpha=1-f*f
+  for(let i=0;i<8;i++)dot(x+Math.cos(i*2.4)*43*f,y+Math.sin(i*2.4)*32*f+12*f*f,3-i%2,Y)
+  text(gain?"🍞 +"+gain:"🍞",x,y-23-32*f,19,Y);c.restore()
+ }
  const evolution=T.form(r.semester);
  c.save();c.translate(p.x,p.y);if(s.inv>0)dot(0,0,26,"#ffffff88",3);
  if(s.shield)dot(0,0,30,M,2);if(s.boost>0)dot(0,0,38,Y,5);

@@ -384,7 +384,7 @@ window.Term=(()=>{
    seen.add(b.id);a=b
   }
  }
- function bread(s,item){
+ function bread(s,item={}){
   s.r.breadCount=(s.r.breadCount||0)+1
   const {p,r,t}=s,u=r.perks,power=U.power(r)
   if(u[49])pulse(s,p,100+25*u[49],power*(12+9*u[49]))
@@ -403,6 +403,9 @@ window.Term=(()=>{
   if(u[54]&&!item.copy&&Math.random()<.25)for(const d of [-1,1]){
    s.items.push({x:clamp(p.x+105*d,35,s.width-35),y:p.y,k:"bread",life:10,copy:true})
   }
+  if(u[21]&&s.ammo===s.maxAmmo&&r.hp<r.max){
+   s.food=(s.food||0)+1;if(s.food>=3-u[21]){s.food=0;r.hp++}
+  }else s.ammo=Math.min(s.maxAmmo,s.ammo+(r.pen.includes(5)?10:15)+3*u[33]+(u[33]&&u[5]?5:0))
  }
  function defense(s,mx,my){
   const {p,r,t}=s,u=r.perks
@@ -480,6 +483,11 @@ window.Term=(()=>{
   defense(s,mx,my)
   if(k.dash&&!u[32]&&s.boost<=0&&(s.dash<=0||u[57]&&s.dash2<=0)){
    if(s.dash<=0)s.dash=U.dash(r);else s.dash2=U.dash(r)*(1-.15*(u[57]-1))
+   if(r.bird===7){
+    const before=s.ammo
+    bread(s)
+    s.bake={x:p.x,y:p.y,t,gain:s.ammo-before}
+   }
    if(u[58])s.afterburn=t+1+.5*u[58]
    if(u[14])s.mines.push({x:p.x,y:p.y,end:t+8})
    if(u[27])pulse(s,p,158,35*U.power(r))
@@ -529,12 +537,7 @@ window.Term=(()=>{
     if(a.k==="heart")r.hp=Math.min(r.max,r.hp+1);
     if(a.k==="ice")s.heat=Math.max(0,s.heat-42);
     if(a.k==="crumb")s.ammo=Math.min(s.maxAmmo,s.ammo+3)
-    if(a.k==="bread"){
-     bread(s,a)
-     if(u[21]&&s.ammo===s.maxAmmo&&r.hp<r.max){
-      s.food=(s.food||0)+1;if(s.food>=3-u[21]){s.food=0;r.hp++}
-     }else s.ammo=Math.min(s.maxAmmo,s.ammo+(r.pen.includes(5)?10:15)+3*u[33]+(u[33]&&u[5]?5:0))
-    }
+    if(a.k==="bread")bread(s,a)
     a.life=0
    }
   }

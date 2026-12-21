@@ -39,7 +39,16 @@ window.FlightArt=(()=>{
    oval(c,d*4,-7,2,2.7,ink);oval(c,d*4+.6,-8,.7,.7,ivory)
    if(id===1||id===6)path(c,ink,[[d,-8],[10*d,-12]],2.5)
   }
+  if(id===7){
+   // Broad bill and a little baker's toque.
+   oval(c,0,-2,7,3.8,ink);oval(c,0,-2,6,2.9,"#ffa72c")
+   path(c,"#a64c14",[[-5,-1],[5,-1]],1)
+   c.fillStyle=ivory;c.fillRect(-8,-18,16,6)
+   for(const x of [-6,0,6])oval(c,x,x?-18:-20,5,4,ivory)
+   path(c,"#dbaf7e",[[-8,-14],[8,-14]],1)
+  }else{
   path(c,ink,[[-5,-4],[5,-4],[0,2]]);path(c,gold,[[-4,-4],[4,-4],[0,0]])
+  }
   c.restore()
  }
  function season(c,s){

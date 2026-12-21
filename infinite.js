@@ -116,7 +116,7 @@ window.Infinite=(()=>{
   function home(){
    page('<div class="termHero"><i>Z LOTU PTAKA　/　KAMPANIA ∞</i><h2>Sesja<br>nieskończona</h2><p>Wybierz ptaka i broń. Przetrwaj pięć fal, wykonaj misje i zdaj egzaminy. Każdy semestr kończy pojedynek z Zarębą.</p></div>');
    const line=document.createElement("div");line.className="flightLine"
-   for(const id of [0,1,2,3,4,5])line.append(badge(id))
+   for(const id of [0,1,2,3,4,5,7])line.append(badge(id))
    main.append(line)
    if(r)btn("▶ Wznów • semestr "+r.semester+" • "+T.stages[r.stage],resume,"gold");
    btn("Nowa kampania",()=>{if(!r)return setup();page("<h3>Rozpocząć od nowa?</h3><p>Wybór nowej broni zastąpi zapis tej kampanii.</p>");btn("Wybierz poziom",setup);btn("Wróć",home)},r?"":"gold");

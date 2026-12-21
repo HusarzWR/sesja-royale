@@ -147,7 +147,8 @@ window.Study=(()=>{
   ["Pingwin","Pancerny • +2 ♥, −18% prędkości","#182639","#9fe6ff"],
   ["Kurczak","Debiutant • od −15% siły do +45%, co semestr +10 p.p.","#ffc549","#fff198"],
   ["Feniks","Raz na lot odradza się z 1 ♥","#f63b21","#ffbf36"],
-  ["Zięba","Precyzja • 12% szansy na krytyk","#ce6332","#ffe9bb"]
+  ["Zięba","Precyzja • 12% szansy na krytyk","#ce6332","#ffe9bb"],
+  ["pieKaczka","Piekarski unik • każdy unik działa jak chleb i odnawia bazowo 15 amunicji","#148670","#ffc562"]
  ]
  const crit=r=>r.bird===6?.12:.05
  const speed=r=>(r.bird===3?.82:1)*220*(1+.12*gain(r.perks[1]))*(r.perks[28]?(r.perks[18]?.92:.75):1)*(r.risks.includes(1)?1.7:1)*(r.pen.includes(8)?.90:1)
