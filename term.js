@@ -25,9 +25,10 @@ window.Term=(()=>{
   r.stageLoss=r.loss;r.eventStage=1+rand(4);r.stage=0;r.beforeLoss=r.loss;r.kills=0;r.tab="ready";
   r.mobCash=0
  }
- function fresh(weapon,mode,variants){
-  const hp=[5,3,2,1][mode];
-  const r={weapon,mode,variants,hp,max:hp,level:1,semester:1,bosses:0,ects:0,cash:0,seconds:0,conditions:0,
+ function fresh(weapon,mode,variants,bird=0){
+  if(!U.birds[bird]||mode===3&&[1,3,5].includes(bird))bird=0
+  const hp=[5,3,2,1][mode]+(bird===1?-1:bird===3?2:0);
+  const r={bird,weapon,mode,variants,hp,max:hp,level:1,semester:1,bosses:0,ects:0,cash:0,seconds:0,conditions:0,
    version:7,perks:Array(U.rows.length).fill(0),risks:[],revive:false,discount:false,loss:0,used:false,won:[],nextXP:16};
   U.migrate(r);plan(r);return r
  }
@@ -77,6 +78,10 @@ window.Term=(()=>{
    if(r.perks[17]&&!r.pop){r.pop=true;r.hp=1;s.inv+=r.perks[17];tell(s,"Poprawka!")}
    else if(r.perks[31]&&!r.seal){r.seal=true;r.hp=r.max;r.cash=0;tell(s,"Pieczęć Rektora")}
   }
+  if(!r.hp&&r.bird===5&&!r.reborn&&r.mode!==3){
+   r.reborn=true;r.hp=1;s.inv+=1;tell(s,"Feniks • powrót z popiołów")
+   burst(s,s.p,"#ff6c22",false)
+  }
   if(!r.hp&&r.revive&&r.mode!==3){r.revive=false;r.used=true;r.conditions++;r.hp=Math.min(r.max,2);tell(s,"Warunek zaliczony")}
  }
  function bullet(s,a,ang,v,k,life=5){
@@ -88,7 +93,7 @@ window.Term=(()=>{
   for(let i=0;i<num;i++)bullet(s,a,6.283*i/num+s.t*.7,v,k)
  }
  function warning(s,x,y,w,h,k,wait=.95,live=.38){
-  s.marks.push({x,y,w,h,k,start:s.t+wait+(s.r.risks.includes(3)?.38:0),live})
+  s.marks.push({x,y,w,h,k,born:s.t,start:s.t+wait+(s.r.risks.includes(3)?.38:0),live})
  }
  function volley(s,a){
   const {p,r,t}=s,b=a.boss,ang=Math.atan2(p.y-a.y,p.x-a.x),f=a.phase>1,m=s.ids.length>1;
@@ -132,10 +137,28 @@ window.Term=(()=>{
     if(a.k===2)bullet(s,a,ang,150,"7")
   }
  }
- function hit(s,a,power){
+ function burst(s,a,color,boss){
+  const pool=s.bursts??=[]
+  if(pool.length>=22)pool.shift()
+  pool.push({x:a.x,y:a.y,color,boss,t:s.t})
+ }
+ function impact(s,a,amount,crit){
+  const r=s.r
+  r.maxHit=Math.max(r.maxHit||0,amount)
+  if(crit){r.critHits=(r.critHits||0)+1
+   if(!(s.nextStop>s.t)){s.stopFrame=.035;s.nextStop=s.t+.45}
+  }
+  const pool=s.hits??=[],last=pool[pool.length-1]
+  if(!crit&&last&&!last.crit&&last.id===a.id&&s.t-last.t<.09){last.amount+=amount;return}
+  if(pool.length>=32)pool.shift()
+  pool.push({id:a.id,x:a.x,y:a.y,t:s.t,amount,crit})
+ }
+ function hit(s,a,power,direct=false){
   if(a.dead||a.hack>0)return;
   if(a.guard>s.t)return;
   if(a.boss===0&&s.enemies.some(b=>b.k===9&&!b.dead)){tell(s,"Najpierw generatory!");return}
+  const crit=direct&&Math.random()<U.crit(s.r)
+  if(crit)power*=2
   if(a.boss>=0){
    const ratio=U.power(s.r)*U.rate(s.r)
    // Convert weapon units to boss HP. Strong builds keep an advantage with diminishing returns.
@@ -148,16 +171,24 @@ window.Term=(()=>{
    a.recent+=Math.min(power,a.max*.1)
    const floor=a.max*(a.phase===1?.65:.30)
    if(a.phase<3&&a.hp-power<=floor){
+    impact(s,a,a.hp-floor,crit)
     a.phase++;a.hp=floor;a.guard=s.t+.55;a.next=a.guard;s.freeze=.52;s.rage=a;s.inv=1.1
     s.bullets=[];s.marks=[];delete s.field;delete s.chargeLine
     if(a.k===10)tell(s,a.phase===2?"A GDZIE STRONA TYTUŁOWA?!":"Chcę być taki jak Andrzej!")
     return
    }
   }
+  impact(s,a,Math.min(a.hp,power),crit)
   a.hp-=power;a.flash=s.t+.09;
   if(a.hp>0)return;
   a.dead=true;const r=s.r;
   U.award(r,a);
+  s.combo=s.comboEnd>s.t?s.combo+1:1;s.comboEnd=s.t+2
+  r.bestCombo=Math.max(r.bestCombo||0,s.combo)
+  burst(s,a,colors[a.boss]||"#ffb54b",a.boss>=0)
+  if(a.boss>=0&&!s.enemies.some(e=>!e.dead&&e.boss>=0)){
+   s.finale=s.t+.94;s.inv=2;s.bullets=[];s.marks=[]
+  }
   if(a.boss>=0){r.bosses++;if(!r.won.includes(a.boss))r.won.push(a.boss)}
   if(a.k===4&&rand(6)===0)ring(s,a,4,86,"kartka");
   if(a.k===7)tell(s,"USOS przestał odpowiadać. Jak zwykle.");
@@ -354,6 +385,7 @@ window.Term=(()=>{
   }
  }
  function bread(s,item){
+  s.r.breadCount=(s.r.breadCount||0)+1
   const {p,r,t}=s,u=r.perks,power=U.power(r)
   if(u[49])pulse(s,p,100+25*u[49],power*(12+9*u[49]))
   if(u[51]){
@@ -428,6 +460,7 @@ window.Term=(()=>{
  }
  function step(s,k,dt){
   const {r,p,idx,scale}=s,n=r.semester;
+  if(s.finale){s.t+=dt;return s.t>=s.finale?"pass":undefined}
   if(s.freeze>0){s.freeze-=dt;return}
   r.seconds+=dt;s.t+=dt;
   const t=s.t,curse=i=>r.curse===i||r.anomaly===i;
@@ -577,7 +610,7 @@ window.Term=(()=>{
      s.lockPower=s.lockId===a.id&&s.lockTime>t?Math.min(2,s.lockPower+.15):1
      s.lockTime=t+.45;s.lockId=a.id
     }
-    hit(s,a,b.dmg*(b.style===10&&b.main?s.lockPower:1))
+    hit(s,a,b.dmg*(b.style===10&&b.main?s.lockPower:1),true)
     if(b.child){
      if(b.depth>0)for(const side of [-.52,.52])fragment(s,a,b.dir+side,b.dmg*.38,b.depth-1,a.id)
      b.life=0;break
@@ -633,6 +666,7 @@ window.Term=(()=>{
   s.marks=s.marks.filter(a=>t<a.start+a.live);
   s.enemies=s.enemies.filter(a=>!a.dead);
   if(!r.hp)return "death";
+  if(s.finale)return;
   if(idx===0&&t>=duration[0]||idx===1&&s.complete||s.ids.length&&!s.enemies.some(a=>a.boss>=0)||idx===5&&t>=60)return "pass"
   if(!s.ids.length&&U.due(r)){U.level(r);return "level"}
  }

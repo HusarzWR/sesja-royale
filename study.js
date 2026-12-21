@@ -140,9 +140,19 @@ window.Study=(()=>{
  }
  const gain=n=>[0,1,1.75,2.3,2.7,3,3.2,3.35][n]||0
  const ammo=r=>Math.round((36+15*gain(r.perks[5]))*(r.pen.includes(9)?.8:1))
- const speed=r=>220*(1+.12*gain(r.perks[1]))*(r.perks[28]?(r.perks[18]?.92:.75):1)*(r.risks.includes(1)?1.7:1)*(r.pen.includes(8)?.90:1)
+ const birds=[
+  ["Gołąb","Uniwersalny • standardowe parametry","#7697bb","#65edcc"],
+  ["Jastrząb","Łowca • +30% siły, −1 ♥","#a34827","#ffc972"],
+  ["Sowa","Badaczka • +25% XP z walki","#694370","#ffc455"],
+  ["Pingwin","Pancerny • +2 ♥, −18% prędkości","#182639","#9fe6ff"],
+  ["Kurczak","Debiutant • od −15% siły do +45%, co semestr +10 p.p.","#ffc549","#fff198"],
+  ["Feniks","Raz na lot odradza się z 1 ♥","#f63b21","#ffbf36"],
+  ["Zięba","Precyzja • 12% szansy na krytyk","#ce6332","#ffe9bb"]
+ ]
+ const crit=r=>r.bird===6?.12:.05
+ const speed=r=>(r.bird===3?.82:1)*220*(1+.12*gain(r.perks[1]))*(r.perks[28]?(r.perks[18]?.92:.75):1)*(r.risks.includes(1)?1.7:1)*(r.pen.includes(8)?.90:1)
  const rate=r=>(1+.15*gain(r.perks[3])+(r.perks[41]?.25+.1*r.perks[41]:0))*(r.perks[42]?1.75+.25*r.perks[42]:1)
- const power=r=>(r.perks[42]?.65:1)*(1+.2*gain(r.perks[0]))*(1+.22*(r.level-1))*(r.perks[30]?2:1)*(r.risks.includes(2)?.75:1)*(r.risks.includes(0)?2:1)*(r.risks.includes(3)?.8:1)*(r.hp===1?1+.35*r.perks[38]:1)*(evolved(r)?1.35:1)
+ const power=r=>(r.bird===1?1.30:r.bird===4?Math.min(1.45,.85+.1*(r.semester-1)):1)*(r.perks[42]?.65:1)*(1+.2*gain(r.perks[0]))*(1+.22*(r.level-1))*(r.perks[30]?2:1)*(r.risks.includes(2)?.75:1)*(r.risks.includes(0)?2:1)*(r.risks.includes(3)?.8:1)*(r.hp===1?1+.35*r.perks[38]:1)*(evolved(r)?1.35:1)
  const dash=r=>3-.4*gain(r.perks[8])-(r.perks[1]&&r.perks[8]?.3:0)+(r.pen.includes(4)?1:0)
  function migrate(r){
   if(!r)return
@@ -156,7 +166,7 @@ window.Study=(()=>{
    }
   while(r.perks.length<rows.length)r.perks.push(0)
   r.version=7
-  r.pen??=[];r.total??=r.kills||0;r.xp??=0;r.adv??=0;r.lastUp??=-30;r.nextXP??=20;r.fraction??=0
+  r.bird??=0;r.pen??=[];r.total??=r.kills||0;r.xp??=0;r.adv??=0;r.lastUp??=-30;r.nextXP??=20;r.fraction??=0
   return r
  }
  function money(r,v){
@@ -166,7 +176,9 @@ window.Study=(()=>{
  function award(r,a){
   const boss=a.boss>=0,heavy=a.k>=12,medium=[0,2,3].includes(a.k)
   r.total++;r.kills++
-  r.xp+=boss?30:heavy?6:medium?2+r.perks[34]:1
+  const xp=boss?30:heavy?6:medium?2+r.perks[34]:1
+  r.xp+=xp
+  if(r.bird===2){const carry=(r.studyXP||0)+xp;r.xp+=Math.floor(carry/4);r.studyXP=carry%4}
   const balance=r.ects
   if(boss)money(r,a.k===10?20:10)
   else if(r.mobCash>=34)return
@@ -182,5 +194,5 @@ window.Study=(()=>{
  }
  const prices=[[8,10,12,15,18,21,25],[15,20,25,30,36,43,50],[30,40,50,60,73,86,100],[55,70,90,110,130,155,180],[100,130,165,200,240,285,330],[60,80,100,120,145,170,200],[5,8,11,15,18,22,25]]
  const price=(r,k)=>Math.ceil(prices[k][Math.min(6,r.semester-1)]*(1+Math.max(0,r.semester-7)*.07)*(r.pen.includes(0)?1.25:1))
- return {paths,style,cost,range,interval,multiplier,active,rows,labels,penalties,needs,names,tier,limit,max,owned,replace,evolved,eligible,draw,upgrade,remove,gain,ammo,speed,rate,power,dash,migrate,money,award,due,level,price}
+ return {birds,crit,paths,style,cost,range,interval,multiplier,active,rows,labels,penalties,needs,names,tier,limit,max,owned,replace,evolved,eligible,draw,upgrade,remove,gain,ammo,speed,rate,power,dash,migrate,money,award,due,level,price}
 })()

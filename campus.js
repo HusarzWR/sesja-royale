@@ -37,14 +37,10 @@ window.drawTerm=(c,s,imgs)=>{
    case 4:for(let i=0;i<8;i++)text(["HOMEWORK","SPEAKING","PAST PERFECT","B2"][i%4],150+480*(i%2),85+i*46,24,"#ff8098");break
   }c.restore()
  }
+ const A=window.FlightArt;A.season(c,s)
  if(s.border){let n=s.border;box(0,0,n,500,"#ff482c66");box(800-n,0,n,500,"#ff482c66");box(0,0,800,n+37,"#ff482c44");box(0,456-n,800,n,"#ff482c44")}
  if(s.law){dot(400,250,53,"#d888ff4f");dot(400,250,32,"#03000b");dot(400,250,35,"#d69dff",3)}
- for(const a of s.marks){
-  const hot=t>=a.start,x=a.x-a.w/2,y=a.y-a.h/2;box(x,y,a.w,a.h,hot?"#ff3857c9":a.k==="mm"?"#dceeff77":"#ff516d45");
-  c.strokeStyle=hot?W:R;c.lineWidth=3;c.strokeRect(x,y,a.w,a.h);
-  text(a.k==="CAD"?(hot?"BRYŁA":a.start-t>1?"SZKIC":"170 × 135"):a.k,a.x,a.y+6,17,W);
-  if(!hot)box(x,y,a.w*Math.min(1,a.start-t),5,Y)
- }
+ for(const a of s.marks)A.attack(c,s,a)
  window.Routes.draw(s,{dot,line,text,box})
  const u=r.perks,U=window.Study
  for(const a of s.trail)dot(a.x,a.y,12,"#ff6c2277")
@@ -72,6 +68,13 @@ window.drawTerm=(c,s,imgs)=>{
  for(const a of s.enemies){
   const {x,y,rad,k,boss:b}=a;
   if(k===8||k===10){
+   c.save();c.translate(x,y);c.rotate(t*(.4+a.phase*.23))
+   for(let j=0;j<12;j++){
+    c.rotate(Math.PI/6)
+    const length=rad+13+5*Math.sin(j+t*5)
+    line(rad+5,0,length,0,T.colors[b]||Y,3)
+   }
+   c.restore()
    if(k===10&&a.phase===3){
     for(const dir of [-1,1])for(let i=0;i<7;i++)line(x+dir*56,y+14,x+dir*(168-9*i),y-92+i*19,Y,8)
    }
@@ -97,6 +100,7 @@ window.drawTerm=(c,s,imgs)=>{
   const dx=Math.cos(theta)*len,dy=Math.sin(theta)*len,hot=t>=a.start
   line(x-dx,y-dy,x+dx,y+dy,hot?"#ff3644aa":"#f5d87580",hot?20:5)
   line(x-dx,y-dy,x+dx,y+dy,hot?W:Y,2)
+  if(hot)A.arc(c,x-dx,y-dy,x+dx,y+dy,t)
   for(const sign of [-1,1]){
    dot(x+dx*sign,y+dy*sign,15,sign>0?R:"#1860d4")
    text(sign>0?"+":"−",x+dx*sign,y+dy*sign+6,21,W)
@@ -104,8 +108,15 @@ window.drawTerm=(c,s,imgs)=>{
  }
  for(const a of s.fx)dot(a.x,a.y,(a.rad||138)*T.clamp(1-(a.end-t)/.32,0,1),"#ffda6988",5);
  for(const b of s.bullets){
+  if(b.k==="tornado"){
+   for(let j=0;j<7;j++)A.oval(c,b.x+Math.sin(j+t*14)*5,b.y+24-j*7,5+j*3,5,j%2?"#caffee":"#3ab8bb",Math.sin(t*7)*.18)
+   continue
+  }
+  const len=Math.hypot(b.vx,b.vy)||1
+  const trail=({woda:"#60eaff",ładunek:"#9661ff",opornik:Y,ogień:"#ff8426"})[b.k]||R
+  line(b.x-b.vx/len*19,b.y-b.vy/len*19,b.x,b.y,trail+"77",7)
   const label={ładunek:"±",tornado:"🌪️",rakieta:"🚀",McSoul:"💀",linijka:"📏",opornik:"Ω",kartka:"📄",B2:"B2",sin:"∿","7":"7"}[b.k];
-  dot(b.x,b.y,label?11:7,R);if(label)text(label,b.x,b.y+6,b.k==="tornado"?36:18);else dot(b.x,b.y,3,W)
+  dot(b.x,b.y,label?11:7,trail);if(label)text(label,b.x,b.y+6,b.k==="tornado"?36:18);else dot(b.x,b.y,3,W)
  }
  for(const a of s.shots){
   c.save();c.translate(a.x,a.y);c.rotate(a.dir);
@@ -123,14 +134,14 @@ window.drawTerm=(c,s,imgs)=>{
   }
   c.restore()
  }
+ A.sparks(c,s,text,line,dot)
  const evolution=T.form(r.semester);
  c.save();c.translate(p.x,p.y);if(s.inv>0)dot(0,0,26,"#ffffff88",3);
  if(s.shield)dot(0,0,30,M,2);if(s.boost>0)dot(0,0,38,Y,5);
  if(s.charge)dot(0,0,24+s.charge*19,Y,3);
  if(evolution)text(["","🥽","⚡","⚙️","🔥","👑","🎓","🌌","👁️","∞"][evolution],0,-18,18,Y);
  c.scale(r.risks.includes(4)?1.35:1,r.risks.includes(4)?1.35:1);
- for(let i of [-1,1]){c.save();c.scale(i,1);c.rotate(Math.sin(14*t)*.46);line(0,1,24,-8,"#82b2da",8);line(14,-4,25,-8,W,5);c.restore()}
- dot(0,1,12,W,0);dot(0,-7,9,"#358592");dot(3,-9,3,N);dot(0,-16,3,Y);
+ A.bird(c,r.bird||0,t)
  if(r.perks[7]||evolution>=6)text("🐣",30,19,19);
  c.restore();
  if(s.aim)dot(s.aim.x,s.aim.y,13,W,2);
@@ -150,5 +161,11 @@ window.drawTerm=(c,s,imgs)=>{
  const charges=Number(s.dash<=0)+Number(!!u[57]&&s.dash2<=0)
  const cooldown=u[57]?Math.min(s.dash,s.dash2):s.dash
  text(u[32]?"SIATKA":charges?(u[57]?"UNIK "+charges+"/2":"UNIK GOTOWY"):"Unik "+cooldown.toFixed(1),699,485,17,charges?M:W)
- if(s.freeze>0){box(0,0,800,500,"#12051bdc");text("WYKŁADOWCA STRACIŁ CIERPLIWOŚĆ",400,177,27,R);portrait(s.rage.boss===5?"art":s.rage.boss,400,260,63,Y);text(T.foes[s.rage.boss]+" • FAZA "+s.rage.phase,400,369,29)}
+ if(s.comboEnd>t&&s.combo>=3)text("SERIA ×"+s.combo,723,72,19,Y)
+ if(s.finale)text("ZALICZONE!",400,250,42+Math.sin((s.finale-t)*3)*12,Y)
+ if(s.freeze>0){
+  c.save();c.translate(400,250);c.rotate(s.freeze*2)
+  for(let i=0;i<32;i++){c.rotate(Math.PI/16);line(76,0,510,0,i%2?R:Y,6)}
+  c.restore()
+  box(0,0,800,500,"#12051bdc");text("WYKŁADOWCA STRACIŁ CIERPLIWOŚĆ",400,177,27,R);portrait(s.rage.boss===5?"art":s.rage.boss,400,260,62+14*Math.sin(6*s.freeze),Y);text(T.foes[s.rage.boss]+" • FAZA "+s.rage.phase,400,369,29)}
 };

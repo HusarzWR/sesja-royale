@@ -3,7 +3,7 @@ dialog.term{width:min(96vw,920px);max-width:98vw;max-height:96dvh;overflow:auto;
 .term header,.termKeys{display:flex;gap:8px;align-items:center;padding:8px;background:#09152a}
 .term header b{flex:1;text-align:left;letter-spacing:.07em;color:#ffdd7d;font-size:clamp(11px,2vw,15px)}
 .term main{padding:clamp(14px,3vw,30px)}
-.term main:has(canvas){padding:0}
+.term main:has(canvas[aria-label]){padding:0}
 .term button{font:800 clamp(13px,2vw,16px)/1.3 system-ui;background:#1a3557;border:1px solid #547792;border-radius:9px;color:#fff4d8;padding:12px 15px;cursor:pointer;margin:4px;touch-action:manipulation;user-select:none}
 .term button:hover,.term button:focus-visible{border-color:#ffe48b;background:#255178}
 .term button.gold,#termFire{background:#ffcf59;color:#172135;border-color:#fff5be}
@@ -21,15 +21,15 @@ dialog.term{width:min(96vw,920px);max-width:98vw;max-height:96dvh;overflow:auto;
 .termFaces{display:flex;justify-content:center;flex-wrap:wrap}
 .termFaces img{width:min(21%,145px);aspect-ratio:1;object-fit:cover;border-radius:50%;border:2px solid #fdd36e}
 .termIntro{background:linear-gradient(#07122533,#071225ea),url("./assets/zieba.webp") center 23%/cover;padding:105px 14px 14px;width:100%;border-radius:8px}
-.term canvas{display:block;width:100%;height:auto;max-height:calc(96dvh - 146px);object-fit:contain;touch-action:none;outline:none;cursor:crosshair}
+.term canvas[aria-label]{display:block;width:100%;height:auto;max-height:calc(96dvh - 146px);object-fit:contain;touch-action:none;outline:none;cursor:crosshair}
 .termKeys button{flex:1;touch-action:none}
 .term header button,.termKeys button{margin:0}
 @media(max-width:600px){.termHero{padding:14px}.termHero p{max-width:78%}.term button{padding:10px}.term h2{font-size:clamp(21px,6vw,32px)}.term p{font-size:14px}}
-@media(max-height:500px){.term header,.termKeys{padding:3px}.term header button,.termKeys button{padding:6px}.term canvas{max-height:calc(96dvh - 80px)}}
+@media(max-height:500px){.term header,.termKeys{padding:3px}.term header button,.termKeys button{padding:6px}.term canvas[aria-label]{max-height:calc(96dvh - 80px)}}
 
 #termPad,#termAuto,#termFire[hidden]{display:none}
 @media(pointer:coarse){
- .term main:has(canvas){user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+ .term main:has(canvas[aria-label]){user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
  .term .termKeys{display:grid;grid-template-columns:1.55fr 1fr 1fr;grid-template-rows:repeat(2,56px);gap:6px;padding:8px;touch-action:none}
  .term .termKeys button{padding:3px;height:100%;font-size:14px}
  #termPad{display:grid;place-items:center;grid-row:1/3;touch-action:none;border-radius:12px;background:radial-gradient(circle,#111419 44px,#ad7647 45px,#191919 47px)}
@@ -40,12 +40,12 @@ dialog.term{width:min(96vw,920px);max-width:98vw;max-height:96dvh;overflow:auto;
  #termFire:not([hidden])~#termDash{grid-row:2}
  #termFire{grid-column:3;grid-row:1}
  #termPause{grid-column:2;grid-row:2}
- .term canvas{max-height:calc(96dvh - 211px)}
+ .term canvas[aria-label]{max-height:calc(96dvh - 211px)}
 }
 @media(pointer:coarse) and (orientation:landscape) and (max-height:600px){
- .term main:has(canvas){display:grid;grid-template-columns:19% minmax(0,1fr) 16%;grid-template-rows:repeat(4,1fr);gap:4px;padding:4px;height:calc(96dvh - 64px);box-sizing:border-box}
+ .term main:has(canvas[aria-label]){display:grid;grid-template-columns:19% minmax(0,1fr) 16%;grid-template-rows:repeat(4,1fr);gap:4px;padding:4px;height:calc(96dvh - 64px);box-sizing:border-box}
  .term .termKeys{display:contents}
- .term main canvas{grid-column:2;grid-row:1/5;height:100%;max-height:100%;min-width:0;min-height:0}
+ .term main canvas[aria-label]{grid-column:2;grid-row:1/5;height:100%;max-height:100%;min-width:0;min-height:0}
  #termPad{grid-column:1;grid-row:1/5}
  #termPause{grid-column:3;grid-row:1}
  #termAuto{grid-column:3;grid-row:2}

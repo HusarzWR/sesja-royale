@@ -1,6 +1,6 @@
 const assert=require("node:assert/strict")
 global.window={}
-for(const file of ["study","routes","term","campus"])require("../"+file+".js")
+for(const file of ["study","routes","term","flight-art","campus"])require("../"+file+".js")
 const {Study:U,Term:T}=window
 const gradient=()=>({addColorStop(){}})
 const ctx=new Proxy({createLinearGradient:gradient,createRadialGradient:gradient},{get:(o,k)=>o[k]||((...args)=>{for(const n of args)if(typeof n==="number")assert(Number.isFinite(n),k)})})

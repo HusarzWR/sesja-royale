@@ -1,0 +1,47 @@
+.term .flightBanner,.term .market{
+ isolation:isolate;position:relative;overflow:hidden;text-align:left;border:1px solid #c38b50;border-radius:12px;
+ margin-bottom:16px;padding:clamp(14px,3vw,26px);box-shadow:inset 0 0 24px #0008,0 6px 12px #0006;
+ background:linear-gradient(95deg,#100e15 6%,#101623c9 47%,transparent),radial-gradient(circle at 82% 54%,#fff5d5 0 6%,var(--glow) 6.3% 10%,transparent 10.3%),linear-gradient(175deg,var(--sky),var(--glow))
+}
+.term .flightBanner:before{
+ content:"";position:absolute;inset:23% 0 0 48%;z-index:-1;
+ background:repeating-linear-gradient(90deg,transparent 0 9px,#090d18 9px 16px),repeating-linear-gradient(0deg,#090d18 0 12px,#ffffff40 12px 15px),#15131d;
+ clip-path:polygon(0 100%,0 76%,12% 76%,12% 58%,30% 58%,30% 40%,36% 40%,36% 32%,42% 14%,48% 32%,48% 40%,56% 40%,56% 70%,72% 70%,72% 53%,85% 53%,85% 27%,92% 27%,92% 70%,100% 70%,100% 100%)
+}
+.term .flightBanner h2,.term .market h2{color:#fff3d4;font-size:clamp(23px,4vw,43px);max-width:79%;text-shadow:2px 3px #100905,0 1px 9px #000;overflow-wrap:anywhere;margin:9px 0}
+.term .flightBanner i,.term .market i{color:#fff6e3;background:#11141ae0;padding:4px 7px;line-height:2;font-size:clamp(11px,1.8vw,14px)}
+.term .market{background:linear-gradient(90deg,#090e1feb,#0a102272 43%,transparent 68%),url("./assets/market.webp") center 44%/cover;min-height:clamp(154px,25vw,244px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+.term .market strong{color:#ffdc80;border-block:1px solid #e8ad5a;padding:5px;background:#1a110abf}
+.term .flock,.term .shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px auto}
+.term .birdChoice,.term .stock>button:first-child{margin:0;display:flex;flex-direction:column;align-items:center;gap:7px;justify-content:center;min-width:0;background:radial-gradient(ellipse at 50% 40%,#4c4651,#181920 75%);box-shadow:inset 0 0 0 3px #0f0b0a,inset 0 0 0 4px #b58b5e66,0 5px 8px #0007}
+.term .flightBadge{width:min(112px,100%);height:auto;filter:drop-shadow(0 4px 3px #090a12)}
+.term .birdChoice span,.term .stock span{font-size:14px;font-weight:600;line-height:1.35;color:#eee0cb}
+.term .birdChoice strong,.term .stock strong{font:900 italic 20px/1.1 Georgia,serif;color:#fff4d2}
+.term .shelf{grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr));padding-bottom:10px;border-bottom:10px ridge #8e5732}
+.term .stock{display:flex;flex-direction:column;gap:5px}
+.term .stock>button:first-child{flex:1;background:linear-gradient(#55342288,#211614ee),url("./assets/foundry.webp") center/cover;padding:13px 10px;justify-content:start;overflow-wrap:anywhere}
+.term .stock>button:first-child:disabled{opacity:.68}
+.term .stock small{letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.term .stock b{background:#ffcf74;color:#351e09;border-radius:5px;padding:5px 9px;margin-top:auto;box-shadow:0 3px #a45b20}
+.term .stock .hold{font-size:13px;padding:7px;margin:0}
+.term .decree{margin:0 auto 15px;background:repeating-linear-gradient(0deg,#9156210b 0 1px,transparent 1px 5px),linear-gradient(127deg,#f6dfab,#fff4d9,#e7c283);border:7px double #653719;padding:clamp(12px,4vw,34px);color:#322216;text-shadow:none;font-family:Georgia,serif}
+.term .decree h2{font:900 clamp(24px,4.3vw,42px)/1.07 Georgia,serif;letter-spacing:-.02em;color:#3a261c;text-shadow:none;text-transform:none;-webkit-text-fill-color:currentColor}
+.term .decree p{color:#9e3422;border:3px double;padding:6px;transform:rotate(-1deg);width:fit-content}
+.term .ledger{display:grid;grid-template-columns:repeat(2,1fr);margin:18px auto;text-align:left}
+.term .ledger div{border-bottom:1px dotted #926438;padding:8px}
+.term .gear{margin-top:10px;font-size:14px}
+@media(max-width:620px){
+ .term .flock,.term .shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .term .stock strong,.term .birdChoice strong{font-size:17px}
+ .term .market h2{font-size:clamp(17px,5vw,26px)}
+ .term .market strong,.term .stock span,.term .birdChoice span,.term .ledger div{font-size:13px}
+ .term .flightBanner h2{max-width:97%}
+}
+@media(prefers-reduced-motion:no-preference){
+ .term .flightBanner,.term .market,.term .decree{animation:landFlight .32s ease-out}
+ .term .birdChoice:is(:hover,:focus-visible) .flightBadge{transform:translateY(-4px) rotate(-5deg);transition:transform .2s}
+}
+@keyframes landFlight{from{transform:translateY(7px);opacity:.5}}
+.term .flightLine{display:flex;align-items:center;justify-content:center;gap:2%;margin:12px auto;border-block:1px solid #82522b;background:linear-gradient(90deg,transparent,#a964222b,transparent)}
+.term .flightLine canvas{width:min(14%,84px)}
+.term .termHero h2{overflow-wrap:anywhere;font-size:clamp(22px,5vw,47px)}
