@@ -769,7 +769,7 @@ function report(){
         mode==="guest"?"Oficjalny głos zapisany w rankingu.":"Zapisano progres Arcade. Bez wpływu na oficjalny ranking."
       ):null
     ),
-    mode==="guest"&&!historical?button("🪶 Odblokowano • Sesja nieskończona",infinite):null,
+    mode==="guest"&&!historical?button("🪶 Odblokowano • Z lotu ptaka — Kampania",infinite):null,
     div(
       "metrics",
       metric(achievementCount+"/100","OSIĄGNIĘCIA"),
@@ -1534,10 +1534,10 @@ function render(){
           button(
             div(
               "",
-              txt("strong","Sesja nieskończona"),
+              txt("strong","Z lotu ptaka — Kampania"),
               txt(
                 "small",
-                window.Infinite.access(account,pending).proof||profile?.runs?.some(r=>r.mode==="guest")?"Z lotu ptaka • ok. 10 min na semestr":"Po ukończeniu głosowania rankingowego"
+                window.Infinite.access(account,pending).proof||profile?.runs?.some(r=>r.mode==="guest")?"5 semestrów • ok. 10 min na semestr":"Po ukończeniu głosowania rankingowego"
               )
             ),
             infinite,
@@ -1764,7 +1764,7 @@ function render(){
       render();
       return;
   }
-  shell.append(el("footer",{},"SESJA ROYALE   /   SEZON 01   /   7.3.2"));
+  shell.append(el("footer",{},"SESJA ROYALE   /   SEZON 01   /   7.4.0"));
   root.replaceChildren(shell)
 }
 if(new URLSearchParams(location.search).has("portrety")) { showPortraitGallery(); } else {

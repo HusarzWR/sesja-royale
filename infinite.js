@@ -18,8 +18,8 @@ window.Infinite=(()=>{
  function open(account,pending,classic,login){
   if(document.querySelector("dialog[open]"))return;
   const {proof,likely}=access(account,pending);
-  const dlg=document.createElement("dialog");dlg.className="term";dlg.setAttribute("aria-label","Sesja nieskończona");
-  dlg.innerHTML='<div class="flightShell"><header><b>∞　SESJA NIESKOŃCZONA</b><button id="mute">♪</button><button id="quit">Wyjdź ✕</button></header><main></main><small class="termNotice"></small></div>';
+  const dlg=document.createElement("dialog");dlg.className="term";dlg.setAttribute("aria-label","Z lotu ptaka — Kampania");
+  dlg.innerHTML='<div class="flightShell"><header><b>Z LOTU PTAKA</b><button id="mute">♪</button><button id="quit">Wyjdź ✕</button></header><main></main><small class="termNotice"></small></div>';
   document.body.append(dlg);dlg.showModal();
   const q=x=>dlg.querySelector(x),main=q("main"),note=v=>q(".termNotice").textContent=v;
   const imgs={};for(const [id,path] of Object.entries({0:window.SR_PORTRAITS[14],1:window.SR_PORTRAITS[1],2:window.SR_PORTRAITS[5],3:window.SR_PORTRAITS[9],4:window.SR_PORTRAITS[0],art:"./assets/zieba.webp",absolute:"./assets/characters/askirka-zero.webp",fire:"./assets/characters/gagan-butrym.webp"})){
@@ -97,7 +97,7 @@ window.Infinite=(()=>{
   window.addEventListener("keydown",down,true);window.addEventListener("keyup",up,true);
   window.addEventListener("blur",pause);window.addEventListener("pagehide",pause);document.addEventListener("visibilitychange",hide);
   function gate(){
-   page('<div class="termHero"><i>TRYB ZABLOKOWANY</i><h2>Sesja<br>nieskończona</h2></div><p>Ukończ i wyślij oficjalne głosowanie gościa (81 starć). Arcade Classic nie odblokowuje kampanii.</p>');
+   page('<div class="termHero"><i>TRYB ZABLOKOWANY</i><h2>Z lotu ptaka<br>Kampania</h2></div><p>Ukończ i wyślij oficjalne głosowanie gościa (81 starć). Arcade Classic nie odblokowuje kampanii.</p>');
    btn("Przejdź do głosowania",()=>{dlg.close();classic()},"gold");
    if(!account)btn("Mam zapisany wynik • zaloguj",()=>{dlg.close();login()})
   }
@@ -108,26 +108,36 @@ window.Infinite=(()=>{
     info=await request(account,proof);if(!dlg.open)return;if(info.locked)return gate();
     key="sr.release1.endless."+JSON.stringify(info.profile?["account",info.alias]:["guest","local"]);
     state=get(key)||{best:null,run:null,arsenal:[],played:0};
-    r=U.migrate(state.run);s=null;home()
+    state.winners??={}
+    if(state.best?.semester>5){state.legacyBest=state.best;state.best=null}
+    if(state.run?.semester>5){
+     state.legacyRun=state.run
+     state.winners[state.run.bird??0]??={legacy:true}
+     state.run=null
+    }
+    r=restore(state.run);s=null
+    if(r?.semester===5&&(r.tab==="passed"||r.queue?.includes("passed")))return finish(true)
+    save();home()
    }catch{page("<p>Nie udało się potwierdzić wyniku. Sprawdź połączenie. Postęp zostaje na urządzeniu.</p>");btn("Ponów",check)}
   }
   const time=v=>Math.floor(v/60)+" min "+Math.floor(v%60)+" s";
   const record=b=>"S"+b.semester+" · "+b.bosses+" bossów · "+b.ects+" ECTS · "+time(b.seconds)+" · warunki "+b.conditions+" · "+T.weapons[b.weapon]+" "+b.level+"/5";
   function home(){
-   page('<div class="termHero"><i>Z LOTU PTAKA　/　KAMPANIA ∞</i><h2>Sesja<br>nieskończona</h2><p>Wybierz ptaka i broń. Przetrwaj pięć fal, wykonaj misje i zdaj egzaminy. Każdy semestr kończy pojedynek z Zarębą.</p></div>');
+   page('<div class="termHero"><i>SEMESTRY I–V</i><h2>Z lotu ptaka<br>Kampania</h2><p>Wybierz ptaka i broń. Przetrwaj pięć semestrów, wykonaj misje i zdaj egzaminy. Każdy semestr kończy pojedynek z Zarębą.</p></div>');
    const line=document.createElement("div");line.className="flightLine"
    for(const id of [0,8,11,13,15,18,7])line.append(badge(id))
    main.append(line)
    if(r)btn("▶ Wznów • semestr "+r.semester+" • "+T.stages[r.stage],resume,"gold");
    btn("Nowa kampania",()=>{if(!r)return setup();page("<h3>Rozpocząć od nowa?</h3><p>Wybór nowej broni zastąpi zapis tej kampanii.</p>");btn("Wybierz poziom",setup);btn("Wróć",home)},r?"":"gold");
-   if(state.report)btn("Ostatni raport",report)
+   btn("Gablota zwycięzców • "+U.roster.filter(i=>state.winners[i]).length+"/"+U.roster.length,gallery)
+   if(state.report)btn("Ostatni raport",()=>report())
    btn("🏆 Ranking lotów",ranking);btn("Sterowanie i zasady",guide);
    const p=document.createElement("p");p.textContent=(state.best?"Rekord • "+record(state.best):"Jeszcze bez rekordu")+" · Loty: "+state.played+" · Kolekcja: "+(state.arsenal.map(i=>T.weapons[i]).join(", ")||"—");main.append(p);
    main.append(window.Flight.collection(info.profile?account?.username:null));note("Automatyczny zapis na tym urządzeniu. Wyniki lotów są niezależne od głosowania.")
   }
   function guide(){
-   page("<h2>Zasady lotu</h2><p>WASD lub strzałki poruszają ptakiem. Przytrzymaj spację, aby strzelać do najbliższego celu. Przytrzymanie myszy na planszy pozwala celować ręcznie. Shift wykonuje unik, P wstrzymuje lot.</p><p>Na telefonie dotknij lewej połowy ekranu i przeciągnij kciuk. Joystick podąża za palcem i znika po puszczeniu. Obróć telefon poziomo, aby powiększyć arenę. Jeśli przeglądarka pozwala, przyciskiem ⛶ ukryjesz jej paski. Im większe wychylenie, tym szybszy lot. Auto strzela do najbliższego celu. Dotknij Auto, by przejść na ręczny ogień, i przytrzymaj Ogień, by strzelać. Po wyczerpaniu amunicji po 2,4 s dostaniesz 6 jednostek rezerwy. Zbieraj 🍞 na amunicję (+15), 💚 na leczenie i 🧊 w kotłowni. Unikaj czerwonych pól i fałszywych 🥐.</p><p>Broń, karty, przedmioty i ECTS przechodzą na następny semestr. Utrata ostatniego życia kończy lot, chyba że przysługuje Ci poprawka. Co semestr rośnie trudność. W siódmym czeka komisja.</p>");
-   main.append("Bezpośrednie trafienia mają 5% szansy na podwójne obrażenia. Kolejne eliminacje w ciągu 2 sekund tworzą serię. XP dają karty, ECTS wydajesz po kampusie i egzaminie. Poziom V broni i pasująca karta uruchamiają ewolucję. Na początku IV semestru wybierzesz jeden z dwóch stylów swojej broni. W pauzie zajrzyj do indeksu.")
+   page("<h2>Zasady lotu</h2><p>WASD lub strzałki poruszają ptakiem. Przytrzymaj spację, aby strzelać do najbliższego celu. Przytrzymanie myszy na planszy pozwala celować ręcznie. Shift wykonuje unik, P wstrzymuje lot.</p><p>Na telefonie dotknij lewej połowy ekranu i przeciągnij kciuk. Joystick podąża za palcem i znika po puszczeniu. Obróć telefon poziomo, aby powiększyć arenę. Jeśli przeglądarka pozwala, przyciskiem ⛶ ukryjesz jej paski. Im większe wychylenie, tym szybszy lot. Auto strzela do najbliższego celu. Dotknij Auto, by przejść na ręczny ogień, i przytrzymaj Ogień, by strzelać. Po wyczerpaniu amunicji po 2,4 s dostaniesz 6 jednostek rezerwy. Zbieraj 🍞 na amunicję (+15), 💚 na leczenie i 🧊 w kotłowni. Unikaj czerwonych pól i fałszywych 🥐.</p><p>Broń, karty, przedmioty i ECTS przechodzą na następny semestr. Utrata ostatniego życia kończy lot, chyba że przysługuje Ci poprawka. Co semestr rośnie trudność. Pokonaj Zarębę na końcu V semestru, aby zdobyć złotą ramkę.</p>");
+   main.append("Bezpośrednie trafienia mają 5% szansy na podwójne obrażenia. Kolejne eliminacje w ciągu 2 sekund tworzą serię. XP dają karty, ECTS wydajesz po kampusie i egzaminie. Poziom V broni i pasująca karta uruchamiają ewolucję. W pauzie zajrzyj do indeksu.")
    btn("Wróć",home)
   }
   async function ranking(action="check"){
@@ -138,8 +148,9 @@ window.Infinite=(()=>{
     const hint=document.createElement("p");hint.textContent="Rekordy zgłaszane przez graczy. Twój pseudonim: "+info.alias;main.append(hint);
     if(state.best)btn("Opublikuj mój rekord pod tym pseudonimem",()=>ranking("post"),"gold");
     btn("Usuń mój wpis",()=>{page("<h3>Wycofać wynik z rankingu?</h3>");btn("Tak, wycofaj",()=>ranking("remove"));btn("Anuluj",()=>ranking())});
-    if(!info.scores.length)main.append(" Brak opublikowanych lotów.");
-    info.scores.forEach((b,i)=>{const p=document.createElement("p");p.className="termRow";p.textContent=(i+1)+". "+b.alias+" • "+record(b);main.append(p)})
+    const scores=info.scores.filter(b=>b.semester<=5)
+    if(!scores.length)main.append(" Brak opublikowanych lotów.");
+    scores.forEach((b,i)=>{const p=document.createElement("p");p.className="termRow";p.textContent=(i+1)+". "+b.alias+" • "+record(b);main.append(p)})
    }catch{note("Nie udało się zsynchronizować rankingu. Lokalny wynik jest bezpieczny.")}
    btn("Wróć",home)
   }
@@ -164,8 +175,9 @@ window.Infinite=(()=>{
    U.roster.forEach(i=>{
     const [name,desc,,color]=U.birds[i]
     const b=btn(name,()=>{bird=i;weapons()},"birdChoice",q(".flock"))
-    b.style.borderColor=color
-    b.innerHTML="<strong>"+name+"</strong>"
+    if(state.winners[i])b.className+=" laureate"
+    else b.style.borderColor=color
+    b.innerHTML="<strong>"+(state.winners[i]?"♛ ":"")+name+"</strong>"
     b.append(badge(i))
     const sub=document.createElement("span");sub.textContent=desc;b.append(sub)
    })
@@ -180,18 +192,27 @@ window.Infinite=(()=>{
    },"wide");
    btn("Wróć",flock)
   }
-  function selectPath(){
-   page('<i>SPECJALIZACJA • SEMESTR IV</i><h2>'+T.weapons[r.weapon]+'</h2><p>Wybierz jeden styl na resztę tej kampanii. Ewolucja broni działa z obiema specjalizacjami. Wybór nie zajmuje miejsca w ekwipunku.</p>')
-   U.stances(r).forEach(([name,desc],i)=>{
-    const preview={...r,spec:i}
-    btn((i?"B":"A")+"  /  "+name+" — "+desc+" • "+U.cost(preview)+" jedn. amunicji",()=>{
-     r.spec=i;save();resume()
-    },"wide tier"+(i+2))
-   })
-   btn("Indeks studenta",()=>indexPage(selectPath));btn("Menu",home)
+  function restore(run){
+   if(!run)return null
+   if(run.spec!=null&&run.live){
+    run.live.shots=[]
+    delete run.live.charge
+    delete run.live.lockId
+   }
+   delete run.spec
+   return U.migrate(run)
   }
+
+
+
+
+
+
+
+
+
   function resume(){
-   if(r.semester>=4&&r.spec==null&&r.tab!=="death")return selectPath()
+
    if(r.tab==="death")return death();
    if(r.tab==="event")return event();
    if(r.tab==="shop")return shop();
@@ -200,19 +221,19 @@ window.Infinite=(()=>{
    ready()
   }
   function ready(){
-   if(r.semester>=4&&r.spec==null)return selectPath()
+
    const st=T.stats(r),id=r.stage,group=r.groups[id-2]||[];
    const titles=["Ucieczka z wydziału","Operacja Dziekanat",...r.groups.map(a=>a.map(i=>T.foes[i]).join(" + ")),"Stratosfera","Zięba-Zaręba"];
    const hint=["Przetrwaj 75 s w sali • 5 fal. Zbieraj XP za pokonane przybory i wybieraj ulepszenia.","Wykonaj trzy misje. Leć za celownikiem. Od III semestru uważaj na dodatkowy remont.",...r.groups.map(a=>a.map(i=>T.attacks[i]).join(" • ")),"60 s do orbity. Trzymaj się nad papierami. Zielony tunel chroni przed nimi i meteorami.","Po 5 s pęknie tarcza. Pokonaj Zarębę w trzech fazach."];
    page(banner(r.semester,"SEMESTR "+r.semester+"　/　"+A.theme(r.semester)[0]+"　•　"+U.birds[r.bird][0],titles[id])+'<div class="termFaces"></div><p>'+hint[id]+'</p><p>'+weaponTitle()+" · ♥ "+r.hp+"/"+r.max+" · "+r.cash+" ECTS · HP wrogów ×"+(group.length||id===6?st.boss:st.hp).toFixed(2)+'</p>')
    if(!group.length&&id!==6)q(".termFaces").append(badge(r.bird,r.semester))
-   for(const b of id===6?["art"]:group){const im=imgs[b===1&&(r.variants.absolute||r.semester>=6)?"absolute":b===2&&(r.variants.fire||r.semester>=6)?"fire":b];q(".termFaces").append(im)}
+   for(const b of id===6?["art"]:group){const im=imgs[b===1&&(r.variants.absolute||r.semester>=5)?"absolute":b===2&&(r.variants.fire||r.semester>=5)?"fire":b];q(".termFaces").append(im)}
    if(r.bird===13)main.append("Podejdź na zasięg pięści. Auto, spacja lub Cios uruchamiają serię. Bez amunicji bijesz z połową siły. ")
    const bio=U.birds[r.bird]
    if(bio[5]&&!r.live){
     const quote=document.createElement("p");quote.textContent="„"+bio[5]+"”";main.append(quote)
    }
-   if(r.semester>=4&&bio[4])main.append(r.semester>=7?" ✦ "+bio[4]:" ✦ Forma II")
+   if(r.semester>=4&&bio[4])main.append(r.semester>=5?" ✦ "+bio[4]:" ✦ Forma II")
    for(const n of [r.curse,r.anomaly])if(n>=0){const p=document.createElement("p");p.textContent="⚠ "+T.curses[n];main.append(p)}
    btn(r.live?"▶ Wznów lot":"▶ Start",launch,"gold")
    if(canExpand){fullButton=btn("⛶",expand);screenChanged()}
@@ -237,12 +258,12 @@ window.Infinite=(()=>{
   }
   function weaponTitle(){
    const base=U.evolved(r)?U.names[r.weapon]:T.weapons[r.weapon]+" "+r.level+"/5"
-   return r.spec==null?base:base+" · "+U.stances(r)[r.spec][0]
+   return base
   }
   function evoHint(){
    const w=r.weapon
-   if(r.bird===13)return U.gloves[w]+" • "+(r.spec==null?"Od IV semestru wybierzesz styl walki.":U.stances(r)[r.spec][1])+" Bez amunicji bijesz z połową siły. "+(U.evolved(r)?"Ewolucja aktywna.":"Ewolucja wymaga broni V i karty „"+T.cards[U.needs[w]]+"”.")
-   return (r.spec==null?"Od IV semestru wybierzesz specjalizację. ":U.stances(r)[r.spec][1]+" ")+U.names[w]+" • "+["przebijające serie","przyciąga wrogów",r.spec===0?"wybuchy w drugim obrocie":"wybuch przy powrocie",r.spec===1?"podwójny krąg":"wachlarz 9 kartek","eksplozje ognia","podwójna fala"][w]+" • "+(U.evolved(r)?"aktywna":"wymaga broni V i karty „"+T.cards[U.needs[w]]+"”")
+   if(r.bird===13)return U.gloves[w]+" • Bez amunicji bijesz z połową siły. "+(U.evolved(r)?"Ewolucja aktywna.":"Ewolucja wymaga broni V i karty „"+T.cards[U.needs[w]]+"”.")
+   return U.names[w]+" • "+["przebijające serie","przyciąga wrogów","wybuch przy powrocie","wachlarz 9 kartek","eksplozje ognia","podwójna fala"][w]+" • "+(U.evolved(r)?"aktywna":"wymaga broni V i karty „"+T.cards[U.needs[w]]+"”")
   }
   function card(i){return U.labels[U.tier(i)]+" · "+T.cards[i]+" "+(r.perks[i]+1)+"/"+U.max(r,i)+" — "+U.effect(r,i)+(U.replace(r,i)?" • wymiana":"")}
   function acquire(i,finish,back){
@@ -262,7 +283,8 @@ window.Infinite=(()=>{
    if(id===1||id===4)r.queue.push("shop")
    if(id===r.eventStage)r.queue.push("event")
    if(id===6)r.queue.push("passed")
-   else{r.stage++;if(r.semester===7&&r.stage===3)r.stage++}
+   else r.stage++
+   if(id===6&&r.semester>=5)return finish(true)
    score()
    const boss=id>=2&&id!==5
    if(U.due(r)){U.level(r);return choose(boss,"awans")}
@@ -367,7 +389,8 @@ window.Infinite=(()=>{
    if(!r.event)btn("Dziekanat • kartkówka za 10 ECTS po etapie",()=>{r.quiz=true;r.bonus=true;next()})
   }
   function passed(){
-   page('<div class="termHero"><i>SEMESTR '+r.semester+' ZALICZONY</i><h2>'+(r.semester===7?"Dyplom inżyniera":"Zaliczone!")+'</h2><p>'+record(score())+'</p></div><p>'+(r.semester===7?"Studia II stopnia • 4 epickie, 3 legendarne, statystyki do VII.":"Kolejny semestr wymaga wyboru utrudnienia.")+'</p>')
+   if(r.semester>=5)return finish(true)
+   page('<div class="termHero"><i>SEMESTR '+r.semester+' ZALICZONY</i><h2>Zaliczone!</h2><p>'+record(score())+'</p></div><p>Kolejny semestr wymaga wyboru utrudnienia.</p>')
    function proceed(){
     r.picks??=T.pick(U.penalties.map((_,i)=>i).filter(i=>(i<6||i>=8||r.semester>=7)&&!r.pen.includes(i)),3)
     save();page("<h2>Wybierz utrudnienie</h2><p>Aktywne do końca lotu lub wymiany przy pięciu karach.</p>")
@@ -383,22 +406,60 @@ window.Infinite=(()=>{
     },"wide warn")
     btn("Wróć",passed)
    }
-   btn(r.semester===7?"Tak":"Semestr "+(r.semester+1),proceed,"gold")
-   if(r.semester===7)btn("Tak, ale z warunkiem • +1 życie za 60 ECTS",()=>{r.cash-=60;r.revive=true;save();proceed()}).disabled=r.cash<60||r.revive||r.used||r.mode===3
+   btn("Semestr "+(r.semester+1),proceed,"gold")
+
    btn("Przerwa • wróć później",home);btn("Ranking",()=>ranking())
   }
-  function finish(){
-   state.report={bird:r.bird,mode:r.mode,semester:r.semester,stage:r.stage,reason:r.reason||"Brak życia",
+  function finish(won=false){
+   score()
+   state.report={won,bird:r.bird,mode:r.mode,semester:r.semester,stage:r.stage,reason:won?"Kampania ukończona":r.reason||"Brak życia",
     weapon:weaponTitle(),gear:U.owned(r).map(i=>T.cards[i]+" ×"+r.perks[i]),
     stats:[["Czas lotu",time(r.seconds)],["Zdobyte ECTS",r.ects],["Pokonani łącznie",r.total],["W tym bossowie",r.bosses],
      ["Krytyki",r.critHits||0],["Najmocniejszy cios",Math.round(r.maxHit||0)],["Zjedzone chleby",r.breadCount||0],["Najlepsza seria",r.bestCombo||0]]}
-   r=null;save();report()
+   if(won)state.winners[r.bird]=state.report
+   const defeated=r.won||[]
+   r=null;s=null;save()
+   if(won)return finale(defeated)
+   report()
   }
-  function report(){
-   const d=state.report,head=U.birds[d.bird][0]+" · "+T.classes[d.mode]+" · Semestr "+d.semester
+  function gallery(){
+   page('<h2>Gablota zwycięzców</h2><p>Złotą ramkę zdobywa każdy ptak, którym ukończysz V semestr na tym urządzeniu.</p><div class="flock"></div>')
+   for(const [id,d] of Object.entries(state.winners)){
+    const b=btn(U.birds[id][0],()=>report(d),"birdChoice laureate",q(".flock"))
+    b.append(badge(+id,5))
+    b.append(d.legacy?"Lot archiwalny":"Raport zwycięstwa")
+    b.disabled=!!d.legacy
+   }
+   btn("Wróć",home)
+  }
+  function finale(ids){
+   page(`<section class="graduation">
+    <svg viewBox="0 0 800 160" preserveAspectRatio="none" aria-hidden="true">
+     <defs><pattern id="pbWindows" width="21" height="19" patternUnits="userSpaceOnUse"><rect width="21" height="19" fill="#221d2a"/><path fill="#fcb451" d="M3 3h12v10H3z" opacity=".65"/></pattern></defs>
+     <path fill="url(#pbWindows)" stroke="#ffce76" d="M0 160V65h110V19h105v89h70V84h230v24h70V42h105v23h110v95Z"/>
+     <path fill="#120f19" d="M0 145h297V81h206v64h297v15H0zM148 19V0h2v19z"/>
+     <text x="400" y="106" text-anchor="middle" fill="#ffda91" font-size="12" letter-spacing="2">POLITECHNIKA BIAŁOSTOCKA</text>
+     <path fill="#ffb253" d="M349 151v-32h30v32zm36 0v-32h30v32zm36 0v-32h30v32z"/>
+    </svg>
+    <div class="memories"></div><div class="coronation"></div>
+    <div class="ending"><h2>SEMESTR V — ZALICZONY</h2>
+    <p>Gratulacje! Udało Ci się przetrwać pięć semestrów.<br>Dalszy etap studiów nie został jeszcze odblokowany przez rzeczywistość.</p>
+    <strong>Ciąg dalszy nastąpi…</strong></div></section>`)
+   ids.forEach((id,i)=>{
+    const im=imgs[id===5?"art":id===1?"absolute":id===2?"fire":id]
+    im.alt=T.foes[id];im.style.animationDelay=(.7+i*.28)+"s"
+    q(".memories").append(im)
+   })
+   q(".coronation").append(badge(state.report.bird,5))
+   const ending=q(".ending")
+   ending.onanimationend=e=>{if(e.animationName==="flightCredits"&&dlg.open&&ending.isConnected)report()}
+   btn("Raport zwycięstwa",()=>report(),"gold")
+  }
+  function report(d=state.report){
+   const head=U.birds[d.bird][0]+" · "+T.classes[d.mode]+" · Semestr "+d.semester
    const cause=T.stages[d.stage]+" • "+d.reason
-   page('<article class="decree"><small>SESJA ROYALE　 /　 DZIEKANAT　 /　 RAPORT LOTU</small><h2>Decyzja o skreśleniu<br>z listy studentów</h2><b></b><p></p><div class="ledger"></div><strong></strong><div class="gear"></div></article>')
-   q(".decree b").textContent=head;q(".decree p").textContent=[cause,U.birds[d.bird][6]].filter(Boolean).join(" • ")
+   page('<article class="decree"><small>SESJA ROYALE　 /　 DZIEKANAT　 /　 RAPORT LOTU</small><h2>'+(d.won?"♛ Raport zwycięstwa":"Decyzja o skreśleniu<br>z listy studentów")+'</h2><b></b><p></p><div class="ledger"></div><strong></strong><div class="gear"></div></article>')
+   q(".decree b").textContent=head;q(".decree p").textContent=d.won?cause:[cause,U.birds[d.bird][6]].filter(Boolean).join(" • ")
    for(const [name,value] of d.stats){
     const row=document.createElement("div");row.textContent=name+" · "+value;q(".ledger").append(row)
    }
@@ -412,22 +473,23 @@ window.Infinite=(()=>{
     }
     write("SESJA ROYALE   /   DZIEKANAT   /   RAPORT LOTU",540,93,26)
     c.save();c.translate(540,201);c.scale(3.2,3.2);A.bird(c,d.bird,-.04,d.semester);c.restore()
-    write("Decyzja o skreśleniu",540,333,68);write("z listy studentów",540,401,65)
+    if(d.won){write("Raport zwycięstwa",540,333,68);write("SEMESTR V — ZALICZONY",540,401,54,"#935414")}
+    else{    write("Decyzja o skreśleniu",540,333,68);write("z listy studentów",540,401,65)}
     write(head,540,482,39);write(cause,540,538,34,"#963925")
     d.stats.forEach(([label,v],i)=>write(label+" · "+v,295+490*(i%2),648+Math.floor(i/2)*67,32,"#35271f",450))
-    write(U.birds[d.bird][6]||"",540,899,24,"#963925")
+    write(d.won?"Ciąg dalszy nastąpi…":U.birds[d.bird][6]||"",540,899,24,"#963925")
     write(d.weapon,540,952,37,"#953728")
     d.gear.forEach((v,i)=>write(v,295+490*(i%2),1020+Math.floor(i/2)*49,28,"#30211e",452))
     write("Z LOTU PTAKA   •   ARCHIWUM SESJI",540,h-59,22)
-    const a=document.createElement("a");a.href=canvas.toDataURL("image/png");a.download="Raport-lotu-S"+d.semester+".png";a.click()
+    const a=document.createElement("a");a.href=canvas.toDataURL("image/png");a.download=(d.won?"Raport-zwyciestwa-S":"Raport-lotu-S")+d.semester+".png";a.click()
    },"gold")
-   btn("Nowa kampania",setup);btn("Zakończ • menu",home)
+   if(!r)btn("Nowa kampania",setup);btn("Zakończ • menu",home)
   }
   function death(){
    if(r.used||r.mode===3)return finish()
    page("<i>PRZYCZYNA • "+r.reason+"</i><h2>"+(r.used||r.mode===3?"Skreślony z listy":"Wizyta w dziekanacie")+"</h2><p>"+record(score())+"</p>");
    function revive(repeat=false,credit=false){
-    if(repeat){const elapsed=r.seconds,damage=r.loss,spec=r.spec,reborn=r.reborn;r=U.migrate(JSON.parse(r.backup));r.reborn=reborn;r.spec=spec;r.seconds=elapsed;r.loss=damage}
+    if(repeat){const elapsed=r.seconds,damage=r.loss,reborn=r.reborn;r=restore(JSON.parse(r.backup));r.reborn=reborn;r.seconds=elapsed;r.loss=damage}
     if(credit){
      let n=2
      for(const i of U.owned(r))while(n&&r.perks[i]){
@@ -445,7 +507,7 @@ window.Infinite=(()=>{
     if(r.perks.reduce((a,b)=>a+b)>=2)btn("Kredyt ECTS • pełne życie za 2 ulepszenia",()=>revive(false,true));
     if(r.backup)btn("Powtórz etap od początku",()=>revive(true))
    }
-   btn("Zakończ lot",finish,"warn")
+   btn("Zakończ lot",()=>finish(),"warn")
   }
  function pause(){
    if(!active)return;

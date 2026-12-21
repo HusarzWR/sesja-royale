@@ -52,3 +52,33 @@
 .term .flock .birdChoice span{font-size:13px;font-weight:550}
 .term .flock .flightBadge{order:-1;width:min(105px,100%)}
 @media(max-width:760px){.term .flock{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Kampania I–V */
+.term .flock .birdChoice.laureate{
+ border:3px double #ffdb66;color:#fff4bb;
+ background:radial-gradient(ellipse at 50% 35%,#966012,#271908 75%);
+ box-shadow:inset 0 0 22px #ffc54566,0 0 8px #ffc54555;
+}
+.term .graduation{
+ isolation:isolate;position:relative;overflow:hidden;border:1px solid #d3a762;border-radius:12px;
+ background:radial-gradient(ellipse at 50% 94%,#ffed97 3%,#fa8843 18%,#702e35 38%,#26172b 65%,#080815);
+ padding:15px 10px clamp(68px,13vw,128px);text-align:center;color:#fff3d4;width:100%;
+}
+.term .graduation:after{content:"";position:absolute;inset:0;background:#050306;pointer-events:none;animation:nightfall 1.7s both}
+.term .graduation svg{position:absolute;bottom:0;left:0;width:100%;height:clamp(64px,12vw,122px);z-index:-1}
+.term .memories{display:flex;justify-content:center;gap:1.6%;min-height:40px}
+.term .memories img{width:14%;max-width:76px;aspect-ratio:1;object-fit:cover;border-radius:50%;border:1px solid #fbd48a;filter:sepia(.55);animation:flightMemory 1.4s both}
+.term .coronation{display:grid;justify-items:center;animation:flightMemory 1s 2.4s both}
+.term .coronation:before{content:"♛";font:48px/1 Georgia,serif;color:#ffe46e;text-shadow:0 0 18px #ffa72b;animation:flightMemory .7s 3s both}
+.term .coronation canvas.flightBadge{margin:-10px auto 0;width:130px;height:auto}
+.term .ending{animation:flightCredits 7.5s 3.2s both;text-shadow:0 2px 6px #160712}
+.term .ending h2{color:#ffdc81;font-size:clamp(21px,4vw,36px);margin:0}
+.term .ending p{color:#fff;font-size:clamp(14px,2.4vw,18px);line-height:1.4;margin:8px auto}
+.term .ending strong{color:#ffed9d;font:italic bold 20px Georgia,serif}
+@keyframes nightfall{0%,30%{opacity:1}100%{opacity:0}}
+@keyframes flightMemory{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+@keyframes flightCredits{0%{opacity:0}12%,100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+ .term .graduation:after{display:none}
+ .term .graduation *,.term .graduation .coronation:before{animation:none!important}
+}

@@ -124,8 +124,8 @@ window.FlightArt=(()=>{
     oval(c,0,7,3,3,gold);stroke(gold,1.6,[0,7],[10,14],[18,10],[18,3],[14,6]);break
   }
   if(semester>=4){
-   for(const d of [-1,1])stroke(semester>=7?gold:trim,2,[d*12,6],[d*23,10],[d*30,4])
-   if(semester>=7)for(let i=0;i<6;i++)oval(c,29*Math.cos(i*1.047+t),18*Math.sin(i*1.047+t),1.5,1.5,gold)
+   for(const d of [-1,1])stroke(semester>=5?gold:trim,2,[d*12,6],[d*23,10],[d*30,4])
+   if(semester>=5)for(let i=0;i<6;i++)oval(c,29*Math.cos(i*1.047+t),18*Math.sin(i*1.047+t),1.5,1.5,gold)
   }
   c.restore()
  }

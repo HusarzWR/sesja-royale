@@ -1,4 +1,4 @@
-// Sesja nieskończona: simulation uses seconds and a fixed 800 × 500 viewport.
+// Kampania: simulation uses seconds and a fixed 800 × 500 viewport.
 window.Term=(()=>{
  const U=window.Study;
  const weapons=["Pióra kinetyczne","Kondensator","Ekierka","Sprawozdanie","Lutownica","Oscyloskop"];
@@ -19,7 +19,7 @@ window.Term=(()=>{
  const form=n=>[1,2,3,4,5,6,7,10,15,20].filter(v=>v<=n).length-1;
  function plan(r){
   const n=r.semester,ids=pick([0,1,2,3,4],5);
-  r.groups=n===7?[[4],[],[0,1,2,3]]:n>=4?[[ids[0]],[ids[1]],[ids[2],ids[3]]]:ids.slice(0,3).map(i=>[i]);
+  r.groups=n===5?[[ids[0]],[ids[1],ids[2]],[ids[3],ids[4]]]:n===7?[[4],[],[0,1,2,3]]:n>=4?[[ids[0]],[ids[1]],[ids[2],ids[3]]]:ids.slice(0,3).map(i=>[i]);
   r.curse=n>=3?rand(4):-1;r.anomaly=n>=11?(r.curse+1+rand(3))%4:-1;
   r.route=pick([0,1,2,3,4,5,6,7],3);r.adv=0;r.xp=0;r.nextXP=18+7*n;
   r.stageLoss=r.loss;r.eventStage=1+rand(4);r.stage=0;r.beforeLoss=r.loss;r.kills=0;r.tab="ready";
@@ -65,7 +65,7 @@ window.Term=(()=>{
    if(b===0)for(let j=0;j<3;j++)add(multi?150+j*76:210+j*190,multi?235:225,9,24,24)
   })
   flock?.start(s)
-  s.fireForm=r.variants.fire||n>=6;s.absolute=r.variants.absolute||n>=6;
+  s.fireForm=r.variants.fire||n>=5;s.absolute=r.variants.absolute||n>=5;
   return s
  }
  function tell(s,msg){s.msg=msg;s.until=s.t+1.6}
@@ -138,7 +138,7 @@ window.Term=(()=>{
    case 4:
     for(let i=-2;i<=2;i++)bullet(s,a,ang+i*.27,145,"B2");
     if(f&&s.enemies.length<13)s.add(a.x,a.y+70,1,10,16).homework=t+5;
-    if(f){warning(s,400,p.y,800,64,"HOMEWORK");if(r.variants.soul||r.semester>=6)bullet(s,a,ang,92,"McSoul",6)}
+    if(f){warning(s,400,p.y,800,64,"HOMEWORK");if(r.variants.soul||r.semester>=5)bullet(s,a,ang,92,"McSoul",6)}
     break;
    default:
     if(a.k===2)bullet(s,a,ang,150,"7")
@@ -618,7 +618,7 @@ window.Term=(()=>{
    s.hazard=t+(curse(2)?2.7:5);
    if(r.quiz)warning(s,p.x,p.y,93,105,"TEST");
    if((n>=3||idx===0)&&!(idx===6&&t<5))warning(s,p.x,p.y,idx===0?215:90,34,"przewód");
-   if(n>=6)bullet(s,{x:p.x,y:27},Math.PI/2,125,"linijka");
+   if(n>=5)bullet(s,{x:p.x,y:27},Math.PI/2,125,"linijka");
 
   }
   for(const a of s.enemies){

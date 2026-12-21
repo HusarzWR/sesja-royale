@@ -13,7 +13,7 @@ class E{
  append(e){this.children.push(e)}
  showModal(){this.open=true}setAttribute(){}remove(){}focus(){}close(){this.open=false;this.onclose()}getContext(){return c}
 }
-const ctx={window:{SR_PORTRAITS:{},addEventListener:(k,v)=>handlers[k]=v,removeEventListener(){}},location:{search:""},URLSearchParams,document:{createElement:t=>new E(t),body:new E(),querySelector:()=>null,addEventListener(){},removeEventListener(){}},console,fetch:async(url,opt)=>({ok:true,json:async()=>{post=JSON.parse(opt.body);return locked?{locked:true}:{alias:"test",profile:false,scores:[]}}}),localStorage:{getItem:k=>save[k],setItem:(k,v)=>save[k]=v},Image:class{},AbortSignal,requestAnimationFrame:f=>frame=f,cancelAnimationFrame(){},performance:{now:()=>now}}
+const ctx={window:{SR_PORTRAITS:{},addEventListener:(k,v)=>handlers[k]=v,removeEventListener(){}},location:{search:""},URLSearchParams,document:{createElement:t=>new E(t),body:new E(),querySelector:()=>null,addEventListener(){},removeEventListener(){}},console,fetch:async(url,opt)=>({ok:true,json:async()=>{post=JSON.parse(opt.body);return locked?{locked:true}:{alias:"test",profile:false,scores:[]}}}),localStorage:{getItem:k=>save[k],setItem:(k,v)=>save[k]=v},Image:class{style={}},AbortSignal,requestAnimationFrame:f=>frame=f,cancelAnimationFrame(){},performance:{now:()=>now}}
 for(let n of ['pigeon','sky','flight','study','routes','flock','term','flight-art','campus','infinite'])vm.runInNewContext(fs.readFileSync(require("path").join(__dirname,"..",n+".js"),"utf8"),ctx)
 let {Term:T,Infinite:I,Pigeon:P}=ctx.window
 for(let bot of [true,false]){
@@ -77,15 +77,15 @@ const tick=()=>{now+=50;frame(now)}
  const before=s.t;dlg.close();assert.equal(doc.fullscreenElement,null);delete E.prototype.requestFullscreen;I.open();await wait();click("Wznów");click("Wznów");assert.equal(s.t,before)
  handlers.keydown({code:"KeyP",preventDefault(){}})
  click("Indeks");assert(main().html.includes("INDEKS"));click("Wróć");click("Wznów")
- for(let sem=1;sem<=8;sem++){
+ for(let sem=1;sem<=5;sem++){
   let shops=0
   for(let i=0;i<7;i++){
-   if(sem===7&&i===3)continue
+   if(sem===5)assert.equal(new Set(s.r.groups.flat()).size,5)
    assert.equal(s.idx,i)
    if(i===0)s.t=74.99
    else if(i===1)s.complete=true
    else if(i===5)s.t=59.99
-   else {s.enemies=[];s.r.bosses++}
+   else {for(const id of s.ids)if(!s.r.won.includes(id))s.r.won.push(id);s.enemies=[];s.r.bosses++}
    tick()
    if(s.r.tab==="draft"){
     assert(s.r.options.some(x=>ctx.window.Study.tier(x)===2))
@@ -99,21 +99,37 @@ const tick=()=>{now+=50;frame(now)}
    if(i<6)click("Start")
   }
   assert.equal(shops,2)
-  click(sem===7?"Tak":"Semestr "+(sem+1));main().children[0].onclick()
-  if(sem>=6)main().children[0].onclick()
-  if(sem===3){assert(main().html.includes("SPECJALIZACJA"));main().children[1].onclick()}
+  if(sem===5)break
+  click("Semestr "+(sem+1));main().children[0].onclick()
+  assert(!main().html.includes("SPECJALIZACJA"))
   click("Start");assert.equal(s.r.semester,sem+1);assert.equal(s.r.pen.length,Math.min(5,sem))
-  if(sem>=3)assert.equal(s.r.spec,1)
+  assert.equal(s.r.spec,null)
  }
+ const key='sr.release1.endless.["guest","local"]'
+ assert(main().html.includes("SEMESTR V — ZALICZONY"))
+ assert.equal(dlg.querySelector(".memories").children.length,6)
+ const victory=JSON.parse(save[key])
+ assert.equal(victory.run,null);assert(victory.winners[0].won)
+ click("Raport zwycięstwa");assert(!main().html.includes("skreśleniu"));click("Pobierz")
+ assert.equal(created.shift(),"Raport-zwyciestwa-S5.png");click("Zakończ")
+ click("Gablota");click("Zięba");click("Zakończ")
+ dlg.close()
+ const legacy={...s.r,semester:6,spec:1}
+ save[key]=JSON.stringify({...victory,winners:{},run:legacy})
+ I.open();await wait();assert.equal(JSON.parse(save[key]).legacyRun.semester,6);assert(!JSON.parse(save[key]).run)
+ dlg.close()
+ save[key]=JSON.stringify({...victory,run:{...legacy,semester:4,stage:0,tab:"ready",queue:[]}})
+ I.open();await wait();click("Wznów");assert(!("spec" in JSON.parse(save[key]).run));click("Menu")
+ click("Nowa");click("Wybierz poziom");click("Sesja");click("Zięba");main().children[0].onclick();click("Start")
  s.r.seconds+=31;s.r.xp=s.r.nextXP;tick();main().children[0].onclick();assert.equal(s.r.perks.reduce((a,b)=>a+b),1)
  s.r.hp=0;tick();click("Warunek");click("Wznów");assert(s.r.used)
- s.r.hp=0;tick();assert(main().html.includes("RAPORT LOTU"));click("Pobierz");assert.equal(created[0],"Raport-lotu-S9.png");click("Zakończ");assert.equal(JSON.parse(save['sr.release1.endless.["guest","local"]']).run,null)
+ s.r.hp=0;tick();assert(main().html.includes("RAPORT LOTU"));click("Pobierz");assert.equal(created[0],"Raport-lotu-S1.png");click("Zakończ");assert.equal(JSON.parse(save['sr.release1.endless.["guest","local"]']).run,null)
  click('Ostatni raport');assert(main().html.includes('decree'));click('Zakończ');click('Nowa');click('Sesja');click('Zięba')
  for(const id of ctx.window.Study.roster){
   click("Wróć")
   click(ctx.window.Study.birds[id][0])
   assert(main().html.includes(ctx.window.Study.birds[id][0]))
  }
- console.log('20s mini, floating stick, multi-touch, fullscreen, rotation, access, save/resume, shop, 8 semesters, draft, revival, death OK')
+ console.log('20s mini, floating stick, multi-touch, fullscreen, rotation, access, save/resume, shop, 5 semesters, finale, victory PNG, gallery, migration, draft, revival, death OK')
 })()
 

@@ -15,7 +15,7 @@ Komplet 20 portretów znajduje się w `assets/characters/`. Po publikacji otwór
 - `events.js` odtwarza stan fabuły z zatwierdzonych odpowiedzi. Zestawy i punktację oblicza backend. Nowe głosowania klasyczne mają do trzech dużych scen. Starsze zapisy zachowują poprzedni harmonogram.
 - `portraits.js` przypisuje identyfikatory do grafik. `gallery.js` udostępnia osobny podgląd.
 - `rector.js`, `askirka.js`, `a194.js`, `shift.js` i `flight.js` zawierają wydarzenia.
-- `infinite.js`, `term.js` i `campus.js` obsługują Sesję nieskończoną. Tryb odblokowuje zapisane oficjalne głosowanie. Stan lotu pozostaje na urządzeniu, a rekord można wysłać do osobnego rankingu.
+- `infinite.js`, `term.js` i `campus.js` obsługują tryb „Z lotu ptaka — Kampania”. Po pięciu semestrach gracz otrzymuje raport PNG i złotą ramkę ptaka w lokalnej gablocie. Wybór specjalizacji broni jest wyłączony, ewolucje nadal działają. Tryb odblokowuje zapisane oficjalne głosowanie. Stan lotu pozostaje na urządzeniu, a rekord można wysłać do osobnego rankingu.
 
 ## Kontrola zmian
 
