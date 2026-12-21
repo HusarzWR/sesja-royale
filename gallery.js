@@ -4,7 +4,7 @@ function showPortraitGallery() {
   root.replaceChildren(shell);
   const title = heading("Portrety postaci");
   const count = txt("p","Sprawdzam portrety…","note");
-  const home = el("a",{href:"./index.html?v=6.1.3",class:"button outline"},"Wróć do gry");
+  const home = el("a",{href:"./index.html?v=6.2.0",class:"button outline"},"Wróć do gry");
   shell.append(panel(kicker("PODGLĄD • BEZ ZAPISU"),title,count,home));
   if(!new URLSearchParams(location.search).has("frame"))shell.firstChild.append(button("Sprawdź układ kart",e=>checkPortraitLayouts(e.currentTarget)));
   const order = [7,9,16,0,1,5,2,3,4,6,8,10,11,12,13,14,15,17,18,19,14];
@@ -46,7 +46,7 @@ async function checkPortraitLayouts(button) {
     frame.onload=resolve;
     frame.onerror=reject;
   });
-  frame.src="./index.html?portrety&frame&v=6.1.3";
+  frame.src="./index.html?portrety&frame&v=6.2.0";
   document.body.append(frame);
   try {
     await loaded;

@@ -1451,7 +1451,7 @@ function renderLeaderboard(){
   const data=leaderboard;
   return panel(
     kicker("ARCADE / HALL OF FAME"),
-    heading("🏆 Ranking łowców osiągnięć"),
+    heading("Ranking łowców osiągnięć"),
     note("Ranking graczy według unikalnych osiągnięć (100). Klasy są osobną statystyką. Nie wpływa na wyniki ankiety."),
     !data?button("Pobierz ranking",()=>openLeaderboard()):[
       note(
@@ -1488,7 +1488,7 @@ function renderLeaderboard(){
 
 function render(){
   if(evolutionFrame)return;
-  const shell=div("shell",el("header",{class:"top"},txt("span","⚡ SR // CONTROL"),txt("span","SEASON 01 · 6.1.3")));
+  const shell=div("shell",el("header",{class:"top"},txt("span","SESJA ROYALE"),txt("span","PRIMAL SPARK  /  01")));
   if(error)shell.append(el("div",{class:"error",role:"alert"},error));
   if(notice)shell.append(txt("p",notice,"status"));
   switch(view){
@@ -1508,34 +1508,33 @@ function render(){
               height:720
             }
           ),
-          kicker("SYSTEM GOTOWY DO URUCHOMIENIA"),
           txt("h1","SESJA ROYALE"),
           txt("h2","PRIMAL SPARK / ASCENSION"),
           txt("p","81 starć. 20 postaci. Twój wybór zmienia układ sił.")
         ),
         panel(
-          kicker("01 / WYBIERZ TRYB"),
+          kicker("Wybierz tryb"),
           run?button("Wznów przejście · "+run.answers.length+"/81",resume,"secondary"):null,
           button(
-            div("",txt("strong","👤 Głosowanie klasyczne"),txt("small","Graj jako gość · oficjalny ranking")),
+            div("",txt("strong","Głosowanie klasyczne"),txt("small","Graj jako gość · oficjalny ranking")),
             ()=>choose("guest"),
             "primary",
-            {class:"action"}
+            {class:"action mode-ballot"}
           ),
           button(
             div(
               "",
-              txt("strong",account?"🎮 Mój profil Arcade":"🎮 Arcade"),
+              txt("strong",account?"Mój profil Arcade":"Arcade"),
               txt("small",account?account.username+" · Classic / Bounty Hunt":"Classic / Bounty Hunt · kolekcja")
             ),
             arcade,
             "outline",
-            {class:"action"}
+            {class:"action mode-arcade"}
           ),
           button(
             div(
               "",
-              txt("strong","🪶 Sesja nieskończona"),
+              txt("strong","Sesja nieskończona"),
               txt(
                 "small",
                 window.Infinite.access(account,pending).proof||profile?.runs?.some(r=>r.mode==="guest")?"Z lotu ptaka • ok. 10 min na semestr":"Po ukończeniu głosowania rankingowego"
@@ -1543,9 +1542,9 @@ function render(){
             ),
             infinite,
             "outline",
-            {class:"action"}
+            {class:"action mode-flight"}
           ),
-          button("🏆 Ranking łowców osiągnięć",()=>openLeaderboard(),"outline"),
+          button("Ranking łowców osiągnięć",()=>openLeaderboard(),"outline"),
           pending?button("Zobacz niezapisane osiągnięcia",pendingReport,"secondary"):null,
           txt(
             "p",
@@ -1749,7 +1748,7 @@ function render(){
       shell.append(report());
       break;
     case "profile":
-      shell.append(renderProfile(),button("🏆 Ranking łowców osiągnięć",()=>openLeaderboard(),"outline"));
+      shell.append(renderProfile(),button("Ranking łowców osiągnięć",()=>openLeaderboard(),"outline"));
       break;
     case "leaderboard":
       shell.append(
@@ -1765,7 +1764,7 @@ function render(){
       render();
       return;
   }
-  shell.append(el("footer",{},"⚡ PRIMAL SPARK / ASCENSION · SEASON 01"));
+  shell.append(el("footer",{},"SESJA ROYALE   /   SEZON 01   /   6.2.0"));
   root.replaceChildren(shell)
 }
 if(new URLSearchParams(location.search).has("portrety")) { showPortraitGallery(); } else {

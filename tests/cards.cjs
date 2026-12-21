@@ -26,7 +26,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),path
    return route.fulfill({headers:{"access-control-allow-origin":"*"},json:action==="catalog"?{catalog:[]}:action==="start"?{rounds,runId:"mock",runToken:"test"}:{stability:100,unlocked:[]}});
  });
  await page.goto("https://test.invalid/index.html");
- await page.getByText("👤 Głosowanie klasyczne").click();
+ await page.getByText("Głosowanie klasyczne").click();
  await page.getByText("Zestaw 1 →").click();
  await page.waitForSelector(".voteCard",{timeout:3000});
  async function check(ids,after=false){
