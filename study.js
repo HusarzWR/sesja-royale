@@ -158,10 +158,10 @@ window.Study=(()=>{
   ["Kiwiceps","Co 20 s znika i wraca z premią siły. Chleb buduje masę. −20% XP i −10% prędkości.","#96522b","#e7ae68","Absolutna masa","Na klatę zawsze opa.","Frekwencja 100%. Niestety na siłowni."],
   ["Maskonur TDI","Ruch ładuje turbo. Ryby dają premie. Pierwsze ulepszenie broni w semestrze za pół ceny.","#223444","#ff8036","Władca fiordów","Na zimnym też można!","Zamontowano turbinę w maszynie do filetowania."],
   ["KakaDIVA","Urok przejmuje wrogów. Manicure i tablet dają premie. Po uniku 0,6 s przerwy w ogniu.","#ce4988","#ffc4ed","Królowa zaliczeń","To aplikacja edukacyjna!","847 poziomów. Ani jednego w sylabusie."],
-  ["Kruk Narrator","Co 20 s losuje gatunek filmu. Co piąty atak powtarza za darmo z 70% siły.","#453d75","#dfbc69","Narrator wszechświata","Previously, on Sesja Royale…","Po 47 minutach komisja przerwała narrację."],
-  ["Puchacz 2005","Co 18 s zakłóca rzeczywistość. Ma 20% szans na zignorowanie trafienia.","#8e624e","#91e1ff","Paradoks czasu","A my dzisiaj mamy zajęcia?","Na pytanie o rok studiów padła odpowiedź 2005."],
+  ["Kruk Narrator","Co 20 s włącza rosyjski mem. Co piąty atak wraca z lektorem i 70% siły.","#453d75","#dfbc69","Głos matrioszki","W Rosji to egzamin zdaje ciebie.","Komisja znalazła w indeksie drugi, mniejszy indeks."],
+  ["Puchacz „Który rok?”","Co 18 s zakłóca rzeczywistość. Ma 20% szans na zignorowanie trafienia.","#8e624e","#91e1ff","Paradoks czasu","A my dzisiaj mamy zajęcia?","Na pytanie o rok studiów padła odpowiedź 2005."],
   ["Prof. Orzeł","Buduje maszyny, ma 4 karty przy awansie i wymianę raz na semestr. Siła −15%.","#39465b","#ffd762","Architekt sesji","Dobra, sprawdźmy, czy działa.","Po weryfikacji przeniesiono do kadry naukowej."],
-  ["GołęBANDYTA","Eliminacje podnoszą poziom pościgu. Przytrzymaj unik, żeby nurkować do 2 s i zgubić gwiazdkę.","#587489","#70ffff","Mistrz pościgu","Jeszcze zdążę na basen.","Po drodze na egzamin zgubiono pościg."],
+  ["Gołąb Chlorowy","Nurkuj w sadzy do 2 s. Zmyj 3 plamy, by na 6 s przyspieszyć ostrzał i zyskać darmową amunicję.","#427bb0","#70ffff","Mistrz czystej wody","Kto tu wpuścił kominiarza na basen?","Zalano kotłownię podczas próby mycia kampusu."],
   ["Gawron Naśladowca","Kopiuje moce pokonanych bossów i zadaje im +20% obrażeń. −15% ECTS za zwykłych wrogów.","#335064","#88f5cb","Rada wydziału","Dziś ja prowadzę zajęcia.","Nieobecność na ćwiczeniach. Prowadzenie 147 godzin wykładów."],
   ["Pomurnik Autostopowicz","Unik wystrzeliwuje linę. Eliminacja liną odnawia unik. Co 25 s łap okazję. Prędkość −15%.","#703241","#ff7250","Zdobywca szczytów","Dokąd jedziemy?","Ostatni kontakt ze stacji benzynowej na Kaukazie."]
  ]

@@ -52,7 +52,22 @@ const crow=fresh(16);crow.fired=4;crow.add(400,200,1,80,10);step(crow,{fire:true
 for(const id of [13,15,16,17,18,19,20,21])window.drawTerm(ctx,fresh(id),{})
 const owl=fresh(17);owl.t=18;step(owl);assert(owl.flock.glitch>=0)
 const prof=fresh(18);step(prof);assert(prof.flock.base)
-const diver=fresh(19);diver.flock.stars=3;step(diver,{...key,dashHeld:true});assert.equal(diver.flock.stars,2)
+const diver=fresh(19)
+diver.flock.soot=[-20,0,20].map(dx=>({x:diver.p.x+dx,y:diver.p.y,end:30}))
+diver.ammo=0
+step(diver,{...key,dashHeld:true});step(diver,{dashHeld:true})
+assert.equal(diver.flock.soot.length,0);assert.equal(diver.ammo,12)
+assert(diver.flock.free&&diver.flock.rate===1.5)
+step(diver);assert(!diver.flock.dive)
+diver.t=7;step(diver);assert(!diver.flock.free)
+for(let film=0;film<6;film++){
+ const radio=fresh(16)
+ Object.assign(radio.flock,{film,intro:0,until:7,next:20,verse:0})
+ const mob=radio.add(420,375,1,100,10)
+ radio.bullets.push({...radio.p,vx:60,vy:0,life:5,time:0})
+ step(radio)
+ assert([radio.shots.length>0,mob.stun>0,radio.flock.rate>1,!radio.bullets.length,radio.flock.free,radio.flock.lada][film])
+}
 const mimic=fresh(20);mimic.r.won=[2];step(mimic);assert.equal(mimic.flock.mask,2)
 const hook=fresh(21);hook.add(500,375,1,1,12);step(hook,key);assert(hook.flock.rope);assert.equal(hook.dash,0)
 console.log("16 birds, 4 difficulties, 96 weapon combinations, rendering, resume and individual abilities OK")

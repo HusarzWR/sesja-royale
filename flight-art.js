@@ -95,6 +95,9 @@ window.FlightArt=(()=>{
     c.fillStyle=ink;c.fillRect(-8,3,16,10);c.fillStyle="#f78fff";c.fillRect(-6,4,12,7)
     stroke(ivory,1,[1,5],[-2,9]);break
    case 16:
+    c.fillStyle="#653637";c.fillRect(-10,-19,20,7)
+    for(const d of [-1,1])oval(c,10*d,-12,3,7,"#824641")
+    oval(c,0,-15,2,2,gold)
     for(const d of [-1,1])oval(c,d*11,-7,3,6,ink)
     stroke(ink,3,[8,5],[15,11]);oval(c,7,5,4,5,gold,-.7)
     for(let j=3;j<=7;j+=2)stroke(ink,.8,[4,j],[10,j]);break
@@ -109,7 +112,9 @@ window.FlightArt=(()=>{
     for(const d of [-1,1]){oval(c,d*5,-7,5,5,gold);oval(c,d*5,-7,4,4,ink);oval(c,d*5,-7,2,2,"#7edcff")}
     path(c,coat,[[-5,1],[0,3],[5,1],[0,10]]);break
    case 19:
-    cap("#19273c");glasses();stroke(gold,2,[-9,2],[0,9],[9,2]);oval(c,0,9,2.5,2.5,gold);break
+    cap("#50cfe7");glasses()
+    for(const d of [-1,1])oval(c,5*d,-7,3,2.2,"#60e3ff")
+    stroke(coat,2,[-8,4],[0,9],[8,4]);break
    case 20:
     path(c,trim,[[-13,-12],[0,-8],[13,-12],[9,-4],[0,-5],[-9,-4]])
     for(const d of [-1,1])oval(c,d*5,-7,2,2,ink)

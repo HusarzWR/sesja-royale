@@ -592,7 +592,7 @@ window.Term=(()=>{
     if(a.dead)continue
    }
    if(a.stun>t||a.friend>t)continue
-   const motion=d*(r.bird===19&&s.flock?.stars>=2&&a.boss<0?1.18:1)*(u[61]&&r.hp===1&&a.boss<0&&D(a,p)<179?.8-.2*u[61]:1)
+   const motion=d*(u[61]&&r.hp===1&&a.boss<0&&D(a,p)<179?.8-.2*u[61]:1)
    special(s,a,motion);
    if(a.k<5||a.k===11){
     const v=(a.elite?83:52)*scale.speed*(a.slow>t?.45:1),dist=D(p,a)||1;

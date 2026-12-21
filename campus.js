@@ -40,6 +40,11 @@ window.drawTerm=(c,s,imgs)=>{
  const A=window.FlightArt;A.season(c,s)
  if(s.border){let n=s.border;box(0,0,n,500,"#ff482c66");box(800-n,0,n,500,"#ff482c66");box(0,0,800,n+37,"#ff482c44");box(0,456-n,800,n,"#ff482c44")}
  if(s.law){dot(400,250,53,"#d888ff4f");dot(400,250,32,"#03000b");dot(400,250,35,"#d69dff",3)}
+ for(const a of s.flock?.soot||[]){
+  for(let i=0;i<7;i++)dot(a.x+18*Math.cos(i),a.y+14*Math.sin(i),16,"#090911ba")
+  dot(a.x,a.y,33,"#70ffff88",1.5)
+  text("≈",a.x,a.y+6,21,"#75eaff")
+ }
  for(const a of s.marks)A.attack(c,s,a)
  window.Routes.draw(s,{dot,line,text,box})
  const u=r.perks,U=window.Study
@@ -146,6 +151,7 @@ window.drawTerm=(c,s,imgs)=>{
  if(f){
   const icon=(v,a)=>{dot(a.x,a.y,16,N);text(v,a.x,a.y+7,20,Y)}
   for(const a of f.prizes)icon(a.kind,a)
+  if(f.lada)icon("🚗",f.lada)
   if(f.car)icon(f.car.icon,f.car)
   if(f.rope?.end>t)line(f.rope.x,f.rope.y,f.rope.toX,f.rope.toY,Y,4)
   if(f.parcel){icon("✉",f.parcel);dot(f.parcel.x,f.parcel.y,165,"#97bfff70",2)}
@@ -169,7 +175,7 @@ window.drawTerm=(c,s,imgs)=>{
   if(f.until>t&&[8,10,12,14,16].includes(r.bird)){
    for(let i=0;i<4;i++){
     const a=t*3+i*Math.PI/2
-    text(({8:"ϟ",10:"♪",12:"♫",14:"»",16:"✦"})[r.bird],p.x+37*Math.cos(a),p.y+37*Math.sin(a)+5,18,U.birds[r.bird][3])
+    text(({8:"ϟ",10:"♪",12:"♫",14:"»",16:["🪆","❄","♫","↩","∞","⚙"][f.film]||"✦"})[r.bird],p.x+37*Math.cos(a),p.y+37*Math.sin(a)+5,18,U.birds[r.bird][3])
    }
   }
  }

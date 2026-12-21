@@ -22,7 +22,7 @@ window.makeFlock=({hit,pulse,fragment,tell,bullet,clamp,D,rand,credit,foes})=>{
  function start(s){
   const {r}=s
   if(r.bird<8)return
-  s.flock={next:0,beat:0,charge:0,stacks:0,until:0,stars:0,kills:0,ingredients:0,prizes:[],echo:[],label:"",color:0,
+  s.flock={next:0,beat:0,charge:0,stacks:0,until:0,kills:0,ingredients:0,prizes:[],echo:[],label:"",color:0,
    speed:1,rate:1,damage:1,crit:0,pierce:0}
   s.flock.beat=({9:25,10:12,13:20,15:18,17:18,21:25})[r.bird]||0
   if(r.bird===17)s.flock.memory=0
@@ -54,13 +54,8 @@ window.makeFlock=({hit,pulse,fragment,tell,bullet,clamp,D,rand,credit,foes})=>{
      tell(s,"Rocznik 2005 • przywrócono system!")
     }break
    case 19:
-    if(++f.kills%4===0&&f.stars<5){
-     f.stars++
-     if(f.stars===5){
-      f.until=t+10
-      if(r.phone!==r.semester)drop(s,a,"📱")
-     }
-    }break
+    if(++f.kills%3===0)soot(s,a)
+    break
    case 20:if(a.boss>=0)tell(s,"Nowa maska • "+foes[a.boss]);break
   }
  }
@@ -87,6 +82,22 @@ window.makeFlock=({hit,pulse,fragment,tell,bullet,clamp,D,rand,credit,foes})=>{
    f.echo.push({at:s.t+.4,data})
   }
  }
+ function soot(s,a){
+  const pool=s.flock.soot??=[]
+  if(pool.length>=9)pool.shift()
+  pool.push({x:clamp(a.x,50,s.width-50),y:clamp(a.y,85,s.height-85),end:s.t+16})
+ }
+ function rinse(s,radius){
+  const {p,t,flock:f}=s
+  f.clean??=0
+  f.soot=(f.soot||[]).filter(a=>{
+   if(D(p,a)>radius)return true
+   s.fx.push({x:a.x,y:a.y,end:t+.32,rad:65})
+   ammo(s,4)
+   if(++f.clean===3){f.clean=0;f.rush=t+6;tell(s,"Basen czysty! • +50% tempa i ∞")}
+   return false
+  })
+ }
  function dash(s){
   const {r,p,t,flock:f}=s
   if(!f)return
@@ -94,7 +105,7 @@ window.makeFlock=({hit,pulse,fragment,tell,bullet,clamp,D,rand,credit,foes})=>{
   if(r.bird===14&&f.until>t)for(const e of s.enemies)if(D(e,p)<125)push(s,e,p,90)
   if(r.bird===15)f.silence=t+.6
   if(r.bird===19){
-   f.silence=t+.03;f.dive=t+2;f.stars=Math.max(0,f.stars-1)
+   f.silence=t+.03;f.dive=t+2;rinse(s,58)
    if(r.homeVisit!==r.semester&&r.hp<=r.max/2){
     r.homeVisit=r.semester;heal(r,Math.ceil(r.max/2));ammo(s,s.maxAmmo);tell(s,"Wpadam do domu po zapasy!")
    }
@@ -132,9 +143,7 @@ window.makeFlock=({hit,pulse,fragment,tell,bullet,clamp,D,rand,credit,foes})=>{
    case "🐠":credit(r,5);tell(s,"Łosoś • +5 ECTS");break
    case "🐡":pulse(s,p,175,46*U.power(r));break
    case "🦈":f.shark=t+10;tell(s,"Rekin • +20% siły");break
-   case "📱":r.phone=r.semester;f.stars=0;f.gift=t+10;tell(s,"Pościg zgubiony!");break
-   case "G":f.all=t+6;tell(s,"Wielki finał • wszystkie gatunki!");break
-   case "📦":ammo(s,s.maxAmmo);heal(r);credit(r,20);tell(s,"Dyplomacja stosowana!");break
+   case "G":f.all=t+6;tell(s,"Wszystkie memy naraz!");break
   }
  }
  function charm(s){
@@ -265,20 +274,50 @@ window.makeFlock=({hit,pulse,fragment,tell,bullet,clamp,D,rand,credit,foes})=>{
      f.letter=true
      if(rand(4)===0){drop(s,p,"G");f.prizes.at(-1).x=clamp(p.x+100,35,s.width-35);r.letter=r.semester}
     }
-    if(t>=f.next){f.film=rand(6);f.intro=t+1.5;f.until=t+8.5;f.next=t+20}
+    const titles=["Matrioszka","Generał Mróz","Hardbass","W Rosji to pocisk…","Nasza amunicja","Łada na pych"]
+    if(t>=f.next){
+     f.film=f.film==null?rand(6):(f.film+1+rand(5))%6
+     f.intro=t+1.5;f.until=t+8.5;f.next=t+20;f.beat=f.intro;f.verse=0
+     tell(s,["W środku jest jeszcze jedna!","Zima znów zaskoczyła sesję.","Bas aż trzęsie dziekanatem!","W Rosji to pociski uciekają przed tobą.","Twoja amunicja? NASZA amunicja.","Nie odpala? Pchamy!"][f.film])
+    }
     const all=f.all>t,show=t>=f.intro&&t<f.until
     if(t<f.intro&&!all)f.rate=.5
     if(show||all){
-     if(f.film===2||all)f.rate=1.8
+     const on=i=>all||f.film===i
+     if(on(2))f.rate=1.65
+     if(on(4))f.free=true
      if(beat(.6)){
-      if(f.film===0||all){scatter(s,p,12,10*force);pulse(s,p,120,14*force)}
-      if(f.film===1||all)chain(5,9)
-      if(f.film===3||all)repel(300,78)
-      if(f.film===4||all)chain(1,35,{x:p.x,y:0})
-      if(f.film===5||all)for(const a of s.enemies)a.slow=t+.8
+      f.verse=(f.verse||0)+1
+      if(on(0)){
+       const size=3-(f.verse-1)%3
+       scatter(s,p,size*4,5*size*force)
+       pulse(s,p,52*size,6*size*force)
+      }
+      if(on(1)){
+       for(const a of s.enemies)if(D(p,a)<290){a.slow=t+.85;if(a.boss<0)a.stun=t+.22}
+       chain(2,7)
+      }
+      if(on(2))pulse(s,p,110,9*force)
+      if(on(3)){
+       const shots=s.bullets.filter(b=>D(p,b)<200).slice(0,8)
+       for(const b of shots){
+        fragment(s,b,Math.atan2(-b.vy,-b.vx),13*force);b.life=0
+       }
+       s.bullets=s.bullets.filter(b=>b.life>0)
+      }
+      if(on(4))ammo(s,1)
+      if(on(5)&&f.verse%3===1)f.lada={x:0,y:p.y,seen:[]}
      }
     }
-    f.label=all?"Wielki finał":t<f.intro?"Wprowadzenie…":show?["Fantasy","Historia","Akcja","Horror","Sci-fi","Dokument"][f.film]:"Narrator"
+    if(f.lada){
+     const car=f.lada
+     car.x+=dt*670
+     for(const a of s.enemies)if(live(s,a)&&!car.seen.includes(a.id)&&D(a,car)<a.rad+32){
+      car.seen.push(a.id);push(s,a,car,55);hit(s,a,42*force)
+     }
+     if(car.x>s.width)delete f.lada
+    }
+    f.label=all?"Wszystkie memy":t<f.intro?"Lektor…":show?titles[f.film]:"Audycja za "+Math.ceil(f.next-t)+" s"
     break
    }
    case 17:
@@ -327,27 +366,21 @@ window.makeFlock=({hit,pulse,fragment,tell,bullet,clamp,D,rand,credit,foes})=>{
     }
     break
    case 19:{
+    f.soot??=[];f.clean??=0
+    f.soot=f.soot.filter(a=>a.end>t)
+    if(t>=(f.smokeAt??2)){
+     f.smokeAt=t+5
+     const angle=rand(360)*Math.PI/180
+     soot(s,{x:p.x+115*Math.cos(angle),y:p.y+115*Math.sin(angle)})
+    }
+    const diving=f.dive&&k.dashHeld&&t<f.dive
     if(f.dive){
-     if(k.dashHeld&&t<f.dive){f.silence=t+.03;s.inv=Math.max(.16,s.inv)}
+     if(diving){f.silence=t+.03;s.inv=Math.max(.16,s.inv);f.speed=1.25}
      else{delete f.dive;pulse(s,p,150,28*force);repel(155,76);clear(155)}
-    }
-    if(f.stars===5&&t>=f.until)f.stars=0
-    const stars=f.gift>t?5:f.stars
-    if(stars>=1)f.damage=1.1
-    if(stars>=2)f.rate=1.15
-    if(stars>=3)f.speed=1.2
-    if(stars>=4)f.pierce=1
-    if(stars===5){f.damage=2;f.free=true}
-    if(f.stars>=3&&beat(f.stars===5?.72:1.55)){
-     const patrol={x:rand(s.width-80)+40,y:45}
-     bullet(s,patrol,Math.atan2(p.y-45,p.x-patrol.x),155,"patrol")
-     if(f.stars>=4)bullet(s,patrol,Math.atan2(p.y-45,p.x-patrol.x)+.24,155,"patrol")
-    }
-    if(!f.aid&&t>25&&r.aid!==r.semester){
-     f.aid=true
-     if(rand(5)===0){drop(s,{x:s.width/2,y:s.height/2},"📦");r.aid=r.semester}
-    }
-    f.label="★".repeat(stars)+"☆".repeat(5-stars)
+     rinse(s,diving?58:150)
+    }else if(f.soot.some(a=>D(p,a)<32))f.speed=.75
+    if(f.rush>t){f.rate=1.5;f.free=true}
+    f.label=f.free?"Płukanie • "+Math.ceil(f.rush-t)+" s":"Zmyte plamy "+f.clean+"/3"
     break
    }
    case 20:
