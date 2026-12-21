@@ -45,7 +45,35 @@ const post=fresh(9);step(post,key);assert(post.flock.parcel)
 const organ=fresh(10);organ.t=12;step(organ);assert.equal(organ.flock.waves,2)
 const chef=fresh(11);chef.flock.prizes=Array.from({length:5},()=>({...chef.p,kind:"🥕",end:10}));step(chef);assert(chef.flock.until>10)
 const music=fresh(12);music.flock.charge=100;step(music);assert.equal(music.flock.rate,1.6)
-const kiwi=fresh(13);kiwi.t=20;step(kiwi);assert(kiwi.flock.bench)
+const kiwi=fresh(13)
+assert.equal(kiwi.r.max,6)
+assert.equal(T.fresh(0,3,{},13).max,1)
+U.migrate(kiwi.r);assert.equal(kiwi.r.max,6)
+const distant=kiwi.add(700,375,1,100,10)
+assert(!T.canFire(kiwi))
+const front=kiwi.add(470,375,1,1000,10),behind=kiwi.add(305,375,1,1000,10)
+for(let i=1;i<=3;i++){
+ kiwi.fire=0;step(kiwi,{fire:true})
+ assert.equal(kiwi.shots.length,0);assert(front.hp<front.max)
+ assert.equal(behind.hp<behind.max,i===3)
+}
+assert(kiwi.guardUp);assert.equal(distant.hp,distant.max)
+kiwi.inv=0;kiwi.items.push({...kiwi.p,k:"fake",life:1});step(kiwi)
+assert(!kiwi.guardUp);assert.equal(kiwi.r.hp,6)
+for(let j=0;j<6;j++){
+ const r=T.fresh(j,1,{},13);r.stage=j===5?6:2;r.groups[0]=[j]
+ const s=T.init(r),boss=s.enemies[0];s.t=6;s.ammo=0
+ if(j===0)for(const e of s.enemies)if(e.k===9)T.hit(s,e,1e6)
+ s.p.x=boss.x;s.p.y=boss.y+boss.rad+80
+ assert(T.canFire(s));step(s,{fire:true});assert(boss.hp<boss.max)
+}
+const clean=fresh(19)
+for(let i=0;i<80;i++){
+ T.hit(clean,clean.add(75+80*(i%9),90+i*3,1,1,10),100)
+ clean.t+=.2;step(clean)
+ assert(clean.flock.soot.length<=3)
+}
+assert(clean.flock.soot.length>0)
 const puff=fresh(14);puff.flock.charge=100;step(puff);assert(puff.flock.speed>1)
 const diva=fresh(15);diva.t=18;const e=diva.add(200,100,1,8,15);step(diva);assert(e.friend>20)
 const crow=fresh(16);crow.fired=4;crow.add(400,200,1,80,10);step(crow,{fire:true});assert(crow.flock.echo.length)
@@ -66,6 +94,9 @@ for(let film=0;film<6;film++){
  const mob=radio.add(420,375,1,100,10)
  radio.bullets.push({...radio.p,vx:60,vy:0,life:5,time:0})
  step(radio)
+ const words=[]
+ window.drawTerm(new Proxy(ctx,{get:(o,k)=>k==="fillText"?v=>words.push(v):o[k]}),radio,{})
+ assert.equal(words.includes("NASZA"),film===4)
  assert([radio.shots.length>0,mob.stun>0,radio.flock.rate>1,!radio.bullets.length,radio.flock.free,radio.flock.lada][film])
 }
 const mimic=fresh(20);mimic.r.won=[2];step(mimic);assert.equal(mimic.flock.mask,2)

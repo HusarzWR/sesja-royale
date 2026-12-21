@@ -9,9 +9,15 @@ window.Study=(()=>{
   [["Prąd stały","Prosta wiązka narasta przy ciągłym trafianiu w ten sam cel."],["Prąd przemienny","Trzy fale skaczą między wrogami i spowalniają ich."]]
  ]
  const style=r=>r.spec==null?-1:r.weapon*2+r.spec
- const cost=r=>[3,1,2,7,2,3,3,4,1,2,1,3][style(r)]??[1,5,4,3,1,2][r.weapon]
- const range=r=>[820,730,620,740,133,440,650,330,420,210,710,620][style(r)]??[730,700,360,330,186,680][r.weapon]
- const interval=r=>[.66,.15,.38,1.8,.66,.62,.56,.73,.11,.26,.14,.56][style(r)]??[.18,1.13,.62,.61,.13,.44][r.weapon]
+ const gloves=["Szybkie proste","Ciężki cios z ogłuszeniem","Szerokie sierpowe","Cios odpychający","Płonące pięści","Cios spowalniający"]
+ const stances=r=>r.bird===13?[
+  ["Waga ciężka","Węższe uderzenia, +45% siły, dłuższa przerwa."],
+  ["Młyn","Każdy cios trafia dookoła, −15% siły."]
+ ]:paths[r.weapon]
+ const punch=(r,scale=power(r))=>[12,37,22,25,14,18][r.weapon]*(r.spec===0?1.45:r.spec===1?.85:1)*scale
+ const cost=r=>r.bird===13?[1,3,2,2,1,1][r.weapon]:[3,1,2,7,2,3,3,4,1,2,1,3][style(r)]??[1,5,4,3,1,2][r.weapon]
+ const range=r=>r.bird===13?118+5*gain(r.perks[9]):[820,730,620,740,133,440,650,330,420,210,710,620][style(r)]??[730,700,360,330,186,680][r.weapon]
+ const interval=r=>r.bird===13?[.25,.78,.47,.54,.33,.41][r.weapon]*(r.spec===0?1.22:1):[.66,.15,.38,1.8,.66,.62,.56,.73,.11,.26,.14,.56][style(r)]??[.18,1.13,.62,.61,.13,.44][r.weapon]
  const multiplier=r=>[4.5,.9,.42,1.4,.65,1.18,.88,.94,1.05,.72,.26,.67][style(r)]??1
  const rows=[
  [0,"Moc znamionowa","Moc +20% na start, +60% na V"],
@@ -94,8 +100,14 @@ window.Study=(()=>{
  const owned=(r,t)=>rows.map((_,i)=>i).filter(i=>r.perks[i]&&(t==null||tier(i)===t))
  const replace=(r,i)=>!r.perks[i]&&owned(r,tier(i)).length>=limit(r,tier(i))
  const evolved=r=>r.level===5&&!!r.perks[needs[r.weapon]]
+ const boxingTips={
+  9:"Większy zasięg pięści",11:"Drugi cios • +18% siły na poziom",12:"Odbicie • uderzenie w ziemię niszczy pobliskie pociski",
+  20:"Co 5 s kopia wzmacnia uderzenia o 40%",25:"Co 4 s zamiana siły i szerokiego zamachu",40:"Szerszy zamach"
+ }
+ const effect=(r,i)=>r.bird===13&&boxingTips[i]||rows[i][2]
  function eligible(r){
   return rows.map((_,i)=>i).filter(i=>r.perks[i]<max(r,i)&&
+   !(r.bird===13&&[26,36,43,44,46,47].includes(i))&&
    !(r.mode===3&&[6,17,31].includes(i))&&!(i===17&&r.pop)&&!(i===31&&r.seal)&&
    !(r.risks.includes(2)&&[5,15,33,39,50].includes(i))&&
    !(r.perks[32]&&[8,14,57,58].includes(i)))
@@ -155,7 +167,7 @@ window.Study=(()=>{
   ["Bocianissimo","Trzy fale organowe co 12 s. Dystans zwiększa obrażenia do +40% na etap.","#edebe2","#ff6c54","Archanioł kolei","Muszę już wyjeżdżać, bo jutro mam na ósmą.","Pociąg do wiedzy odjechał z innego peronu."],
   ["Kura Burzowa","Zbierz 5 składników na potrawę i trzy pioruny. Szybkostrzelność −20%.","#da5830","#ffd461","Szefowa burzy","Ile porcji na ten semestr?","Zamiast sprawozdania oddano przepis na lasagne."],
   ["Dzięcioł Heavy Metal","Trafienia ładują 8 s solówki z przebiciem i basem. Po niej −25% siły przez 3 s.","#454059","#ff4170","Władca przesteru","Raz, dwa, trzy, cztery!","Przekroczono limit hałasu na egzaminie pisemnym."],
-  ["Kiwiceps","Co 20 s znika i wraca z premią siły. Chleb buduje masę. −20% XP i −10% prędkości.","#96522b","#e7ae68","Absolutna masa","Na klatę zawsze opa.","Frekwencja 100%. Niestety na siłowni."],
+  ["Kiwiceps","Tank • +3 ♥ poza Doktoratem. Co trzeci cios uderza dookoła i odnawia gardę maks. raz na 10 s. Chleb buduje masę. −10% prędkości.","#96522b","#e7ae68","Absolutna masa","Jeszcze jedno powtórzenie!","Frekwencja 100%. Niestety na siłowni."],
   ["Maskonur TDI","Ruch ładuje turbo. Ryby dają premie. Pierwsze ulepszenie broni w semestrze za pół ceny.","#223444","#ff8036","Władca fiordów","Na zimnym też można!","Zamontowano turbinę w maszynie do filetowania."],
   ["KakaDIVA","Urok przejmuje wrogów. Manicure i tablet dają premie. Po uniku 0,6 s przerwy w ogniu.","#ce4988","#ffc4ed","Królowa zaliczeń","To aplikacja edukacyjna!","847 poziomów. Ani jednego w sylabusie."],
   ["Kruk Narrator","Co 20 s włącza rosyjski mem. Co piąty atak wraca z lektorem i 70% siły.","#453d75","#dfbc69","Głos matrioszki","W Rosji to egzamin zdaje ciebie.","Komisja znalazła w indeksie drugi, mniejszy indeks."],
@@ -183,6 +195,11 @@ window.Study=(()=>{
    }
   while(r.perks.length<rows.length)r.perks.push(0)
   r.version=7
+  if(r.bird===13&&!r.brawler){
+   r.brawler=true
+   if(r.mode!==3){r.max+=3;if(r.hp>0)r.hp+=3}
+   if(r.live?.flock){delete r.live.flock.bench;r.live.flock.until=0}
+  }
   r.bird??=0;r.pen??=[];r.total??=r.kills||0;r.xp??=0;r.adv??=0;r.lastUp??=-30;r.nextXP??=20;r.fraction??=0
   return r
  }
@@ -194,10 +211,7 @@ window.Study=(()=>{
   const boss=a.boss>=0,heavy=a.k>=12,medium=[0,2,3].includes(a.k)
   r.total++;r.kills++
   const xp=boss?30:heavy?6:medium?2+r.perks[34]:1
-  if(r.bird===13){
-   const parts=(r.xpParts||0)+4*xp
-   r.xp+=Math.floor(parts/5);r.xpParts=parts%5
-  }else r.xp+=xp
+  r.xp+=xp
   if(r.bird===2){const carry=(r.studyXP||0)+xp;r.xp+=Math.floor(carry/4);r.studyXP=carry%4}
   const balance=r.ects
   const factor=r.bird===20?.85:1
@@ -215,5 +229,5 @@ window.Study=(()=>{
  }
  const prices=[[8,10,12,15,18,21,25],[15,20,25,30,36,43,50],[30,40,50,60,73,86,100],[55,70,90,110,130,155,180],[100,130,165,200,240,285,330],[60,80,100,120,145,170,200],[5,8,11,15,18,22,25]]
  const price=(r,k)=>Math.ceil((r.bird===9?1.15:1)*prices[k][Math.min(6,r.semester-1)]*(1+Math.max(0,r.semester-7)*.07)*(r.pen.includes(0)?1.25:1))
- return {roster,birds,crit,paths,style,cost,range,interval,multiplier,active,rows,labels,penalties,needs,names,tier,limit,max,owned,replace,evolved,eligible,draw,upgrade,remove,gain,ammo,speed,rate,power,dash,migrate,money,award,due,level,price}
+ return {effect,gloves,stances,punch,roster,birds,crit,paths,style,cost,range,interval,multiplier,active,rows,labels,penalties,needs,names,tier,limit,max,owned,replace,evolved,eligible,draw,upgrade,remove,gain,ammo,speed,rate,power,dash,migrate,money,award,due,level,price}
 })()

@@ -159,7 +159,7 @@ window.drawTerm=(c,s,imgs)=>{
    icon(t<f.build?"⚙":["🎯","⚡","🛡","🍞","🛰","⚙"][f.machine],f.base)
    if(f.machine===2)dot(f.base.x,f.base.y,125,"#6fffff66",2)
   }
-  if(f.bench&&t<f.until)icon("🪑",f.bench)
+
   if(f.dive)for(let i=0;i<3;i++)dot(p.x+i*8-10,p.y-22-12*Math.sin(t*7+i),3+i,"#82eaff",1)
   if(r.bird===17&&f.glitch===3&&t<f.until)for(const d of [-1,0,1]){
    c.save();c.globalAlpha=.5;c.translate(p.x+62*d,p.y+45);A.bird(c,17,t);c.restore()
@@ -179,14 +179,33 @@ window.drawTerm=(c,s,imgs)=>{
    }
   }
  }
+ if(s.swing&&t-s.swing.t<.23){
+  const a=s.swing,k=(t-a.t)/.23,d=a.range*(.36+.64*Math.sqrt(k))
+  c.save();c.translate(a.x,a.y);c.rotate(a.angle);c.globalAlpha=1-k
+  c.beginPath();c.moveTo(0,0);c.arc(0,0,d,-a.half,a.half);c.closePath()
+  c.fillStyle=a.slam?"#ff793d72":"#ffd87b50";c.fill()
+  c.beginPath();c.arc(0,0,d,-a.half,a.half);c.strokeStyle=a.slam?"#ff973b":Y;c.lineWidth=a.slam?9:5;c.stroke()
+  if(a.slam){
+   for(let j=0;j<10;j++){c.rotate(Math.PI/5);line(d*.65,0,d,7,W,3)}
+  }else{
+   const side=s.punches%2?1:-1
+   line(12,side*14,d-8,0,"#de9859",13)
+   dot(d-8,0,16,N);dot(d-8,0,13,"#ee5039");dot(d-4,-5,4,W)
+  }
+  c.restore()
+ }
  const evolution=T.form(r.semester);
  c.save();c.translate(p.x,p.y);if(s.inv>0)dot(0,0,26,"#ffffff88",3);
  if(s.shield)dot(0,0,30,M,2);if(s.boost>0)dot(0,0,38,Y,5);
  if(s.charge)dot(0,0,24+s.charge*19,Y,3);
  if(evolution&&r.bird>0&&r.bird<7)text(["","🥽","⚡","⚙️","🔥","👑","🎓","🌌","👁️","∞"][evolution],0,-18,18,Y);
  c.scale(r.risks.includes(4)?1.35:1,r.risks.includes(4)?1.35:1);
- if(f?.dive||r.bird===13&&f?.until>t)c.globalAlpha=.45
- if(r.bird===13&&f?.rate>1)c.scale(1.25,1.25)
+ if(f?.dive)c.globalAlpha=.45
+ if(r.bird===13){
+  dot(0,0,U.range(r),"#ffe29842",1.5)
+  if(s.guardUp)dot(0,0,33,"#79faff",4)
+  c.scale(1.18,1.18)
+ }
  A.bird(c,r.bird||0,t,r.semester)
  if(r.perks[7]||evolution>=6)text("🐣",30,19,19);
  c.restore();
@@ -203,10 +222,14 @@ window.drawTerm=(c,s,imgs)=>{
  let tip=s.tip||(idx===0?"Fala "+(1+Math.min(4,Math.floor(t/15)))+" / 5 · "+r.xp+"/"+r.nextXP+" XP":idx===6?t<5?"Tarcza • "+Math.ceil(5-t)+" s":"Pokonaj Zarębę":s.law||s.carnot||T.attacks[s.ids[0]])
  if(s.temp>0)tip+=" • "+Math.floor(s.temp)+"%"
  if(s.heat>0)tip+="  •  "+Math.floor(s.heat)+" °C";
- text(s.until>t?s.msg:empty?"Zbierz chleb • rezerwa za "+(2.4-.4*u[39]-(s.dry||0)).toFixed(1)+" s":tip,300,485,18,s.until>t?Y:W,580);
+ text(s.until>t?s.msg:empty&&r.bird===13?"Bez amunicji • 50% siły ciosu":empty?"Zbierz chleb • rezerwa za "+(2.4-.4*u[39]-(s.dry||0)).toFixed(1)+" s":tip,300,485,18,s.until>t?Y:W,580);
  const charges=Number(s.dash<=0)+Number(!!u[57]&&s.dash2<=0)
  const cooldown=u[57]?Math.min(s.dash,s.dash2):s.dash
  text(u[32]?"SIATKA":charges?(u[57]?"UNIK "+charges+"/2":"UNIK GOTOWY"):"Unik "+cooldown.toFixed(1),699,485,17,charges?M:W)
+ if(r.bird===16&&f?.free){
+  box(347,1,126,40,"#821e2e")
+  text("NASZA",397,30,26,"#fff4c9",93);text("∞",457,30,24,Y)
+ }
  if(f?.label){box(6,48,171,24,"#081224cb");text(f.label,91,66,16,U.birds[r.bird][3],162)}
  if(s.comboEnd>t&&s.combo>=3)text("SERIA ×"+s.combo,723,72,19,Y)
  if(s.finale)text("ZALICZONE!",400,250,42+Math.sin((s.finale-t)*3)*12,Y)

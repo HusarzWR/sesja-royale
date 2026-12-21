@@ -174,7 +174,7 @@ window.Infinite=(()=>{
   }
   function weapons(){
    page(banner(1,"03 / 03　•　"+U.birds[bird][0],"Wybierz broń")+"<p>Rozwiń broń do poziomu V i zdobądź pasującą kartę, aby uruchomić ewolucję.</p>");
-   for(const i of offers)btn(T.weapons[i]+" • "+T.descriptions[i]+" • "+T.cards[U.needs[i]]+" → "+U.names[i],()=>{
+   for(const i of offers)btn(T.weapons[i]+" • "+(bird===13?U.gloves[i]:T.descriptions[i])+" • "+T.cards[U.needs[i]]+" → "+U.names[i],()=>{
     r=T.fresh(i,mode,proof?.variants||{},bird);state.played++;if(!state.arsenal.includes(i))state.arsenal.push(i);
     save();ready()
    },"wide");
@@ -182,7 +182,7 @@ window.Infinite=(()=>{
   }
   function selectPath(){
    page('<i>SPECJALIZACJA • SEMESTR IV</i><h2>'+T.weapons[r.weapon]+'</h2><p>Wybierz jeden styl na resztę tej kampanii. Ewolucja broni działa z obiema specjalizacjami. Wybór nie zajmuje miejsca w ekwipunku.</p>')
-   U.paths[r.weapon].forEach(([name,desc],i)=>{
+   U.stances(r).forEach(([name,desc],i)=>{
     const preview={...r,spec:i}
     btn((i?"B":"A")+"  /  "+name+" — "+desc+" • "+U.cost(preview)+" jedn. amunicji",()=>{
      r.spec=i;save();resume()
@@ -207,6 +207,7 @@ window.Infinite=(()=>{
    page(banner(r.semester,"SEMESTR "+r.semester+"　/　"+A.theme(r.semester)[0]+"　•　"+U.birds[r.bird][0],titles[id])+'<div class="termFaces"></div><p>'+hint[id]+'</p><p>'+weaponTitle()+" · ♥ "+r.hp+"/"+r.max+" · "+r.cash+" ECTS · HP wrogów ×"+(group.length||id===6?st.boss:st.hp).toFixed(2)+'</p>')
    if(!group.length&&id!==6)q(".termFaces").append(badge(r.bird,r.semester))
    for(const b of id===6?["art"]:group){const im=imgs[b===1&&(r.variants.absolute||r.semester>=6)?"absolute":b===2&&(r.variants.fire||r.semester>=6)?"fire":b];q(".termFaces").append(im)}
+   if(r.bird===13)main.append("Podejdź na zasięg pięści. Auto, spacja lub Cios uruchamiają serię. Bez amunicji bijesz z połową siły. ")
    const bio=U.birds[r.bird]
    if(bio[5]&&!r.live){
     const quote=document.createElement("p");quote.textContent="„"+bio[5]+"”";main.append(quote)
@@ -225,10 +226,10 @@ window.Infinite=(()=>{
   }
   function indexPage(back){
    const u=r.perks,w=r.weapon,slots=[1,2,3].map(i=>U.labels[i]+" "+U.owned(r,i).length+"/"+U.limit(r,i)).join(" · ")
-   const lines=U.owned(r).map(i=>'<div class="termRow tier'+U.tier(i)+'">'+U.rows[i][1]+" "+u[i]+"/"+U.max(r,i)+" · "+U.rows[i][2]+"</div>").join("")
-   const dmg=([5,32,12,4.6,3.8,11][w]*U.power(r)*U.multiplier(r)).toFixed(1)
+   const lines=U.owned(r).map(i=>'<div class="termRow tier'+U.tier(i)+'">'+U.rows[i][1]+" "+u[i]+"/"+U.max(r,i)+" · "+U.effect(r,i)+"</div>").join("")
+   const dmg=(r.bird===13?U.punch(r):[5,32,12,4.6,3.8,11][w]*U.power(r)*U.multiplier(r)).toFixed(1)
    const delay=(U.interval(r)/U.rate(r)).toFixed(2)
-   page('<i>INDEKS STUDENTA • S'+r.semester+'</i><h2>'+weaponTitle()+'</h2><p>♥ '+r.hp+'/'+r.max+' · '+r.cash+' ECTS · '+r.xp+'/'+r.nextXP+' XP · awanse '+r.adv+'</p><p>Obrażenia pocisku '+dmg+' · średnio co '+delay+' s · lot '+Math.round(U.speed(r))+' px/s · unik '+(u[32]?"wyłączony":U.dash(r).toFixed(1)+' s')+' · magazynek '+(r.risks.includes(2)?"∞":U.ammo(r))+'</p><p>Pokonani '+r.total+' · bossowie '+r.bosses+'</p><p>'+evoHint()+'</p><i>'+slots+'</i>'+lines+'<p>'+[...U.active(r),...r.pen.map(i=>U.penalties[i]),...r.risks.map(i=>T.risks[i]),...[r.curse,r.anomaly].filter(i=>i>=0).map(i=>T.curses[i])].join(" • ")+'</p>')
+   page('<i>INDEKS STUDENTA • S'+r.semester+'</i><h2>'+weaponTitle()+'</h2><p>♥ '+r.hp+'/'+r.max+' · '+r.cash+' ECTS · '+r.xp+'/'+r.nextXP+' XP · awanse '+r.adv+'</p><p>Obrażenia '+(r.bird===13?'ciosu ':'pocisku ')+dmg+' · średnio co '+delay+' s · lot '+Math.round(U.speed(r))+' px/s · unik '+(u[32]?"wyłączony":U.dash(r).toFixed(1)+' s')+' · magazynek '+(r.risks.includes(2)?"∞":U.ammo(r))+'</p><p>Pokonani '+r.total+' · bossowie '+r.bosses+'</p><p>'+evoHint()+'</p><i>'+slots+'</i>'+lines+'<p>'+[...U.active(r),...r.pen.map(i=>U.penalties[i]),...r.risks.map(i=>T.risks[i]),...[r.curse,r.anomaly].filter(i=>i>=0).map(i=>T.curses[i])].join(" • ")+'</p>')
    main.append(U.birds[r.bird][1]+" • ")
    main.append(U.birds[r.bird][0]+" • Krytyk ×2 • "+Math.round(U.crit(r)*100)+"% ")
    btn("Liczby obrażeń "+(state.hideNumbers?"○":"✓"),()=>{state.hideNumbers=!state.hideNumbers;save();indexPage(back)})
@@ -236,13 +237,14 @@ window.Infinite=(()=>{
   }
   function weaponTitle(){
    const base=U.evolved(r)?U.names[r.weapon]:T.weapons[r.weapon]+" "+r.level+"/5"
-   return r.spec==null?base:base+" · "+U.paths[r.weapon][r.spec][0]
+   return r.spec==null?base:base+" · "+U.stances(r)[r.spec][0]
   }
   function evoHint(){
    const w=r.weapon
-   return (r.spec==null?"Od IV semestru wybierzesz specjalizację. ":U.paths[w][r.spec][1]+" ")+U.names[w]+" • "+["przebijające serie","przyciąga wrogów",r.spec===0?"wybuchy w drugim obrocie":"wybuch przy powrocie",r.spec===1?"podwójny krąg":"wachlarz 9 kartek","eksplozje ognia","podwójna fala"][w]+" • "+(U.evolved(r)?"aktywna":"wymaga broni V i karty „"+T.cards[U.needs[w]]+"”")
+   if(r.bird===13)return U.gloves[w]+" • "+(r.spec==null?"Od IV semestru wybierzesz styl walki.":U.stances(r)[r.spec][1])+" Bez amunicji bijesz z połową siły. "+(U.evolved(r)?"Ewolucja aktywna.":"Ewolucja wymaga broni V i karty „"+T.cards[U.needs[w]]+"”.")
+   return (r.spec==null?"Od IV semestru wybierzesz specjalizację. ":U.stances(r)[r.spec][1]+" ")+U.names[w]+" • "+["przebijające serie","przyciąga wrogów",r.spec===0?"wybuchy w drugim obrocie":"wybuch przy powrocie",r.spec===1?"podwójny krąg":"wachlarz 9 kartek","eksplozje ognia","podwójna fala"][w]+" • "+(U.evolved(r)?"aktywna":"wymaga broni V i karty „"+T.cards[U.needs[w]]+"”")
   }
-  function card(i){return U.labels[U.tier(i)]+" · "+T.cards[i]+" "+(r.perks[i]+1)+"/"+U.max(r,i)+" — "+U.rows[i][2]+(U.replace(r,i)?" • wymiana":"")}
+  function card(i){return U.labels[U.tier(i)]+" · "+T.cards[i]+" "+(r.perks[i]+1)+"/"+U.max(r,i)+" — "+U.effect(r,i)+(U.replace(r,i)?" • wymiana":"")}
   function acquire(i,finish,back){
    if(!U.replace(r,i)){if(U.upgrade(r,i))finish();else back();return}
    page("<h2>Wymiana</h2><p>"+card(i)+"</p><p>Wybierz kartę do oddania ze wszystkimi jej poziomami. Utrata wymaganej karty wyłącza ewolucję.</p>")
@@ -319,7 +321,7 @@ window.Infinite=(()=>{
     },shop),"tier"+U.tier(i),slot)
     offer.disabled=black?r.max<=1:r.cash<cost
     const symbol=["✧","✦","✷","♛"][U.tier(i)]
-    offer.innerHTML='<small>'+symbol+' '+U.labels[U.tier(i)]+'</small><strong>'+T.cards[i]+' '+(r.perks[i]+1)+'/'+U.max(r,i)+'</strong><span>'+U.rows[i][2]+(U.replace(r,i)?" • wymiana":"")+'</span><b>'+(black?"Czarny rynek · −1 maks. ♥":cost+" ECTS")+'</b>'
+    offer.innerHTML='<small>'+symbol+' '+U.labels[U.tier(i)]+'</small><strong>'+T.cards[i]+' '+(r.perks[i]+1)+'/'+U.max(r,i)+'</strong><span>'+U.effect(r,i)+(U.replace(r,i)?" • wymiana":"")+'</span><b>'+(black?"Czarny rynek · −1 maks. ♥":cost+" ECTS")+'</b>'
     return slot
    }
    for(const i of r.bag.filter(i=>U.eligible(r).includes(i))){
@@ -460,6 +462,7 @@ window.Infinite=(()=>{
    const coords=e=>{const b=c.getBoundingClientRect(),scale=Math.min(b.width/800,b.height/500);
     return {x:400+(e.clientX-b.left-b.width/2)/scale+(s.camera?.x||0),y:250+(e.clientY-b.top-b.height/2)/scale+(s.camera?.y||0)}};
    const pad=q("#termPad"),knob=q("#termPad i"),toggle=q("#termAuto"),fire=q("#termFire");
+   if(r.bird===13)fire.textContent="Cios"
    function showAuto(){
     toggle.textContent=auto?"Auto ✓":"Auto ✕";
     toggle.setAttribute("aria-pressed",String(auto));
