@@ -62,19 +62,36 @@ window.drawTerm=(c,s,imgs)=>{
    text(k===10?"ZARĘBA ∞":T.foes[b]+" • "+a.phase,x,y+rad+29,16,W,165)
   }else if(k>=5&&k<8){
    dot(x,y,rad,N);dot(x,y,rad,a.hack>0?M:R,4);
-   text(["⚡","📡","🖥️"][k-5],x,y+2,31);text(["POLE","RADAR","USOS"][k-5],x,y+26,15,Y);
+   text(["⚡","📡","🖥️"][k-5],x,y+2,31);text(["POLE WE","RADAR","USOS"][k-5],x,y+26,15,Y);
    text(a.hack>0?"Strefa • "+Math.ceil(a.hack)+" s":"ATAK",x,y+rad+23,16);
    box(x-48,y-66,96,7,N);box(x-48,y-66,96*a.hp/a.max,7,M)
   }else{
    dot(x,y,rad,a.flash>t?W:N);dot(x,y,rad,a.elite?Y:R,2);
+   if(a.hp<a.max){box(x-rad,y-rad-8,rad*2,5,N);box(x-rad,y-rad-8,rad*2*a.hp/a.max,5,M)}
    text(k===11?["☄️","🛰️","✈️","🎈"][a.id%4]:["📐","📄","🧮","🔌","📚","","","","","⚡"][k],x,y+8,rad*1.35)
   }
  }
+ for(const a of s.enemies){
+  if(a.burn>t)dot(a.x,a.y,a.rad+4,"#ff8026",4);
+  if(a.slow>t)dot(a.x,a.y,a.rad+7,"#76eeff",3)
+ }
+ for(const a of s.fx)dot(a.x,a.y,138*T.clamp(1-(a.end-t)/.32,0,1),"#ffda6988",5);
  for(const b of s.bullets){
   const label={tornado:"🌪️",rakieta:"🚀",McSoul:"💀",linijka:"📏",opornik:"Ω",kartka:"📄",B2:"B2",sin:"∿","7":"7"}[b.k];
   dot(b.x,b.y,label?11:7,R);if(label)text(label,b.x,b.y+6,b.k==="tornado"?36:18);else dot(b.x,b.y,3,W)
  }
- for(const a of s.shots){dot(a.x,a.y,a.weapon===1?12:6,[W,Y,M,W,"#ff7218","#5af7ff"][a.weapon]);if(a.weapon===2)text("📐",a.x,a.y+4,21)}
+ for(const a of s.shots){
+  c.save();c.translate(a.x,a.y);c.rotate(a.dir);
+  switch(a.weapon){
+   case 0:line(-15,0,6,0,Y,4);dot(5,0,3,W);break;
+   case 1:dot(0,0,12,Y);dot(0,0,7,W);break;
+   case 2:c.rotate(t*12);text("📐",0,8,26);break;
+   case 3:box(-9,-7,18,14,W);line(-6,0,5,0,N);line(-6,4,1,4,N);break;
+   case 4:dot(0,0,10+a.time*27,"#ff641989");dot(0,0,7,Y);break;
+   case 5:for(let i=-21;i<6;i+=3)line(i,6*Math.sin(i*.27),i+3,6*Math.sin((i+3)*.27),"#65f7ff",4);break
+  }
+  c.restore()
+ }
  const evolution=T.form(r.semester);
  c.save();c.translate(p.x,p.y);if(s.inv>0)dot(0,0,26,"#ffffff88",3);
  if(s.shield)dot(0,0,30,M,2);if(s.boost>0)dot(0,0,38,Y,5);
@@ -89,12 +106,14 @@ window.drawTerm=(c,s,imgs)=>{
  if((r.curse===1||r.anomaly===1)){const v=c.createRadialGradient(p.x,p.y,110,p.x,p.y,390);v.addColorStop(0,"#0000");v.addColorStop(1,"#000d");box(cx,cy,800,500,v)}
  c.restore();
  box(0,0,800,44,N);text("S"+r.semester+" • "+(idx===6?"ZARĘBA":T.stages[idx]),134,28,18,Y,253);
+ const unlimited=r.risks.includes(2),empty=!unlimited&&s.ammo<T.costs[r.weapon];
+ if(!unlimited){box(375,34,70,5,"#443e39");box(375,34,70*s.ammo/s.maxAmmo,5,s.ammo<=9?R:Y)}
  text("♥ "+r.hp+"/"+r.max,316,28,20,R);text("🍞 "+(r.risks.includes(2)?"∞":s.ammo),410,28,18);
  text("ECTS "+r.cash,536,28,18,M);text([0,5,6].includes(idx)?Math.max(0,Math.ceil(T.duration[idx]-t))+" s":idx===1?"Cele "+s.enemies.filter(a=>a.k>=5).length:"Faza "+Math.max(1,...s.enemies.map(a=>a.phase)),704,28,20);
  box(0,458,800,42,N);
- let tip=idx===0?"Fala "+(1+Math.floor(t/15))+" / 8":idx===1?"Leć do strzałek. Zostań w okręgu, potem strzelaj.":idx===5?"Przetrwaj lot na orbitę":idx===6?t>55?"„Resztę proszę sobie wyprowadzić samodzielnie.”":"Przetrwaj wykład. Zaręba ma ∞ HP.":s.law||s.carnot||T.attacks[s.ids[0]];
+ let tip=idx===0?"Fala "+(1+Math.min(4,Math.floor(t/15)))+" / 5":idx===1?"Leć do strzałek. Zostań w okręgu, potem strzelaj.":idx===5?"Przetrwaj lot na orbitę":idx===6?t>55?"„Resztę proszę sobie wyprowadzić samodzielnie.”":"Przetrwaj wykład. Zaręba ma ∞ HP.":s.law||s.carnot||T.attacks[s.ids[0]];
  if(s.heat>0)tip+="  •  "+Math.floor(s.heat)+" °C";
- text(s.until>t?s.msg:s.ammo?tip:"Zbierz chleb • brak amunicji",300,485,18,s.until>t?Y:W,580);
+ text(s.until>t?s.msg:empty?"Zbierz chleb • rezerwa za "+(2.4-(s.dry||0)).toFixed(1)+" s":tip,300,485,18,s.until>t?Y:W,580);
  text(s.dash>0?"Unik "+s.dash.toFixed(1):"UNIK GOTOWY",699,485,17,s.dash>0?W:M);
  if(s.freeze>0){box(0,0,800,500,"#12051bdc");text("WYKŁADOWCA STRACIŁ CIERPLIWOŚĆ",400,177,27,R);portrait(s.rage.boss,400,260,63,Y);text(T.foes[s.rage.boss]+" • FAZA "+s.rage.phase,400,369,29)}
 };

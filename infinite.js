@@ -95,7 +95,7 @@ window.Infinite=(()=>{
    main.append(window.Flight.collection(info.profile?account?.username:null));note("Automatyczny zapis na tym urządzeniu. Wyniki lotów są niezależne od głosowania.")
   }
   function guide(){
-   page("<h2>Zasady lotu</h2><p>WASD lub strzałki poruszają gołębiem. Przytrzymaj spację, aby strzelać do najbliższego celu. Przytrzymanie myszy na planszy pozwala celować ręcznie. Shift wykonuje unik, P wstrzymuje lot.</p><p>Na telefonie przesuń kciuk po lewym polu lub planszy. Im większe wychylenie, tym szybszy lot. Auto strzela do najbliższego celu. Dotknij Auto, by przejść na ręczny ogień, i przytrzymaj Ogień, by strzelać. Zbieraj 🍞 na amunicję, 💚 na leczenie i 🧊 w kotłowni. Unikaj czerwonych pól i fałszywych 🥐.</p><p>Broń, karty, przedmioty i ECTS przechodzą na następny semestr. Utrata ostatniego życia kończy lot, chyba że przysługuje Ci poprawka. Co semestr rośnie trudność. W siódmym czeka komisja.</p>");
+   page("<h2>Zasady lotu</h2><p>WASD lub strzałki poruszają gołębiem. Przytrzymaj spację, aby strzelać do najbliższego celu. Przytrzymanie myszy na planszy pozwala celować ręcznie. Shift wykonuje unik, P wstrzymuje lot.</p><p>Na telefonie przesuń kciuk po lewym polu lub planszy. Im większe wychylenie, tym szybszy lot. Auto strzela do najbliższego celu. Dotknij Auto, by przejść na ręczny ogień, i przytrzymaj Ogień, by strzelać. Po wyczerpaniu amunicji po 2,4 s dostaniesz 6 jednostek rezerwy. Zbieraj 🍞 na amunicję (+15), 💚 na leczenie i 🧊 w kotłowni. Unikaj czerwonych pól i fałszywych 🥐.</p><p>Broń, karty, przedmioty i ECTS przechodzą na następny semestr. Utrata ostatniego życia kończy lot, chyba że przysługuje Ci poprawka. Co semestr rośnie trudność. W siódmym czeka komisja.</p>");
    btn("Wróć",home)
   }
   async function ranking(action="check"){
@@ -135,7 +135,7 @@ window.Infinite=(()=>{
   function ready(){
    const st=T.stats(r),id=r.stage,group=r.groups[id-2]||[];
    const titles=["Ucieczka z wydziału","Kampus • blokada USOS",...r.groups.map(a=>a.map(i=>T.foes[i]).join(" + ")),"Stratosfera","Zięba-Zaręba"];
-   const hint=["Przetrwaj 120 s w sali. Zbieraj ECTS za pokonane przybory i wybieraj ulepszenia.","Znajdź 3 urządzenia. Pozostań w każdym zielonym kręgu przez 29 s, żeby zdjąć osłonę. Zniszcz urządzenia w dowolnej kolejności.",...r.groups.map(a=>a.map(i=>T.attacks[i]).join(" • ")),"Przetrwaj lot na orbitę przez 40 s.","Przetrwaj 60 sekund wykładu. Zdrowie Zaręby jest nieskończone."];
+   const hint=["Przetrwaj 75 s w sali • 5 fal. Zbieraj ECTS za pokonane przybory i wybieraj ulepszenia.","Znajdź 3 urządzenia. Zdejmij osłony w zielonych kręgach. Pole WE wymaga 22 s, radar i USOS po 29 s. Zniszcz urządzenia w dowolnej kolejności.",...r.groups.map(a=>a.map(i=>T.attacks[i]).join(" • ")),"Przetrwaj lot na orbitę przez 40 s.","Przetrwaj 60 sekund wykładu. Zdrowie Zaręby jest nieskończone."];
    page('<i>SEMESTR '+r.semester+'　/　'+T.forms[T.form(r.semester)]+'</i><h2>'+titles[id]+'</h2><div class="termFaces"></div><p>'+hint[id]+'</p><p>'+T.weapons[r.weapon]+" "+r.level+"/5 · ♥ "+r.hp+"/"+r.max+" · "+r.cash+" ECTS · HP wrogów ×"+st.hp.toFixed(2)+'</p>');
    if(id===0&&!r.live)q(".termFaces").innerHTML='<div class="termIntro">„Spójrzmy na to z lotu ptaka!”<br>⚡ Student → Gołąb</div>';
    for(const b of id===6?["art"]:group){const im=imgs[b===1&&(r.variants.absolute||r.semester>=6)?"absolute":b===2&&(r.variants.fire||r.semester>=6)?"fire":b];q(".termFaces").append(im)}
@@ -158,7 +158,7 @@ window.Infinite=(()=>{
    r.tab="shop";save();shop()
   }
   function shop(){
-   const list=[["Bułka • +1 ♥",5,()=>r.hp++,r.hp>=r.max],["Kawa • +8% prędkości",10,()=>T.give(r,1)],["Ściąga • +12% mocy",15,()=>T.give(r,0)],["Młodszy rocznik • pomocnik",20,()=>T.give(r,7)],["Immunitet starosty • tarcza",25,()=>T.give(r,4)],["Warunek • dodatkowe życie",30,()=>r.revive=true,r.revive||r.mode===3||r.used],["Legitymacja • −50%",15,()=>r.discount=true,r.discount],["Tajemniczy przedmiot",12,()=>T.give(r,Math.floor(Math.random()*8))],["Ulepsz broń do "+(r.level+1)+"/5",10*r.level,()=>r.level++,r.level===5]];
+   const list=[["Bułka • +1 ♥",5,()=>r.hp++,r.hp>=r.max],["Kawa • +18% prędkości",10,()=>T.give(r,1),r.perks[1]>=4],["Wzmacniacz • +30% mocy",15,()=>T.give(r,0)],["Młodszy rocznik • pomocnik",20,()=>T.give(r,7)],["Immunitet starosty • tarcza",25,()=>T.give(r,4)],["Warunek • dodatkowe życie",30,()=>r.revive=true,r.revive||r.mode===3||r.used],["Legitymacja • −50%",15,()=>r.discount=true,r.discount],["Tajemniczy przedmiot",12,()=>T.give(r,T.pick(T.available(r),1)[0])],["Ulepsz broń do "+(r.level+1)+"/5",10*r.level,()=>r.level++,r.level===5]];
    page("<i>ETAP ZALICZONY</i><h2>Sklepik studencki</h2><p>"+r.cash+" ECTS · ♥ "+r.hp+"/"+r.max+" · "+T.weapons[r.weapon]+" "+r.level+"/5</p><div class='termGrid'></div>");
    for(const i of r.bag){
     const [label,cost,apply,off]=list[i];if(off)continue;const price=Math.ceil(cost*(r.discount?.5:1));
@@ -252,7 +252,7 @@ window.Infinite=(()=>{
     if(stick&&!control.x&&!control.y){
      control.x=stick.dx;control.y=stick.dy;control.throttle=stick.power
     }
-    const automatic=auto&&s.enemies.some(a=>!a.dead&&!a.hack);
+    const automatic=auto&&T.canFire(s);
     control.fire=automatic||keys("Space")||control.aim||[...touch.values()].includes("fire");
     s.aim=control.aim;let dt=Math.min(.18,(now-prev)/1000);prev=now;
     while(dt>0){
@@ -264,7 +264,7 @@ window.Infinite=(()=>{
       return death()
      }
      if(out==="level"){
-      r.tab="draft";r.options=T.pick([0,1,2,3,4,5,6,7].filter(i=>!(r.mode===3&&i===6)&&!(i===4&&r.perks[4]>=3)),3);
+      r.tab="draft";r.options=T.pick(T.available(r),3);
       r.offer=T.pick([0,1,2,3,4,5].filter(i=>!r.risks.includes(i)&&(i!==2||r.max>1)),1)[0]??null;
       snapshot();sound(1100);return draft()
      }

@@ -46,11 +46,11 @@ const tick=()=>{now+=50;frame(now)}
  pad.onpointercancel(finger(150));tick();assert.equal(input.x,0)
  assert(fire.hidden);toggle.onclick();assert(!fire.hidden)
  fire.onpointerdown(finger(40,3));tick();assert(input.fire);fire.onlostpointercapture(finger(40,3));tick();assert(!input.fire)
- toggle.onclick();s.enemies.push({hack:0,x:20,y:80,k:0,hp:3,next:10});tick();assert(input.fire);s.enemies.pop()
+ toggle.onclick();s.enemies.push({hack:0,x:s.p.x+80,y:s.p.y,rad:15,k:0,hp:3,next:10});tick();assert(input.fire);s.enemies.pop()
  T.step=step
  for(let i=0;i<123;i++)tick()
  const before=s.t;dlg.close();I.open();await wait();click("Wznów");click("Wznów");assert.equal(s.t,before)
- s.t=119.95;tick();tick();click("Dalej");click("Start");assert.equal(s.idx,1)
+ s.t=74.95;tick();tick();click("Dalej");click("Start");assert.equal(s.idx,1)
  s.enemies=[];tick();click("Dalej");click("Start")
  for(let i=2;i<=6;i++){
   assert.equal(s.idx,i)
