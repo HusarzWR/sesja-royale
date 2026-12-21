@@ -4,6 +4,8 @@ const c=new Proxy({createLinearGradient:()=>({addColorStop(){}}),createRadialGra
 class E{
  click(){if(this.download)created.push(this.download)}toDataURL(){return "data:image/png;base64,abc"}
  style={};setPointerCapture(){}
+ getBoundingClientRect(){return {left:0,top:0,width:800,height:500}}
+ closest(){return null}
  constructor(t){this.nodes={};this.children=[];if(t==="dialog")dlg=this}
  set innerHTML(v){this.nodes={};this.html=v;this.children=[]}
  get innerHTML(){return this.html}
@@ -35,22 +37,44 @@ const tick=()=>{now+=50;frame(now)}
  I.open();await wait();click("Nowa");click("Sesja");click("Gołąb");main().children[0].onclick()
  let s;const init=T.init;T.init=r=>(s=init(r))
  ctx.window.matchMedia=()=>({matches:true})
- dlg.close();I.open();await wait();click("Wznów");click("Start")
+ dlg.close()
+ const doc=ctx.document
+ doc.addEventListener=(name,fn)=>handlers[name]=fn
+ E.prototype.requestFullscreen=async function(){doc.fullscreenElement=this;handlers.fullscreenchange()}
+ doc.exitFullscreen=async()=>{doc.fullscreenElement=null;handlers.fullscreenchange()}
+ I.open();await wait();click("Wznów");click("Pełny ekran")
+ assert.equal(doc.fullscreenElement,dlg.querySelector(".flightShell"))
+ click("Start")
  const pad=dlg.querySelector("#termPad"),fire=dlg.querySelector("#termFire"),toggle=dlg.querySelector("#termAuto")
- const finger=(x,id=1)=>({pointerType:"touch",pointerId:id,clientX:x,clientY:100})
+ const field=dlg.querySelector(".flightField")
+ const finger=(x,id=1,target=field)=>({target,pointerType:"touch",pointerId:id,clientX:x,clientY:100})
  const step=T.step;let input
  T.step=(s,k,d)=>{input={...k};return step(s,k,d)}
- pad.onpointerdown(finger(80));tick();assert.equal(input.x,0)
- pad.onpointermove(finger(94));tick();assert(input.throttle>0&&input.throttle<1);assert.equal(input.x,1)
- pad.onpointerdown(finger(20,2));pad.onpointermove(finger(150));tick();assert.equal(input.throttle,1)
+ field.onpointerdown(finger(560));tick();assert.equal(input.x,0)
+ field.onpointerdown(finger(80));assert(!pad.hidden);assert.equal(pad.style.transform,"translate(80px,100px)");tick();assert.equal(input.x,0)
+ field.onpointermove(finger(94));tick();assert(input.throttle>0&&input.throttle<1);assert.equal(input.x,1)
+ field.onpointerdown(finger(20,2));field.onpointermove(finger(150));tick();assert.equal(input.throttle,1)
+ assert.equal(pad.style.transform,"translate(124px,100px)")
+ field.onpointermove(finger(120));tick();assert.equal(input.x,-1)
+ field.onpointermove(finger(160));tick();assert.equal(input.x,1)
  dlg.querySelector("#termDash").onpointerdown();tick();assert(s.dash>0&&s.bx===1)
- pad.onpointercancel(finger(150));tick();assert.equal(input.x,0)
+ field.onpointercancel(finger(150));tick();assert.equal(input.x,0)
+ assert(pad.hidden)
+ field.onpointerdown(finger(60));field.onpointermove(finger(100));handlers.resize();tick()
+ assert.equal(input.x,0);assert(pad.hidden)
+ const expand=dlg.querySelector(".termKeys").children[0]
+ await expand.onclick();assert.equal(doc.fullscreenElement,null)
+ await expand.onclick();assert(doc.fullscreenElement)
  assert(fire.hidden);toggle.onclick();assert(!fire.hidden)
- fire.onpointerdown(finger(40,3));tick();assert(input.fire);fire.onlostpointercapture(finger(40,3));tick();assert(!input.fire)
+ fire.closest=()=>fire
+ field.onpointerdown(finger(90));field.onpointermove(finger(115))
+ field.onpointerdown(finger(740,3,fire));tick();assert(input.fire);assert.equal(input.x,1)
+ field.onlostpointercapture(finger(740,3));tick();assert(!input.fire);assert.equal(input.x,1)
+ field.onpointerup(finger(115));tick();assert(pad.hidden);assert.equal(input.x,0)
  toggle.onclick();s.enemies.push({hack:0,x:s.p.x+80,y:s.p.y,rad:15,k:0,hp:3,next:10});tick();assert(input.fire);s.enemies.pop()
  T.step=step
  for(let i=0;i<123;i++)tick()
- const before=s.t;dlg.close();I.open();await wait();click("Wznów");click("Wznów");assert.equal(s.t,before)
+ const before=s.t;dlg.close();assert.equal(doc.fullscreenElement,null);delete E.prototype.requestFullscreen;I.open();await wait();click("Wznów");click("Wznów");assert.equal(s.t,before)
  handlers.keydown({code:"KeyP",preventDefault(){}})
  click("Indeks");assert(main().html.includes("INDEKS"));click("Wróć");click("Wznów")
  for(let sem=1;sem<=8;sem++){
@@ -85,6 +109,6 @@ const tick=()=>{now+=50;frame(now)}
  s.r.hp=0;tick();click("Warunek");click("Wznów");assert(s.r.used)
  s.r.hp=0;tick();assert(main().html.includes("RAPORT LOTU"));click("Pobierz");assert.equal(created[0],"Raport-lotu-S9.png");click("Zakończ");assert.equal(JSON.parse(save['sr.release1.endless.["guest","local"]']).run,null)
  click('Ostatni raport');assert(main().html.includes('decree'));click('Zakończ');click('Nowa');click('Sesja');click('Zięba')
- console.log('20s mini, access, save/resume, shop, 8 semesters, draft, revival, death OK')
+ console.log('20s mini, floating stick, multi-touch, fullscreen, rotation, access, save/resume, shop, 8 semesters, draft, revival, death OK')
 })()
 

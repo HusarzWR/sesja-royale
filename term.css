@@ -27,31 +27,65 @@ dialog.term{width:min(96vw,920px);max-width:98vw;max-height:96dvh;overflow:auto;
 @media(max-width:600px){.termHero{padding:14px}.termHero p{max-width:78%}.term button{padding:10px}.term h2{font-size:clamp(21px,6vw,32px)}.term p{font-size:14px}}
 @media(max-height:500px){.term header,.termKeys{padding:3px}.term header button,.termKeys button{padding:6px}.term canvas[aria-label]{max-height:calc(96dvh - 80px)}}
 
-#termPad,#termAuto,#termFire[hidden]{display:none}
-@media(pointer:coarse){
- .term main:has(canvas[aria-label]){user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
- .term .termKeys{display:grid;grid-template-columns:1.55fr 1fr 1fr;grid-template-rows:repeat(2,56px);gap:6px;padding:8px;touch-action:none}
- .term .termKeys button{padding:3px;height:100%;font-size:14px}
- #termPad{display:grid;place-items:center;grid-row:1/3;touch-action:none;border-radius:12px;background:radial-gradient(circle,#111419 44px,#ad7647 45px,#191919 47px)}
- #termPad i{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#ffc587,#bd5b22 65%,#632d17);box-shadow:0 3px 8px #000;pointer-events:none}
- #termAuto{display:block;grid-column:2;grid-row:1}
- #termAuto[aria-pressed=true]{color:#8fffd3;border-color:#60b892}
- #termDash{grid-column:3;grid-row:1/3;background:linear-gradient(#ffbd73,#f48639);color:#241508;font-size:18px}
- #termFire:not([hidden])~#termDash{grid-row:2}
- #termFire{grid-column:3;grid-row:1}
- #termPause{grid-column:2;grid-row:2}
- .term canvas[aria-label]{max-height:calc(96dvh - 211px)}
+#termAuto,#termFire[hidden],#termPad[hidden],.term .termExpand[hidden]{display:none}
+.flightField{position:relative;touch-action:none;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.flightShell:fullscreen{background:#12161a;color:#fff7eb;overflow:auto;overscroll-behavior:none;box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.flightShell:fullscreen>main:not(:has(.flightField)){max-width:920px;margin:auto}
+#termPad{
+ position:absolute;pointer-events:none;z-index:2;left:-42px;top:-42px;width:84px;height:84px;
+ box-sizing:border-box;border-radius:50%;border:2px solid #ffcd8dbc;display:grid;place-items:center;
+ background:radial-gradient(circle,#ffbc6338 2px,#11141969 4px 26px,#f6ae6144 27px 28px,#11141973 29px);
+ box-shadow:0 2px 6px #0005,inset 0 0 12px #070d18a8
 }
-@media(pointer:coarse) and (orientation:landscape) and (max-height:600px){
- .term main:has(canvas[aria-label]){display:grid;grid-template-columns:19% minmax(0,1fr) 16%;grid-template-rows:repeat(4,1fr);gap:4px;padding:4px;height:calc(96dvh - 64px);box-sizing:border-box}
- .term .termKeys{display:contents}
- .term main canvas[aria-label]{grid-column:2;grid-row:1/5;height:100%;max-height:100%;min-width:0;min-height:0}
- #termPad{grid-column:1;grid-row:1/5}
- #termPause{grid-column:3;grid-row:1}
- #termAuto{grid-column:3;grid-row:2}
- #termDash{grid-row:3/5}
- #termFire{grid-row:3}
- #termFire:not([hidden])~#termDash{grid-row:4}
+#termPad i{display:block;width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 38% 30%,#ffecb7,#f99238 52%,#922e0a);box-shadow:0 2px 5px #0009;opacity:.88}
+@media(pointer:coarse){
+ dialog.term:has(.flightField){width:100%;height:100dvh;max-height:100dvh;max-width:100%;margin:0;inset:0;border:0;border-radius:0;overflow:hidden;background:#080e18}
+ .term .flightShell:has(.flightField){height:100%;box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+ .term .flightShell:has(.flightField) header{display:none}
+ .term .flightShell:has(.flightField) .termNotice:not(:empty){position:absolute;top:14%;left:10%;width:70%;color:#fff3cb;background:#261809e0;pointer-events:none}
+ .term main:has(.flightField),.term .flightField{width:100%;height:100%;padding:0}
+ .term .flightField{background:radial-gradient(ellipse at center,#282f38,#080e18 85%)}
+ .term .flightField canvas[aria-label]{height:100%;max-height:none;object-fit:contain;object-position:center}
+ .term .termKeys{
+  position:absolute;inset:0 5px 0 auto;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  gap:clamp(5px,2dvh,16px);background:none;box-shadow:none;padding:0;pointer-events:none
+ }
+ .term .termKeys button{
+  flex:none;pointer-events:auto;font-size:12px;line-height:1.1;padding:2px;margin:0;
+  width:58px;height:clamp(40px,12dvh,50px);border-radius:16px;background:#111720df;border-color:#976943
+ }
+ .term .termKeys .termExpand{order:-2;font-size:25px}
+ #termPause{order:-1}
+ #termAuto{display:block}
+ #termAuto[aria-pressed=true]{color:#8fffd3;border-color:#60b892}
+ #termDash,#termFire{border-radius:50%;width:clamp(54px,19dvh,72px);height:clamp(54px,19dvh,72px);font-size:15px}
+ #termDash{background:linear-gradient(#ffbd73,#f48639);color:#241508;border:2px solid #ffe6bc;box-shadow:0 3px 8px #000b}
+ #termFire{color:#ffe0cc;background:#822f26db}
+ .term .termKeys button:active{transform:scale(.92)}
+}
+@media(pointer:coarse) and (orientation:landscape){
+ .term .flightField canvas[aria-label]{width:min(160dvh,100% - clamp(64px,21dvh,84px));margin-left:max(0px,50% - 80dvh)}
+}
+@media(pointer:coarse) and (orientation:portrait){
+ .term .flightField canvas[aria-label]{height:65%;object-position:center 70%}
+ .term .termKeys{inset:65% 4% 2% 51%;flex-flow:row wrap;align-content:center;justify-content:flex-end;gap:8px}
+ .term .termKeys button{width:46%;height:44px}
+ .term .termKeys #termAuto{order:-3}
+ .term .termKeys #termPause{order:-4}
+ .term .termKeys #termDash,.term .termKeys #termFire{width:min(46%,70px);height:58px;border-radius:24px}
+ .term .flightField:after{content:"↔  STERUJ TUTAJ";position:absolute;left:5%;top:80%;color:#eac18a99;letter-spacing:.06em;font:700 12px monospace;pointer-events:none}
+ .term .flightField:has(#termPad:not([hidden])):after{display:none}
+}
+@media(pointer:coarse) and (max-height:550px) and (orientation:portrait){
+ .term .termKeys{inset:58% 4% 1% 51%;gap:4px}
+ .term .flightField canvas[aria-label]{height:58%}
+ .term .termKeys button{height:36px}
+ .term .termKeys #termDash,.term .termKeys #termFire{height:42px}
+}
+@media(pointer:coarse) and (max-height:270px) and (orientation:landscape){
+ .term .termKeys{gap:3px}
+ .term .termKeys button{height:34px}
+ .term .termKeys #termDash,.term .termKeys #termFire{height:40px}
 }
 .term .tier0,.term .tier1,.term .tier2,.term .tier3{border-left:5px solid var(--rarity);text-align:left;padding:13px 15px}
 .term .tier0{--rarity:#ccd8df}
