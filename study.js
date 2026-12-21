@@ -141,19 +141,35 @@ window.Study=(()=>{
  const gain=n=>[0,1,1.75,2.3,2.7,3,3.2,3.35][n]||0
  const ammo=r=>Math.round((36+15*gain(r.perks[5]))*(r.pen.includes(9)?.8:1))
  const birds=[
-  ["Gołąb","Uniwersalny • standardowe parametry","#7697bb","#65edcc"],
+  ["Zięba-Zaręba","Domyślna • bez specjalnej mocy i bez kar","#c27239","#ffe5a0"],
+  // IDs 1–6 are reserved for continuing campaigns started before 7.3.
   ["Jastrząb","Łowca • +30% siły, −1 ♥","#a34827","#ffc972"],
   ["Sowa","Badaczka • +25% XP z walki","#694370","#ffc455"],
   ["Pingwin","Pancerny • +2 ♥, −18% prędkości","#182639","#9fe6ff"],
   ["Kurczak","Debiutant • od −15% siły do +45%, co semestr +10 p.p.","#ffc549","#fff198"],
   ["Feniks","Raz na lot odradza się z 1 ♥","#f63b21","#ffbf36"],
-  ["Zięba","Precyzja • 12% szansy na krytyk","#ce6332","#ffe9bb"],
-  ["pieKaczka","Piekarski unik • każdy unik działa jak chleb i odnawia bazowo 15 amunicji","#148670","#ffc562"]
+  ["Zięba archiwalna","Precyzja • 12% szansy na krytyk","#ce6332","#ffe9bb"],
+  ["pieKaczka","Piekarski unik • każdy unik działa jak chleb i odnawia bazowo 15 amunicji","#148670","#ffc562","Władca glutenu","Świeżutkie!","Wyczerpano wydziałowe rezerwy mąki."],
+  ["Czajka","Serie eliminacji przyspieszają strzały. Przy 15 włącza się 4 s szału bez kosztu amunicji.","#146244","#b1ff5b","Challenger","Jeszcze jeden mecz i idę się uczyć.","Nieobecność na egzaminie. Trwał mecz rankingowy."],
+  ["iGołąb Pro Max","Unik zostawia wybuchowe awizo. Co 25 s dostajesz paczkę. Ceny +15%.","#375493","#d4e9ff","Ultra 1 TB","Próba doręczenia nie powiodła się.","Decyzję o skreśleniu awizowano dwukrotnie."],
+  ["Bocianissimo","Trzy fale organowe co 12 s. Dystans zwiększa obrażenia do +40% na etap.","#edebe2","#ff6c54","Archanioł kolei","Muszę już wyjeżdżać, bo jutro mam na ósmą.","Pociąg do wiedzy odjechał z innego peronu."],
+  ["Kura Burzowa","Zbierz 5 składników na potrawę i trzy pioruny. Szybkostrzelność −20%.","#da5830","#ffd461","Szefowa burzy","Ile porcji na ten semestr?","Zamiast sprawozdania oddano przepis na lasagne."],
+  ["Dzięcioł Heavy Metal","Trafienia ładują 8 s solówki z przebiciem i basem. Po niej −25% siły przez 3 s.","#454059","#ff4170","Władca przesteru","Raz, dwa, trzy, cztery!","Przekroczono limit hałasu na egzaminie pisemnym."],
+  ["Kiwiceps","Co 20 s znika i wraca z premią siły. Chleb buduje masę. −20% XP i −10% prędkości.","#96522b","#e7ae68","Absolutna masa","Na klatę zawsze opa.","Frekwencja 100%. Niestety na siłowni."],
+  ["Maskonur TDI","Ruch ładuje turbo. Ryby dają premie. Pierwsze ulepszenie broni w semestrze za pół ceny.","#223444","#ff8036","Władca fiordów","Na zimnym też można!","Zamontowano turbinę w maszynie do filetowania."],
+  ["KakaDIVA","Urok przejmuje wrogów. Manicure i tablet dają premie. Po uniku 0,6 s przerwy w ogniu.","#ce4988","#ffc4ed","Królowa zaliczeń","To aplikacja edukacyjna!","847 poziomów. Ani jednego w sylabusie."],
+  ["Kruk Narrator","Co 20 s losuje gatunek filmu. Co piąty atak powtarza za darmo z 70% siły.","#453d75","#dfbc69","Narrator wszechświata","Previously, on Sesja Royale…","Po 47 minutach komisja przerwała narrację."],
+  ["Puchacz 2005","Co 18 s zakłóca rzeczywistość. Ma 20% szans na zignorowanie trafienia.","#8e624e","#91e1ff","Paradoks czasu","A my dzisiaj mamy zajęcia?","Na pytanie o rok studiów padła odpowiedź 2005."],
+  ["Prof. Orzeł","Buduje maszyny, ma 4 karty przy awansie i wymianę raz na semestr. Siła −15%.","#39465b","#ffd762","Architekt sesji","Dobra, sprawdźmy, czy działa.","Po weryfikacji przeniesiono do kadry naukowej."],
+  ["GołęBANDYTA","Eliminacje podnoszą poziom pościgu. Przytrzymaj unik, żeby nurkować do 2 s i zgubić gwiazdkę.","#587489","#70ffff","Mistrz pościgu","Jeszcze zdążę na basen.","Po drodze na egzamin zgubiono pościg."],
+  ["Gawron Naśladowca","Kopiuje moce pokonanych bossów i zadaje im +20% obrażeń. −15% ECTS za zwykłych wrogów.","#335064","#88f5cb","Rada wydziału","Dziś ja prowadzę zajęcia.","Nieobecność na ćwiczeniach. Prowadzenie 147 godzin wykładów."],
+  ["Pomurnik Autostopowicz","Unik wystrzeliwuje linę. Eliminacja liną odnawia unik. Co 25 s łap okazję. Prędkość −15%.","#703241","#ff7250","Zdobywca szczytów","Dokąd jedziemy?","Ostatni kontakt ze stacji benzynowej na Kaukazie."]
  ]
+ const roster=[0,...birds.map((_,i)=>i).slice(8),7]
  const crit=r=>r.bird===6?.12:.05
- const speed=r=>(r.bird===3?.82:1)*220*(1+.12*gain(r.perks[1]))*(r.perks[28]?(r.perks[18]?.92:.75):1)*(r.risks.includes(1)?1.7:1)*(r.pen.includes(8)?.90:1)
- const rate=r=>(1+.15*gain(r.perks[3])+(r.perks[41]?.25+.1*r.perks[41]:0))*(r.perks[42]?1.75+.25*r.perks[42]:1)
- const power=r=>(r.bird===1?1.30:r.bird===4?Math.min(1.45,.85+.1*(r.semester-1)):1)*(r.perks[42]?.65:1)*(1+.2*gain(r.perks[0]))*(1+.22*(r.level-1))*(r.perks[30]?2:1)*(r.risks.includes(2)?.75:1)*(r.risks.includes(0)?2:1)*(r.risks.includes(3)?.8:1)*(r.hp===1?1+.35*r.perks[38]:1)*(evolved(r)?1.35:1)
+ const speed=r=>(r.bird===13?.9:r.bird===21?.85+.05*r.won.length:1)*(r.bird===3?.82:1)*220*(1+.12*gain(r.perks[1]))*(r.perks[28]?(r.perks[18]?.92:.75):1)*(r.risks.includes(1)?1.7:1)*(r.pen.includes(8)?.90:1)
+ const rate=r=>(r.bird===11?.8:1)*(1+.15*gain(r.perks[3])+(r.perks[41]?.25+.1*r.perks[41]:0))*(r.perks[42]?1.75+.25*r.perks[42]:1)
+ const power=r=>(r.bird===18?.85:r.bird===13?1+.05*Math.min(10,Math.floor((r.breadCount||0)/5)):1)*(r.bird===1?1.30:r.bird===4?Math.min(1.45,.85+.1*(r.semester-1)):1)*(r.perks[42]?.65:1)*(1+.2*gain(r.perks[0]))*(1+.22*(r.level-1))*(r.perks[30]?2:1)*(r.risks.includes(2)?.75:1)*(r.risks.includes(0)?2:1)*(r.risks.includes(3)?.8:1)*(r.hp===1?1+.35*r.perks[38]:1)*(evolved(r)?1.35:1)
  const dash=r=>3-.4*gain(r.perks[8])-(r.perks[1]&&r.perks[8]?.3:0)+(r.pen.includes(4)?1:0)
  function migrate(r){
   if(!r)return
@@ -171,20 +187,24 @@ window.Study=(()=>{
   return r
  }
  function money(r,v){
-  r.fraction+=v*(1+.15*gain(r.perks[10]))*(r.pen.includes(1)?.8:1)
+  r.fraction+=v*(r.bird===15&&r.goldNails?1.5:1)*(1+.15*gain(r.perks[10]))*(r.pen.includes(1)?.8:1)
   const n=Math.floor(r.fraction);r.fraction-=n;r.ects+=n;r.cash+=n
  }
  function award(r,a){
   const boss=a.boss>=0,heavy=a.k>=12,medium=[0,2,3].includes(a.k)
   r.total++;r.kills++
   const xp=boss?30:heavy?6:medium?2+r.perks[34]:1
-  r.xp+=xp
+  if(r.bird===13){
+   const parts=(r.xpParts||0)+4*xp
+   r.xp+=Math.floor(parts/5);r.xpParts=parts%5
+  }else r.xp+=xp
   if(r.bird===2){const carry=(r.studyXP||0)+xp;r.xp+=Math.floor(carry/4);r.studyXP=carry%4}
   const balance=r.ects
+  const factor=r.bird===20?.85:1
   if(boss)money(r,a.k===10?20:10)
   else if(r.mobCash>=34)return
-  else if(heavy)money(r,a.k===15?3+Math.floor(Math.random()*3):1+Math.floor(Math.random()*2))
-  else if(Math.random()<(medium?.15:.05))money(r,1)
+  else if(heavy)money(r,factor*(a.k===15?3+Math.floor(Math.random()*3):1+Math.floor(Math.random()*2)))
+  else if(Math.random()<(medium?.15:.05))money(r,factor)
   if(!boss)r.mobCash=(r.mobCash||0)+r.ects-balance
  }
  function due(r){
@@ -194,6 +214,6 @@ window.Study=(()=>{
   r.adv++;r.lastUp=r.seconds;r.xp-=r.nextXP;r.nextXP+=6+3*r.semester
  }
  const prices=[[8,10,12,15,18,21,25],[15,20,25,30,36,43,50],[30,40,50,60,73,86,100],[55,70,90,110,130,155,180],[100,130,165,200,240,285,330],[60,80,100,120,145,170,200],[5,8,11,15,18,22,25]]
- const price=(r,k)=>Math.ceil(prices[k][Math.min(6,r.semester-1)]*(1+Math.max(0,r.semester-7)*.07)*(r.pen.includes(0)?1.25:1))
- return {birds,crit,paths,style,cost,range,interval,multiplier,active,rows,labels,penalties,needs,names,tier,limit,max,owned,replace,evolved,eligible,draw,upgrade,remove,gain,ammo,speed,rate,power,dash,migrate,money,award,due,level,price}
+ const price=(r,k)=>Math.ceil((r.bird===9?1.15:1)*prices[k][Math.min(6,r.semester-1)]*(1+Math.max(0,r.semester-7)*.07)*(r.pen.includes(0)?1.25:1))
+ return {roster,birds,crit,paths,style,cost,range,interval,multiplier,active,rows,labels,penalties,needs,names,tier,limit,max,owned,replace,evolved,eligible,draw,upgrade,remove,gain,ammo,speed,rate,power,dash,migrate,money,award,due,level,price}
 })()

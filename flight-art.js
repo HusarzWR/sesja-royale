@@ -16,7 +16,7 @@ window.FlightArt=(()=>{
  function oval(c,x,y,w,h,color,angle=0){
   c.beginPath();c.ellipse(x,y,w,h,angle,0,tau);c.fillStyle=color;c.fill()
  }
- function bird(c,id,t){
+ function bird(c,id,t,semester=1){
   const [,,coat,trim]=window.Study.birds[id]
   c.save()
   const flap=Math.sin(t*14)
@@ -48,6 +48,79 @@ window.FlightArt=(()=>{
    path(c,"#dbaf7e",[[-8,-14],[8,-14]],1)
   }else{
   path(c,ink,[[-5,-4],[5,-4],[0,2]]);path(c,gold,[[-4,-4],[4,-4],[0,0]])
+  }
+  // Distinct silhouettes remain visible in the small arena sprites.
+  const stroke=(color,width,...pts)=>path(c,color,pts,width)
+  const cap=(color)=>{oval(c,0,-14,11,5,color);oval(c,5,-12,10,1.8,trim)}
+  const glasses=()=>{
+   stroke(ink,2,[-11,-8],[11,-8])
+   for(const d of [-1,1]){oval(c,d*5,-7,4.7,3.8,ink);stroke(trim,.9,[d*5-2,-6],[d*5+1,-9])}
+  }
+  switch(id){
+   case 0:
+    path(c,"#465670",[[-11,-8],[-8,-15],[0,-17],[10,-13],[10,-9],[0,-12]])
+    stroke("#8a4317",2,[-5,7],[6,7]);break
+   case 8:
+    stroke(ink,3,[3,-13],[-5,-20],[-13,-21])
+    stroke(trim,2,[-10,-6],[-10,-13],[0,-17],[10,-13],[10,-6])
+    for(const d of [-1,1])oval(c,11*d,-6,3,6,ink)
+    path(c,coat,[[-9,2],[9,2],[7,11],[-7,11]])
+    stroke(trim,2,[3,2],[-2,6],[2,6],[-3,11]);break
+   case 9:
+    cap(ink);oval(c,0,-15,2,2,gold)
+    stroke("#71351e",3,[-10,1],[9,10])
+    c.fillStyle=ivory;c.fillRect(-6,4,12,7);stroke(coat,1,[-6,4],[0,8],[6,4]);break
+   case 10:
+    for(let i=0;i<3;i++)for(const d of [-1,1])stroke(gold,2,[d*(13+i*3),-10-i*4],[d*(13+i*3),3])
+    path(c,trim,[[-4,-3],[4,-3],[0,12]]);break
+   case 11:
+    for(const x of [-6,0,6])oval(c,x,x?-15:-17,4,5,"#ec3035")
+    stroke(ink,3,[9,8],[18,-3]);oval(c,7,9,7,5,ink);oval(c,7,8,4,3,ivory);oval(c,7,8,1.8,1.8,gold);break
+   case 12:
+    path(c,trim,[[-10,-11],[-8,-22],[-4,-17],[1,-23],[2,-17],[9,-19],[7,-12]])
+    glasses();stroke(gold,3,[-6,9],[17,-3]);oval(c,-5,9,7,5,trim);oval(c,-4,9,2,2,ink);break
+   case 13:
+    for(const d of [-1,1]){
+     oval(c,d*15,4,7,6,trim);oval(c,d*20,0,4,6,coat)
+     stroke(ink,4,[d*16,-4],[d*24,-4]);stroke(ink,4,[d*24,-8],[d*24,0])
+    }
+    stroke(ink,3,[-7,1],[0,10],[7,1]);break
+   case 14:
+    path(c,"#ff5721",[[-6,-4],[6,-4],[0,7]]);stroke(gold,2,[-4,-2],[4,-2])
+    for(const d of [-1,1]){oval(c,d*11,8,5,5,"#7ab7ce");oval(c,d*11,8,3,3,ink);oval(c,d*11,8,1,1,ivory)}
+    break
+   case 15:
+    for(let i=0;i<4;i++)oval(c,i*3-2,-16,2.2,6-i*.65,trim,.4+i*.3)
+    for(const d of [-1,1])oval(c,d*10,-1,2,3,gold)
+    c.fillStyle=ink;c.fillRect(-8,3,16,10);c.fillStyle="#f78fff";c.fillRect(-6,4,12,7)
+    stroke(ivory,1,[1,5],[-2,9]);break
+   case 16:
+    for(const d of [-1,1])oval(c,d*11,-7,3,6,ink)
+    stroke(ink,3,[8,5],[15,11]);oval(c,7,5,4,5,gold,-.7)
+    for(let j=3;j<=7;j+=2)stroke(ink,.8,[4,j],[10,j]);break
+   case 17:
+    for(const d of [-1,1]){
+     path(c,coat,[[d*10,-9],[d*12,-20],[d*3,-14]])
+     oval(c,d*5,-7,5.5,6,trim);oval(c,d*5,-7,4,4,ivory);oval(c,d*5+1,-7+d,1.7,2,ink)
+    }
+    oval(c,0,7,5,5,ink);stroke(trim,1.4,[-3,6],[0,7],[0,3]);break
+   case 18:
+    path(c,ink,[[-11,-14],[0,-19],[11,-14],[0,-11]]);stroke(gold,1,[9,-14],[11,-8])
+    for(const d of [-1,1]){oval(c,d*5,-7,5,5,gold);oval(c,d*5,-7,4,4,ink);oval(c,d*5,-7,2,2,"#7edcff")}
+    path(c,coat,[[-5,1],[0,3],[5,1],[0,10]]);break
+   case 19:
+    cap("#19273c");glasses();stroke(gold,2,[-9,2],[0,9],[9,2]);oval(c,0,9,2.5,2.5,gold);break
+   case 20:
+    path(c,trim,[[-13,-12],[0,-8],[13,-12],[9,-4],[0,-5],[-9,-4]])
+    for(const d of [-1,1])oval(c,d*5,-7,2,2,ink)
+    path(c,ink,[[-8,2],[8,11],[8,2],[-8,11]]);break
+   case 21:
+    cap(trim);stroke(ink,2,[-8,2],[8,11]);stroke(ink,2,[8,2],[-8,11])
+    oval(c,0,7,3,3,gold);stroke(gold,1.6,[0,7],[10,14],[18,10],[18,3],[14,6]);break
+  }
+  if(semester>=4){
+   for(const d of [-1,1])stroke(semester>=7?gold:trim,2,[d*12,6],[d*23,10],[d*30,4])
+   if(semester>=7)for(let i=0;i<6;i++)oval(c,29*Math.cos(i*1.047+t),18*Math.sin(i*1.047+t),1.5,1.5,gold)
   }
   c.restore()
  }

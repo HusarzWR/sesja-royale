@@ -32,6 +32,7 @@ window.Term=(()=>{
    version:7,perks:Array(U.rows.length).fill(0),risks:[],revive:false,discount:false,loss:0,used:false,won:[],nextXP:16};
   U.migrate(r);plan(r);return r
  }
+ const flock=window.makeFlock?.({hit,pulse,fragment,tell,bullet,clamp,D,rand,credit:U.money,foes})
  const available=U.eligible,give=U.upgrade,credit=U.money;
  function risk(r,n){
   r.risks.push(n)
@@ -63,12 +64,14 @@ window.Term=(()=>{
    a.base=x;a.slot=i;a.next=1;a.guard=b===5?5:0
    if(b===0)for(let j=0;j<3;j++)add(multi?150+j*76:210+j*190,multi?235:225,9,24,24)
   })
+  flock?.start(s)
   s.fireForm=r.variants.fire||n>=6;s.absolute=r.variants.absolute||n>=6;
   return s
  }
  function tell(s,msg){s.msg=msg;s.until=s.t+1.6}
  function hurt(s,cause){
   const r=s.r;if(s.inv>0||r.hp<=0)return;
+  if(r.bird===17&&rand(5)===0){s.inv=.65;tell(s,"CO?");return}
   s.inv=[3.5,2.4,1.4,1][r.mode]+(s.idx===0&&r.mode<2?.55:0);
   if(s.brake&&r.perks[60]){s.brake=false;tell(s,"Hamowanie odzyskowe");return}
   if(s.shield){s.shield--;s.protect=s.t+(r.perks[35]?20:30);tell(s,"IMMUNITET");return}
@@ -82,6 +85,7 @@ window.Term=(()=>{
    r.reborn=true;r.hp=1;s.inv+=1;tell(s,"Feniks • powrót z popiołów")
    burst(s,s.p,"#ff6c22",false)
   }
+  if(!r.hp)flock?.rescue(s)
   if(!r.hp&&r.revive&&r.mode!==3){r.revive=false;r.used=true;r.conditions++;r.hp=Math.min(r.max,2);tell(s,"Warunek zaliczony")}
  }
  function bullet(s,a,ang,v,k,life=5){
@@ -96,10 +100,12 @@ window.Term=(()=>{
   s.marks.push({x,y,w,h,k,born:s.t,start:s.t+wait+(s.r.risks.includes(3)?.38:0),live})
  }
  function volley(s,a){
-  const {p,r,t}=s,b=a.boss,ang=Math.atan2(p.y-a.y,p.x-a.x),f=a.phase>1,m=s.ids.length>1;
+  const {r,t}=s,p=r.bird===13&&s.flock?.until>t?s.flock.bench:s.p
+  const b=a.boss,ang=Math.atan2(p.y-a.y,p.x-a.x),f=a.phase>1,m=s.ids.length>1;
   if(a.guard>t)return
   if(t<a.next)return;
   a.next=t+(m?3.4:2.05)*(f?.78:1);if(s.idx===1)a.next=t+(a.k===5?3.7:3.1)-.35*(3-s.enemies.filter(e=>e.k>=5).length);
+  if(b>=0&&r.bird===15&&rand(100)<15){tell(s,"To tylko notatki!");return}
   if(b===1)return experiment(s,a,ang)
   if(a.phase===3){a.next=t+(m?2.45:1.35);ring(s,a,m?4:8,112,"iskra")}
   switch(b){
@@ -157,7 +163,18 @@ window.Term=(()=>{
   if(a.dead||a.hack>0)return;
   if(a.guard>s.t)return;
   if(a.boss===0&&s.enemies.some(b=>b.k===9&&!b.dead)){tell(s,"Najpierw generatory!");return}
-  const crit=direct&&Math.random()<U.crit(s.r)
+  const f=s.flock
+  if(direct&&f){
+   if(s.r.bird===12&&s.t>=f.next)f.charge=Math.min(100,f.charge+3)
+   if(s.r.bird===11&&f.meal===2&&f.until>s.t){a.burn=s.t+1.6;a.burnPower=power*1.5}
+   if(s.r.bird===13&&f.rate>1&&a.boss<0&&a.k!==9){
+    const dist=D(a,s.p)||1
+    a.x=clamp(a.x+(a.x-s.p.x)*9/dist,20,s.width-20);a.y=clamp(a.y+(a.y-s.p.y)*9/dist,52,s.height-50)
+   }
+  }
+  if(a.marked>s.t)power*=1.35
+  if(s.r.bird===20&&s.r.won.includes(a.boss))power*=1.2
+  const crit=direct&&Math.random()<U.crit(s.r)+(f?.crit||0)
   if(crit)power*=2
   if(a.boss>=0){
    const ratio=U.power(s.r)*U.rate(s.r)
@@ -178,11 +195,18 @@ window.Term=(()=>{
     return
    }
   }
+  if(a.boss>=0&&s.r.bird===15&&a.phase===3&&!a.appeal&&a.hp-power<=a.max*.1){
+   a.appeal=true
+   if(s.r.appeal!==s.r.semester&&rand(2)){s.r.appeal=s.r.semester;power=a.hp;tell(s,"No dobrze, niech będzie trzy…")}
+  }
   impact(s,a,Math.min(a.hp,power),crit)
   a.hp-=power;a.flash=s.t+.09;
   if(a.hp>0)return;
   a.dead=true;const r=s.r;
-  U.award(r,a);
+  const xp=r.xp
+  U.award(r,a)
+  if(r.bird===11&&f?.meal===3&&f.until>s.t)r.xp+=r.xp-xp
+  flock?.kill(s,a)
   s.combo=s.comboEnd>s.t?s.combo+1:1;s.comboEnd=s.t+2
   r.bestCombo=Math.max(r.bestCombo||0,s.combo)
   burst(s,a,colors[a.boss]||"#ffb54b",a.boss>=0)
@@ -215,12 +239,13 @@ window.Term=(()=>{
   const u=r.perks,evo=!helper&&U.evolved(r),star=u[25]&&Math.floor(s.t/4)%2
   const power=U.power(r)*(1+(s.moving||0)*u[18]*.03)*(1+(s.temp||0)*.007*u[22])*(star?1+.2*u[25]:1)
   const style=helper?-1:U.style(r),charge=helper?1:U.multiplier(r)
-  const dmg=charge*[5,32,12,4.6,3.8,11][weapon]*power*(helper?.45:1);
+  const first=s.shots.length
+  const dmg=(s.flock?.damage||1)*charge*[5,32,12,4.6,3.8,11][weapon]*power*(helper?.45:1);
   if(!helper){
    if(weapon===0)s.burst=((s.burst||0)+1)%3;
    const cycle=style===3?.6:style>=0?U.interval(r):[s.burst ? .075 : .39,.48,.62,.61,.13,.44][weapon]
-   s.fire=cycle/(U.rate(r)*(s.afterburn>s.t?1.5:1))
-   if(!r.risks.includes(2))s.ammo-=U.cost(r);
+   s.fire=cycle/((s.flock?.rate||1)*U.rate(r)*(s.afterburn>s.t?1.5:1))
+   if(!r.risks.includes(2)&&!s.flock?.free)s.ammo-=U.cost(r);
    s.fired=(s.fired||0)+1
    if(u[16]&&s.fired%(12-2*u[16])===0)pulse(s,p,u[19]?260:180,18*power)
    if(u[22]){
@@ -235,7 +260,7 @@ window.Term=(()=>{
    const life=style===4?1.1:style===6?1.15:[1.6,2,1.45,.64,.49,1.7][weapon]
    const jumps=style===5?5:style===11?2:0
    s.shots.push({x:p.x-Math.sin(dir)*offset,y:p.y+Math.cos(dir)*offset,dir,v,dmg:dmg*mul,weapon,evo,style,main,
-    pierce:u[36]+(u[9]&&u[36]?1:0)+(evo&&weapon===0?5:0)+(style===0?6:style===6?3:0),
+    pierce:(s.flock?.pierce||0)+u[36]+(u[9]&&u[36]?1:0)+(evo&&weapon===0?5:0)+(style===0?6:style===6?3:0),
     bounce:u[12],jumps:Math.max(jumps,u[43]?1+u[43]:0),life:life*(u[26]?1.25:1),time:0,hit:new Set()})
   }
   if(style===4||style===7){
@@ -249,6 +274,7 @@ window.Term=(()=>{
   if(u[20]&&s.t%5<1.6)emit(ang,.4*u[20],36)
   if(u[25]&&!star)for(const d of [-.26,.26])emit(ang+d,.3*u[25])
   if(evo&&weapon===5)emit(ang-.14,.75)
+  flock?.shoot(s,first)
  }
  function pulse(s,p,rad,dmg){
   s.fx.push({x:p.x,y:p.y,end:s.t+.32,rad})
@@ -312,7 +338,7 @@ window.Term=(()=>{
    s.turret=t+.9
    for(const side of [-1,1])if(s.ammo>0||r.risks.includes(2)){
     shoot(s,{},true);const b=s.shots.at(-1);if(b)b.x=p.x+side*56
-    if(!r.risks.includes(2))s.ammo--
+    if(!r.risks.includes(2)&&!s.flock?.free)s.ammo--
    }
   }
   if(s.well?.end>t)for(const e of s.enemies)if(e.boss<0&&D(e,s.well)<190){
@@ -386,6 +412,7 @@ window.Term=(()=>{
  }
  function bread(s,item={}){
   s.r.breadCount=(s.r.breadCount||0)+1
+  if(s.r.bird===13&&s.r.breadCount%10===0)s.r.hp=Math.min(s.r.max,s.r.hp+1)
   const {p,r,t}=s,u=r.perks,power=U.power(r)
   if(u[49])pulse(s,p,100+25*u[49],power*(12+9*u[49]))
   if(u[51]){
@@ -475,7 +502,8 @@ window.Term=(()=>{
   s.carnot=["Rozprężanie T","Rozprężanie Q","Sprężanie T","Sprężanie Q"][cycle]||"";
   const d=dt*(s.slowUntil>t?.38:1)*(curse(3)?1.15:1);
   s.inv-=dt;s.fire-=dt;s.dash-=dt;s.dash2-=dt;s.boost-=dt;
-  const speed=U.speed(r),u=r.perks;
+  flock?.tick(s,dt,k)
+  const speed=U.speed(r)*(s.flock?.speed||1),u=r.perks;
   let mx=k.target?k.target.x-p.x:k.x,my=k.target?k.target.y-p.y:k.y;
   let length=Math.hypot(mx,my);
   if(length>.1){mx/=length;my/=length}
@@ -491,7 +519,7 @@ window.Term=(()=>{
    if(u[58])s.afterburn=t+1+.5*u[58]
    if(u[14])s.mines.push({x:p.x,y:p.y,end:t+8})
    if(u[27])pulse(s,p,158,35*U.power(r))
-   s.boost=.17;s.inv=Math.max(s.inv,.37);s.bx=mx||(!my?1:0);s.by=my}
+   s.boost=.17;s.inv=Math.max(s.inv,.37);s.bx=mx||(!my?1:0);s.by=my;flock?.dash(s)}
   k.dash=false;
   mx*=k.throttle??1;my*=k.throttle??1;
   const blend=Math.min(1,dt*(r.risks.includes(0)?4:curse(0)?6:24));
@@ -506,9 +534,9 @@ window.Term=(()=>{
   if(ask&&ask.phase>1&&dist<31)hurt(s,"Osobliwość");
   if(u[27]||gag&&s.fireForm){s.heat+=dt*(3.7-form(n)*.16)/(1+u[37]);if(s.heat>=100){hurt(s,"Przegrzanie");s.heat=55}}
   abilities(s,dt,mx,my,k.fire);
-  const infinite=r.risks.includes(2),empty=!infinite&&s.ammo<U.cost(r);
-  if(k.fire&&s.fire<=0&&!empty&&(k.aim||canFire(s))){
-   if(r.weapon===1)s.charge+=dt*U.rate(r)*(s.afterburn>t?1.5:1);
+  const infinite=r.risks.includes(2)||s.flock?.free,empty=!infinite&&s.ammo<U.cost(r);
+  if(!(s.flock?.silence>t)&&k.fire&&s.fire<=0&&!empty&&(k.aim||canFire(s))){
+   if(r.weapon===1)s.charge+=dt*(s.flock?.rate||1)*U.rate(r)*(s.afterburn>t?1.5:1);
    if(r.weapon!==1||r.spec===0||s.charge>(r.spec===1?1.2:.65)){shoot(s,k);s.charge=0}
   }else if(!k.fire)s.charge=0;
   if((r.perks[7]||form(n)>=6)&&t>s.helper){s.helper=t+(u[20]?.35:.52)/(1+r.perks[7]*.5);shoot(s,{},true) }
@@ -563,8 +591,8 @@ window.Term=(()=>{
     hit(s,a,a.burnPower*dt);
     if(a.dead)continue
    }
-   if(a.stun>t)continue
-   const motion=d*(u[61]&&r.hp===1&&a.boss<0&&D(a,p)<179?.8-.2*u[61]:1)
+   if(a.stun>t||a.friend>t)continue
+   const motion=d*(r.bird===19&&s.flock?.stars>=2&&a.boss<0?1.18:1)*(u[61]&&r.hp===1&&a.boss<0&&D(a,p)<179?.8-.2*u[61]:1)
    special(s,a,motion);
    if(a.k<5||a.k===11){
     const v=(a.elite?83:52)*scale.speed*(a.slow>t?.45:1),dist=D(p,a)||1;
@@ -614,6 +642,7 @@ window.Term=(()=>{
      s.lockTime=t+.45;s.lockId=a.id
     }
     hit(s,a,b.dmg*(b.style===10&&b.main?s.lockPower:1),true)
+    if(r.bird===15&&s.flock?.game===0&&s.flock.until>t&&!b.child)pulse(s,a,62,b.dmg*.32)
     if(b.child){
      if(b.depth>0)for(const side of [-.52,.52])fragment(s,a,b.dir+side,b.dmg*.38,b.depth-1,a.id)
      b.life=0;break

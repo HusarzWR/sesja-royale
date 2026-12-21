@@ -55,7 +55,7 @@ window.drawTerm=(c,s,imgs)=>{
    line(x,y,nx,ny,"#69ceff95",7);line(x,y,nx,ny,W,2);x=nx;y=ny
   }
  }
- for(const a of s.zones)dot(a.x,a.y,a.kind==="wave"?65:48,a.kind==="wave"?"#ffed8b88":"#ff671a77")
+ for(const a of s.zones)dot(a.x,a.y,a.kind==="wave"?65:48,a.kind==="wave"?"#ffed8b88":a.kind==="smoke"?"#070a12aa":"#ff671a77")
  if(s.cage)dot(p.x,p.y,70,M,4)
  if(s.brake)dot(p.x,p.y,34,Y,3)
  if(s.afterburn>t)dot(p.x,p.y,22,"#ff8212",4)
@@ -90,6 +90,7 @@ window.drawTerm=(c,s,imgs)=>{
   }
  }
  for(const a of s.enemies){
+  if(a.friend>t)text("♥",a.x,a.y-a.rad-4,17,"#ff90d8")
   if(a.burn>t)dot(a.x,a.y,a.rad+4,"#ff8026",4);
   if(a.slow>t)dot(a.x,a.y,a.rad+7,"#76eeff",3)
  }
@@ -141,22 +142,55 @@ window.drawTerm=(c,s,imgs)=>{
   for(let i=0;i<8;i++)dot(x+Math.cos(i*2.4)*43*f,y+Math.sin(i*2.4)*32*f+12*f*f,3-i%2,Y)
   text(gain?"🍞 +"+gain:"🍞",x,y-23-32*f,19,Y);c.restore()
  }
+ const f=s.flock
+ if(f){
+  const icon=(v,a)=>{dot(a.x,a.y,16,N);text(v,a.x,a.y+7,20,Y)}
+  for(const a of f.prizes)icon(a.kind,a)
+  if(f.car)icon(f.car.icon,f.car)
+  if(f.rope?.end>t)line(f.rope.x,f.rope.y,f.rope.toX,f.rope.toY,Y,4)
+  if(f.parcel){icon("✉",f.parcel);dot(f.parcel.x,f.parcel.y,165,"#97bfff70",2)}
+  if(f.base&&t<f.until){
+   icon(t<f.build?"⚙":["🎯","⚡","🛡","🍞","🛰","⚙"][f.machine],f.base)
+   if(f.machine===2)dot(f.base.x,f.base.y,125,"#6fffff66",2)
+  }
+  if(f.bench&&t<f.until)icon("🪑",f.bench)
+  if(f.dive)for(let i=0;i<3;i++)dot(p.x+i*8-10,p.y-22-12*Math.sin(t*7+i),3+i,"#82eaff",1)
+  if(r.bird===17&&f.glitch===3&&t<f.until)for(const d of [-1,0,1]){
+   c.save();c.globalAlpha=.5;c.translate(p.x+62*d,p.y+45);A.bird(c,17,t);c.restore()
+  }
+  if(r.bird===15){
+   dot(p.x,p.y,25,["#ff4a40","#ff88ee","#74caff","#be84ff","#ffdb76","#393740"][f.color],2)
+   if(f.until>t)icon(["🍬","🧱","🌱","💎","🏹","♥"][f.game],{x:p.x-36,y:p.y+23})
+  }
+  if(f.until>t&&r.bird===20){
+   if(f.mask===5)line(p.x-160*Math.cos(t*4),p.y-160*Math.sin(t*4),p.x+160*Math.cos(t*4),p.y+160*Math.sin(t*4),Y,4)
+   icon(["🌪","⚡","🔥","✈","📄","📏","✎"][f.mask],{x:p.x+36,y:p.y-20})
+  }
+  if(f.until>t&&[8,10,12,14,16].includes(r.bird)){
+   for(let i=0;i<4;i++){
+    const a=t*3+i*Math.PI/2
+    text(({8:"ϟ",10:"♪",12:"♫",14:"»",16:"✦"})[r.bird],p.x+37*Math.cos(a),p.y+37*Math.sin(a)+5,18,U.birds[r.bird][3])
+   }
+  }
+ }
  const evolution=T.form(r.semester);
  c.save();c.translate(p.x,p.y);if(s.inv>0)dot(0,0,26,"#ffffff88",3);
  if(s.shield)dot(0,0,30,M,2);if(s.boost>0)dot(0,0,38,Y,5);
  if(s.charge)dot(0,0,24+s.charge*19,Y,3);
- if(evolution)text(["","🥽","⚡","⚙️","🔥","👑","🎓","🌌","👁️","∞"][evolution],0,-18,18,Y);
+ if(evolution&&r.bird>0&&r.bird<7)text(["","🥽","⚡","⚙️","🔥","👑","🎓","🌌","👁️","∞"][evolution],0,-18,18,Y);
  c.scale(r.risks.includes(4)?1.35:1,r.risks.includes(4)?1.35:1);
- A.bird(c,r.bird||0,t)
+ if(f?.dive||r.bird===13&&f?.until>t)c.globalAlpha=.45
+ if(r.bird===13&&f?.rate>1)c.scale(1.25,1.25)
+ A.bird(c,r.bird||0,t,r.semester)
  if(r.perks[7]||evolution>=6)text("🐣",30,19,19);
  c.restore();
  if(s.aim)dot(s.aim.x,s.aim.y,13,W,2);
  if((r.curse===1||r.anomaly===1)){const v=c.createRadialGradient(p.x,p.y,110,p.x,p.y,390);v.addColorStop(0,"#0000");v.addColorStop(1,"#000d");box(cx,cy,800,500,v)}
  c.restore();
  box(0,0,800,44,N);text("S"+r.semester+" • "+(idx===6?"ZARĘBA":T.stages[idx]),134,28,18,Y,253);
- const unlimited=r.risks.includes(2),empty=!unlimited&&s.ammo<U.cost(r);
+ const unlimited=r.risks.includes(2)||f?.free,empty=!unlimited&&s.ammo<U.cost(r);
  if(!unlimited){box(375,34,70,5,"#443e39");box(375,34,70*s.ammo/s.maxAmmo,5,s.ammo<=9?R:Y)}
- text("♥ "+r.hp+"/"+r.max,316,28,20,R);text("🍞 "+(r.risks.includes(2)?"∞":s.ammo),410,28,18);
+ text("♥ "+r.hp+"/"+r.max,316,28,20,R);text("🍞 "+(unlimited?"∞":s.ammo),410,28,18);
  text("ECTS "+r.cash,536,28,18,M);text([0,5].includes(idx)?Math.max(0,Math.ceil(T.duration[idx]-t))+" s":idx===1?"Misje "+s.done+"/3":"Faza "+Math.max(1,...s.enemies.map(a=>a.phase)),704,28,20);
  box(0,458,800,42,N);
  box(0,42,800*Math.min(1,r.xp/r.nextXP),3,M)
@@ -167,6 +201,7 @@ window.drawTerm=(c,s,imgs)=>{
  const charges=Number(s.dash<=0)+Number(!!u[57]&&s.dash2<=0)
  const cooldown=u[57]?Math.min(s.dash,s.dash2):s.dash
  text(u[32]?"SIATKA":charges?(u[57]?"UNIK "+charges+"/2":"UNIK GOTOWY"):"Unik "+cooldown.toFixed(1),699,485,17,charges?M:W)
+ if(f?.label){box(6,48,171,24,"#081224cb");text(f.label,91,66,16,U.birds[r.bird][3],162)}
  if(s.comboEnd>t&&s.combo>=3)text("SERIA ×"+s.combo,723,72,19,Y)
  if(s.finale)text("ZALICZONE!",400,250,42+Math.sin((s.finale-t)*3)*12,Y)
  if(s.freeze>0){

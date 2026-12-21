@@ -14,7 +14,7 @@ class E{
  showModal(){this.open=true}setAttribute(){}remove(){}focus(){}close(){this.open=false;this.onclose()}getContext(){return c}
 }
 const ctx={window:{SR_PORTRAITS:{},addEventListener:(k,v)=>handlers[k]=v,removeEventListener(){}},location:{search:""},URLSearchParams,document:{createElement:t=>new E(t),body:new E(),querySelector:()=>null,addEventListener(){},removeEventListener(){}},console,fetch:async(url,opt)=>({ok:true,json:async()=>{post=JSON.parse(opt.body);return locked?{locked:true}:{alias:"test",profile:false,scores:[]}}}),localStorage:{getItem:k=>save[k],setItem:(k,v)=>save[k]=v},Image:class{},AbortSignal,requestAnimationFrame:f=>frame=f,cancelAnimationFrame(){},performance:{now:()=>now}}
-for(let n of ['pigeon','sky','flight','study','routes','term','flight-art','campus','infinite'])vm.runInNewContext(fs.readFileSync(require("path").join(__dirname,"..",n+".js"),"utf8"),ctx)
+for(let n of ['pigeon','sky','flight','study','routes','flock','term','flight-art','campus','infinite'])vm.runInNewContext(fs.readFileSync(require("path").join(__dirname,"..",n+".js"),"utf8"),ctx)
 let {Term:T,Infinite:I,Pigeon:P}=ctx.window
 for(let bot of [true,false]){
  let s=P.init(),result;
@@ -34,7 +34,7 @@ const tick=()=>{now+=50;frame(now)}
  I.unlock({runId:"A",runToken:"B"},{})
  I.open();await wait();assert(main().html.includes("ZABLOKOWANY"));dlg.close()
  locked=false
- I.open();await wait();click("Nowa");click("Sesja");click("Gołąb");main().children[0].onclick()
+ I.open();await wait();click("Nowa");click("Sesja");assert.equal(dlg.querySelector(".flock").children.length,16);click("Zięba-Zaręba");main().children[0].onclick()
  let s;const init=T.init;T.init=r=>(s=init(r))
  ctx.window.matchMedia=()=>({matches:true})
  dlg.close()
@@ -109,6 +109,11 @@ const tick=()=>{now+=50;frame(now)}
  s.r.hp=0;tick();click("Warunek");click("Wznów");assert(s.r.used)
  s.r.hp=0;tick();assert(main().html.includes("RAPORT LOTU"));click("Pobierz");assert.equal(created[0],"Raport-lotu-S9.png");click("Zakończ");assert.equal(JSON.parse(save['sr.release1.endless.["guest","local"]']).run,null)
  click('Ostatni raport');assert(main().html.includes('decree'));click('Zakończ');click('Nowa');click('Sesja');click('Zięba')
+ for(const id of ctx.window.Study.roster){
+  click("Wróć")
+  click(ctx.window.Study.birds[id][0])
+  assert(main().html.includes(ctx.window.Study.birds[id][0]))
+ }
  console.log('20s mini, floating stick, multi-touch, fullscreen, rotation, access, save/resume, shop, 8 semesters, draft, revival, death OK')
 })()
 
