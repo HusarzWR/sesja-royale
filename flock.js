@@ -59,8 +59,12 @@ window.makeFlock=({hit,pulse,fragment,tell,bullet,clamp,D,rand,credit,foes})=>{
     }break
    case 19:
     if(a.peacock){
-     r.peacock=true;f.allyBird={x:a.x,y:a.y,next:t+.3}
-     tell(s,"Paw nawrócony • walczy po twojej stronie")
+     const again=r.peacockSeen||r.peacock
+     r.peacockSeen=true;r.peacock=true
+     f.allyBird={x:a.x,y:a.y,next:t+.3}
+     if(again&&r.mode!==3){
+      r.max++;heal(r);tell(s,"Paw nawrócony • +1 maks. ♥")
+     }else tell(s,"Paw nawrócony • walczy po twojej stronie")
     }else if(++f.kills%8===0)soot(s,a)
     break
    case 20:if(a.boss>=0)tell(s,"Nowa maska • "+foes[a.boss]);break
@@ -69,6 +73,14 @@ window.makeFlock=({hit,pulse,fragment,tell,bullet,clamp,D,rand,credit,foes})=>{
  function rescue(s){
   const {r}=s
   if(r.hp||r.mode===3)return
+  if(r.bird===19&&r.peacock){
+   r.peacockSeen=true;r.peacock=false
+   delete s.flock.allyBird;delete s.flock.feathers
+   r.hp=r.max;s.inv=Math.max(s.inv,3);s.wound=0
+   s.fx.push({x:s.p.x,y:s.p.y,rad:170,end:s.t+.32})
+   tell(s,"Paw poświęcony • pełne HP!")
+   return
+  }
   if([18,21].includes(r.bird)&&r.rescue!==r.semester){
    r.rescue=r.semester
    if(r.bird===18){s.bullets=[];tell(s,"Poprawka kodu • HP = 1")}

@@ -196,7 +196,7 @@ assert.equal(quiz.r.max,1);assert.equal(quiz.r.hp,1)
 quiz.r.xp=1e5;assert(!U.due(quiz.r))
 const drift=fresh(14);drift.p.vx=175;drift.flock.until=4;step(drift)
 assert.equal(drift.p.vx,175);step(drift,{y:1});assert(drift.p.vy>0)
-for(const id of [14,16])assert.equal(fresh(id).scale.count,fresh(0).scale.count*1.2)
+for(const id of [14,16])assert(Math.abs(fresh(id).scale.count-fresh(0).scale.count*1.2)<1e-10)
 const pool=fresh(19);pool.flock.soot=[{...pool.p,end:12}]
 Math.random=()=>.19;step(pool,key);Math.random=random
 const peacock=pool.enemies.find(a=>a.peacock);assert(peacock)
@@ -208,9 +208,39 @@ const cab=fresh(21);step(cab);cab.p.x=cab.flock.car.x;cab.p.y=cab.flock.car.y;st
 assert(cab.flock.free);cab.t+=5;cab.r.seconds+=5;step(cab,key)
 assert(!cab.flock.car&&!cab.flock.free);cab.r.seconds+=25;step(cab);assert(cab.flock.car)
 const stationary=fresh(0);stationary.inv=0
-for(let i=0;i<350&&stationary.r.hp;i++){
+for(let i=0;i<800&&stationary.r.hp;i++){
  stationary.bullets.push({...stationary.p,x:stationary.p.x-40,vx:8000,vy:0,life:1,time:0,k:"test"})
  step(stationary)
 }
 assert.equal(stationary.r.hp,0)
 console.log("7.6 • surrender, timers, dish, quiz, drift, peacock, cooldown and collisions OK")
+
+const keeper=fresh(19),initialMax=keeper.r.max
+function defeatPeacock(arena){
+ const bird=arena.add(150,120,16,480,32)
+ bird.peacock=true;T.hit(arena,bird,1e6)
+}
+defeatPeacock(keeper);assert.equal(keeper.r.max,initialMax)
+defeatPeacock(keeper);assert.equal(keeper.r.max,initialMax+1)
+const savedKeeper=T.init(JSON.parse(JSON.stringify(keeper.r)))
+savedKeeper.r.hp=1;savedKeeper.r.perks[17]=1
+function lethal(arena){
+ arena.inv=0;arena.items.push({...arena.p,k:"fake",life:1});return step(arena)
+}
+lethal(savedKeeper)
+assert.equal(savedKeeper.r.hp,initialMax+1)
+assert(!savedKeeper.r.peacock&&!savedKeeper.flock.allyBird&&!savedKeeper.r.pop)
+savedKeeper.r.hp=1;lethal(savedKeeper);assert(savedKeeper.r.pop)
+defeatPeacock(savedKeeper);assert.equal(savedKeeper.r.max,initialMax+2)
+assert(savedKeeper.r.peacock)
+const doctor=T.init(T.fresh(0,3,{},19))
+defeatPeacock(doctor);defeatPeacock(doctor);assert.equal(doctor.r.max,1)
+assert.equal(lethal(doctor),"death")
+for(const mode of [0,1,2]){
+ const arena=T.init(T.fresh(0,mode,{},0))
+ arena.r.hp=1;arena.spawn=arena.supply=arena.hazard=Infinity
+ for(let i=0;i<100*[5,6,8][mode]-2;i++)step(arena)
+ assert.equal(arena.r.hp,1);step(arena);step(arena);step(arena)
+ assert.equal(arena.r.hp,2)
+}
+console.log("7.6.1 • repeat peacock, rescue priority, persistence, recovery and Doctorate OK")

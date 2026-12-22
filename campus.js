@@ -192,9 +192,9 @@ window.drawTerm=(c,s,imgs)=>{
     c.save();c.translate(x,y)
     for(let i=0;i<4;i++){
      c.rotate(Math.PI/2);line(rad*.5,0,rad+4,0,hue,4)
-     dot(rad+3,0,4,N)
+     dot(rad+3,0,4,"#000")
     }
-    dot(0,0,rad,"#25364a");dot(0,0,rad,hue,2)
+    dot(0,0,rad,"#374e64");dot(0,0,rad,k>=12?hue:"#000",k>=12?2:4)
     box(-rad*.78,-5,1.56*rad,12,N)
     for(const dir of [-1,1])dot(dir*rad*.38,0,3.8,a.flash>t?W:R)
     c.restore()
@@ -395,6 +395,7 @@ window.drawTerm=(c,s,imgs)=>{
    }
   }
  }else box(0,42,800*Math.min(1,r.xp/r.nextXP),3,M)
+ if(s.recovered>t)text("+1 ♥",p.x-cx,p.y-cy-55+25*(s.recovered-t),22,M)
  if(s.wound>t){
   c.save();c.globalAlpha=(s.wound-t)/.4;c.strokeStyle=R;c.lineWidth=12;c.strokeRect(4,48,792,406)
   text("−1 ♥",p.x-cx,p.y-cy-44-30*(.4-s.wound+t),25,R);c.restore()

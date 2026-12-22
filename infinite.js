@@ -156,9 +156,9 @@ window.Infinite=(()=>{
    btn("Wróć",home)
   }
   function setup(){
-   page(banner(1,"01 / 03　•　REKRUTACJA","Wybierz trudność")+"<p>Domyślny poziom to Sesja. Trudność wzrośnie po każdym semestrze.</p>");
+   page(banner(1,"01 / 03　•　REKRUTACJA","Wybierz trudność")+"<p>Po czasie bez obrażeń odzyskujesz 1 ♥. Na pierwszych trzech poziomach trwa to odpowiednio 5, 6 i 8 s. Po etapie odzyskujesz 1 ♥. Doktorat ma 1 ♥, bez regeneracji i wskrzeszeń.</p>");
    offers=T.pick([0,1,2,3,4,5],3);
-   T.classes.forEach((v,i)=>btn(v+" • "+"♥".repeat([5,3,2,1][i])+(i===3?" • bez wskrzeszenia":""),()=>{mode=i;flock()},i===1?"gold wide":"wide"));
+   T.classes.forEach((v,i)=>btn(v+" • "+"♥".repeat([5,3,3,1][i])+(i===3?" • bez wskrzeszenia":""),()=>{mode=i;flock()},i===1?"gold wide":"wide"));
    btn("Wróć",home)
   }
   function banner(n,label,title){
@@ -289,7 +289,7 @@ window.Infinite=(()=>{
    if(r.bonus)T.credit(r,10);delete r.quiz;delete r.bonus
    if(r.stageLoss===r.loss)T.credit(r,5)
    const id=r.stage
-   if(id>=2&&id<=4)r.hp=Math.min(r.max,r.hp+1)
+   if(r.mode<3||id>=2&&id<=4)r.hp=Math.min(r.max,r.hp+1)
    r.queue=[]
    if(r.bird!==13&&(id===1||id===4))r.queue.push("shop")
    if(r.bird!==13&&id===r.eventStage)r.queue.push("event")
