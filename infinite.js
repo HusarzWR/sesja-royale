@@ -156,7 +156,7 @@ window.Infinite=(()=>{
    btn("Wróć",home)
   }
   function setup(){
-   page(banner(1,"01 / 03　•　REKRUTACJA","Wybierz trudność")+"<p>Po czasie bez obrażeń odzyskujesz 1 ♥. Na pierwszych trzech poziomach trwa to odpowiednio 5, 6 i 8 s. Po etapie odzyskujesz 1 ♥. Doktorat ma 1 ♥, bez regeneracji i wskrzeszeń.</p>");
+   page(banner(1,"01 / 03　•　REKRUTACJA","Wybierz trudność")+"<p>Po czasie bez obrażeń odzyskujesz 1 ♥. Na pierwszych trzech poziomach trwa to odpowiednio 5, 6 i 7 s. Po etapie odzyskujesz 1 ♥. Doktorat ma 1 ♥, bez regeneracji i wskrzeszeń.</p>");
    offers=T.pick([0,1,2,3,4,5],3);
    T.classes.forEach((v,i)=>btn(v+" • "+"♥".repeat([5,3,3,1][i])+(i===3?" • bez wskrzeszenia":""),()=>{mode=i;flock()},i===1?"gold wide":"wide"));
    btn("Wróć",home)
@@ -537,9 +537,11 @@ window.Infinite=(()=>{
    page('<div class="flightField"><canvas width="800" height="500" tabindex="-1" aria-label="Arena lotu"></canvas><div id="termPad" hidden aria-hidden="true"><i></i></div><div class="termKeys"><button id="termAuto"></button><button id="termFire">Ogień</button><button id="termDash">Unik</button><button id="termPause">Ⅱ Pauza</button></div></div>');
    s=T.init(r);
    if(r.live){
+    if(s.idx===0){r.live.width=s.width;r.live.height=s.height}
     Object.assign(s,r.live);s.shots=s.shots.map(b=>({...b,hit:new Set(b.hit)}));delete r.live
    }else{delete r.migrated;delete r.backup;r.backup=JSON.stringify(r)}
    s.hideNumbers=!!state.hideNumbers
+   s.camera={x:T.clamp(s.p.x-400,0,s.width-800),y:T.clamp(s.p.y-250,0,s.height-500)}
    const c=q("canvas"),ctx=c.getContext("2d");c.focus({preventScroll:true});active=true;lastSaved=s.t;sound(660);
    const coords=e=>{const b=c.getBoundingClientRect(),scale=Math.min(b.width/800,b.height/500);
     return {x:400+(e.clientX-b.left-b.width/2)/scale+(s.camera?.x||0),y:250+(e.clientY-b.top-b.height/2)/scale+(s.camera?.y||0)}};
@@ -553,17 +555,17 @@ window.Infinite=(()=>{
    toggle.onclick=()=>{auto=!auto;showAuto()};
    showAuto();
    const field=q(".flightField")
-   let stick=null
+   let stick=null,cursor=null
    function dropStick(){
     stick=null;pad.hidden=true;knob.style.transform=""
    }
-   clearGesture=()=>{dropStick();reset()}
+   clearGesture=()=>{cursor=null;dropStick();reset()}
    if(canExpand){
     fullButton=btn("⛶",expand,"termExpand",q(".termKeys"))
     screenChanged()
    }
    function handle(e){
-    if(touch.get(e.pointerId)==="aim"){control.aim=coords(e);return}
+    if(touch.get(e.pointerId)==="aim"){cursor={clientX:e.clientX,clientY:e.clientY};return}
     if(stick?.id!==e.pointerId)return
     const dx=e.clientX-stick.x,dy=e.clientY-stick.y,len=Math.hypot(dx,dy)
     const radius=26,dead=3,scale=Math.min(1,radius/(len||1))
@@ -576,7 +578,7 @@ window.Infinite=(()=>{
    }
    function release(e){
     const type=touch.get(e.pointerId);touch.delete(e.pointerId)
-    if(type==="aim")control.aim=null
+    if(type==="aim")cursor=control.aim=null
     if(stick?.id===e.pointerId)dropStick()
    }
    field.onpointerdown=e=>{
@@ -616,6 +618,7 @@ window.Infinite=(()=>{
      control.x=stick.dx;control.y=stick.dy;control.throttle=stick.power
     }
     control.dashHeld=control.holding||keys("ShiftLeft","ShiftRight")
+    control.aim=cursor?coords(cursor):null
     const automatic=auto&&T.canFire(s);
     control.fire=automatic||keys("Space")||control.aim||[...touch.values()].includes("fire");
     s.aim=control.aim;let dt=Math.min(.18,(now-prev)/1000);prev=now;

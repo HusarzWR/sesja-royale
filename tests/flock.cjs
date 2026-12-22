@@ -239,8 +239,32 @@ assert.equal(lethal(doctor),"death")
 for(const mode of [0,1,2]){
  const arena=T.init(T.fresh(0,mode,{},0))
  arena.r.hp=1;arena.spawn=arena.supply=arena.hazard=Infinity
- for(let i=0;i<100*[5,6,8][mode]-2;i++)step(arena)
+ for(let i=0;i<100*[5,6,7][mode]-2;i++)step(arena)
  assert.equal(arena.r.hp,1);step(arena);step(arena);step(arena)
  assert.equal(arena.r.hp,2)
 }
 console.log("7.6.1 • repeat peacock, rescue priority, persistence, recovery and Doctorate OK")
+
+const hall=fresh(0)
+assert.deepEqual([hall.width,hall.height],[960,600])
+for(const x of [25,480,935])for(const y of [65,300,545]){
+ Object.assign(hall.p,{x,y})
+ window.drawTerm(ctx,hall,{})
+ assert.equal(hall.camera.x,Math.max(0,Math.min(x-400,160)))
+ assert.equal(hall.camera.y,Math.max(0,Math.min(y-250,100)))
+}
+for(const mode of [0,1,2,3]){
+ const r=T.fresh(0,mode,{},0);r.stage=5
+ const sky=T.init(r);step(sky)
+ assert.equal(sky.corridor,mode===3?48:78)
+ assert.equal(sky.width,800)
+}
+for(const group of [[0],[1],[2],[3],[4],[2,4]]){
+ const r=T.fresh(0,1,{},0);r.stage=2;r.groups[0]=group
+ const battle=T.init(r)
+ for(const e of battle.enemies.filter(a=>a.boss>=0)){
+  const hp=[7500,12000,14000,9000,10000][e.boss]
+  assert.equal(e.max,Math.round(hp*(group.length===1?1.25:1.15)/Math.sqrt(group.length)))
+ }
+}
+console.log("7.6.2 • camera bounds, orbit corridors, solo and duo boss HP OK")

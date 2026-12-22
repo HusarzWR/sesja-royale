@@ -49,7 +49,7 @@ window.Term=(()=>{
  }
  function init(r){
   U.migrate(r);const idx=r.stage,world=idx===1,ids=idx===6?[5]:r.groups[idx-2]||[],n=r.semester;
-  const s={r,route:r.route||pick([0,1,2,3,4,5,6,7],3),done:0,arcs:[],zones:[],dash2:0,mines:[],trail:[],path:[],orbs:[],t:0,idx,width:world?1440:800,height:world?900:500,p:{x:world?720:400,y:world?450:375,vx:0,vy:0},inv:1.75,fire:0,dash:0,boost:0,
+  const s={r,route:r.route||pick([0,1,2,3,4,5,6,7],3),done:0,arcs:[],zones:[],dash2:0,mines:[],trail:[],path:[],orbs:[],t:0,idx,width:world?1440:idx===0?960:800,height:world?900:idx===0?600:500,p:{x:world?720:400,y:world?450:375,vx:0,vy:0},inv:1.75,fire:0,dash:0,boost:0,
     shots:[],enemies:[],bullets:[],marks:[],items:[],fx:[],ammo:U.ammo(r),maxAmmo:U.ammo(r),heat:0,shield:r.bird===11?0:r.perks[4],charge:0,
     ids,scale:stats(r),spawn:0,supply:3,attack:2,hazard:3,helper:0,law:"",freeze:0,msg:"",until:0,wave:0,reason:"",id:0};
   const add=(x,y,k,hp,rad,boss=-1)=>{
@@ -61,8 +61,9 @@ window.Term=(()=>{
    const multi=ids.length>1,x=multi?(i%2?676:124):400,y=i>1?370:112
    const a=add(x,y,b===5?10:8,1,multi?54:b===5?76:69,b)
    const adapt=1+.09*Math.max(0,Math.log2(U.power(r)*U.rate(r)))
-   a.hp=a.max=Math.round([7500,12000,14000,9000,10000,25000][b]*s.scale.boss*adapt/Math.sqrt(ids.length))
-   a.base=x;a.slot=i;a.next=1;a.guard=b===5?5:0
+   const resilience=b===5?1:multi?1.15:1.25
+   a.hp=a.max=Math.round([7500,12000,14000,9000,10000,25000][b]*resilience*s.scale.boss*adapt/Math.sqrt(ids.length))
+   a.base=x;a.slot=i;a.next=b===5?1:.85;a.guard=b===5?5:0
    if(b===0)for(let j=0;j<3;j++)add(multi?150+j*76:210+j*190,multi?235:225,9,24,24)
   })
   flock?.start(s)
@@ -73,7 +74,7 @@ window.Term=(()=>{
  function hurt(s,cause){
   const r=s.r;if(s.inv>0||r.hp<=0||r.bird===14&&s.flock.until>s.t)return;
   if(r.bird===17&&rand(5)===0){s.inv=.65;tell(s,"CO?");return}
-  s.inv=[3.5,3,2.55,.65][r.mode]+(s.idx===0&&r.mode<3?.35:0);
+  s.inv=[3.75,3.25,2.8,.65][r.mode]+(s.idx===0&&r.mode<3?.35:0);
   if(r.bird===13&&s.guardUp){s.guardUp=false;s.inv=.85;tell(s,"Garda • blok!");return}
   if(r.bird!==11&&s.brake&&r.perks[60]){s.brake=false;tell(s,"Hamowanie odzyskowe");return}
   if(r.bird!==11&&s.shield){s.shield--;s.protect=s.t+(r.perks[35]?20:30);tell(s,"IMMUNITET");return}
@@ -119,10 +120,11 @@ window.Term=(()=>{
   const b=a.boss,ang=Math.atan2(p.y-a.y,p.x-a.x),f=a.phase>1,m=s.ids.length>1;
   if(a.guard>t)return
   if(t<a.next)return;
-  a.next=t+(m?3.4:2.05)*(f?.78:1);if(s.idx===1)a.next=t+(a.k===5?3.7:3.1)-.35*(3-s.enemies.filter(e=>e.k>=5).length);
+  const tempo=b>=0&&b!==5&&!m?.92:1
+  a.next=t+(m?3.4:2.05)*(f?.78:1)*tempo;if(s.idx===1)a.next=t+(a.k===5?3.7:3.1)-.35*(3-s.enemies.filter(e=>e.k>=5).length);
   if(b>=0&&r.bird===15&&rand(100)<15){tell(s,"To tylko notatki!");return}
   if(b===1)return experiment(s,a,ang)
-  if(a.phase===3){a.next=t+(m?2.45:1.35);ring(s,a,m?4:8,112,"iskra")}
+  if(a.phase===3){a.next=t+(m?2.45:1.35)*tempo;ring(s,a,m?4:8,112,"iskra")}
   switch(b){
    case 5:{
     ring(s,a,7+2*a.phase,100,"opornik")
@@ -336,6 +338,7 @@ window.Term=(()=>{
  function spawn(s){
   const {idx,t,p,scale}=s
   s.spawn=t+(idx===5?.49:idx===1?1.38:.83-.045*Math.min(4,Math.floor(t/15)))/(scale.count*(1+t/220));s.wave++
+  if(idx===5&&s.r.mode<3)s.spawn=t+(s.spawn-t)*1.25
   if(idx===0&&s.r.mode<3)s.spawn=t+(s.spawn-t)*[1.32,1.26,1.21][s.r.mode]
   if(s.enemies.length>=50)return
   const heavy=s.enemies.filter(a=>a.k>=12).length
@@ -519,7 +522,7 @@ window.Term=(()=>{
  }
  function experiment(s,a,ang){
   const {t,p}=s
-  a.next=t+(s.ids.length>1?4.7:a.phase===3?3.2:3.8)
+  a.next=t+(s.ids.length>1?4.7:a.phase===3?3:3.5)
   a.test=(a.test||0)+1
   if(a.phase===3&&a.test%3===0){
    s.field={angle:ang,start:t+1.25,end:t+3.8}
@@ -563,7 +566,7 @@ window.Term=(()=>{
   // Recover one heart after a sustained stretch without taking damage.
   if(r.mode<3&&r.hp>0&&r.hp<r.max){
    s.recovery=(s.recovery||0)+dt
-   if(s.recovery>=[5,6,8][r.mode]){
+   if(s.recovery>=[5,6,7][r.mode]){
     r.hp++;s.recovery=0;s.recovered=t+.65
    }
   }else s.recovery=0
@@ -676,7 +679,7 @@ window.Term=(()=>{
    if(a.k<5||a.k===11){
     const v=(a.elite?83:52)*scale.speed*(a.slow>t?.45:1),dist=D(p,a)||1;
     if(a.k===0){a.x+=a.vx*motion;a.y+=a.vy*motion;if(a.x<16||a.x>s.width-16)a.vx*=-1;if(a.y<60||a.y>s.height-55)a.vy*=-1;a.x=clamp(a.x,16,s.width-16);a.y=clamp(a.y,60,s.height-55)}
-    else if(a.k===11){a.y+=motion*133;if(a.y>490)a.dead=true}
+    else if(a.k===11){a.y+=motion*(r.mode===3?133:115);if(a.y>490)a.dead=true}
     else if(a.k!==2||dist>210){a.x+=(p.x-a.x)*motion*v/dist;a.y+=(p.y-a.y)*motion*v/dist}
     if(n>=3)a.hp=Math.min(a.max,a.hp+d*.45)
    }
@@ -761,7 +764,7 @@ window.Term=(()=>{
   for(const b of s.bullets){
    const prevX=b.x,prevY=b.y
    b.life-=d;b.time+=d;
-   if((b.k==="rakieta"&&b.time<1.6)||b.k==="McSoul"){
+   if((b.k==="rakieta"&&b.time<(idx===5&&r.mode<3?.95:1.6))||b.k==="McSoul"){
     const ang=Math.atan2(p.y-b.y,p.x-b.x),v=Math.hypot(b.vx,b.vy);b.vx=Math.cos(ang)*v;b.vy=Math.sin(ang)*v
    }
    if(b.k==="ładunek"){

@@ -50,6 +50,10 @@ const tick=()=>{now+=50;frame(now)}
  const finger=(x,id=1,target=field)=>({target,pointerType:"touch",pointerId:id,clientX:x,clientY:100})
  const step=T.step;let input
  T.step=(s,k,d)=>{input={...k};return step(s,k,d)}
+ const mouse={...finger(600,7),pointerType:"mouse"}
+ field.onpointerdown(mouse);tick();assert.equal(input.aim.x,600)
+ s.p.x=500;tick();tick();assert.equal(input.aim.x,700)
+ field.onpointerup(mouse);s.p.x=400;tick();assert(!input.aim)
  field.onpointerdown(finger(560));tick();assert.equal(input.x,0)
  field.onpointerdown(finger(80));assert(!pad.hidden);assert.equal(pad.style.transform,"translate(80px,100px)");tick();assert.equal(input.x,0)
  field.onpointermove(finger(94));tick();assert(input.throttle>0&&input.throttle<1);assert.equal(input.x,1)

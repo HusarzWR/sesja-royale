@@ -16,6 +16,7 @@ window.drawTerm=(c,s,imgs)=>{
  const accent=night?"#b23455":idx===0?"#497665":idx===1?"#297659":idx===5?"#304393":idx===6?"#7756ad":s.ids[0]===2&&s.fireForm?"#f65e29":T.colors[s.ids[0]];
  const g=c.createLinearGradient(0,0,0,s.height);g.addColorStop(0,N);g.addColorStop(1,accent+"80");box(0,0,s.width,s.height,N);box(0,0,s.width,s.height,g);
  for(let i=0;i<38;i++){box(i*40,0,1,s.height,"#ccf6ee12");box(0,i*40,s.width,1,"#ccf6ee12")}
+ if(idx===0){c.save();c.scale(s.width/800,s.height/500)}
  if(idx===0&&r.bird===19){
   const sky=c.createLinearGradient(0,40,0,500)
   sky.addColorStop(0,"#573f60");sky.addColorStop(.4,"#ec8847");sky.addColorStop(1,"#5a3328")
@@ -58,6 +59,7 @@ window.drawTerm=(c,s,imgs)=>{
    case 4:for(let i=0;i<8;i++)text(["HOMEWORK","SPEAKING","PAST PERFECT","B2"][i%4],150+480*(i%2),85+i*46,24,"#ff8098");break
   }c.restore()
  }
+ if(idx===0)c.restore()
  const A=window.FlightArt;A.season(c,s)
  c.save();c.translate(cx,cy)
  if(r.apple){
