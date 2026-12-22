@@ -238,11 +238,12 @@ window.makeFlock=({hit,pulse,fragment,tell,bullet,clamp,D,rand,credit,foes})=>{
    const a=4+rand(9),b=3+rand(8),d=2+rand(6),c=3+rand(7),value=a*b-c*d
    const values=[value-1-rand(6),value+1+rand(7)]
    values.splice(rand(3),0,value)
-   r.exam={question:a+" × "+b+" − "+c+" × "+d,value,values,end:now+25}
-   r.nextExam=now+20
+   r.exam={question:a+" × "+b+" − "+c+" × "+d,value,values,end:now+50,duration:50}
   }
   const q=r.exam
   if(!q)return
+  // Extend an unfinished question saved by 7.6.2 once.
+  if(!q.duration){q.duration=50;q.end+=25}
   if(!f.tiles){
    const x=clamp(p.x,220,s.width-220),y=p.y>s.height/2?p.y-125:p.y+125
    f.tiles=q.values.map((value,i)=>({x:x+(i-1)*155,y,value}))
@@ -250,7 +251,14 @@ window.makeFlock=({hit,pulse,fragment,tell,bullet,clamp,D,rand,credit,foes})=>{
   const tile=f.tiles.find(a=>D(p,a)<40)
   for(const v of f.tiles)v.hold=v===tile?(v.hold||0)+dt:0
   if(now<q.end&&!(tile?.hold>=.4))return
-  if(now<q.end&&tile.value===q.value)tell(s,"Dobrze! • "+q.value)
+  r.nextExam=now+30
+  if(now<q.end&&tile.value===q.value){
+   if(r.mode!==3){
+    r.mathGain=(r.mathGain||0)+1;r.max++
+    if(r.hp>0)heal(r)
+   }
+   tell(s,"Dobrze! • "+q.value+(r.mode===3?"":" • +1 maks. ♥"))
+  }
   else{
    const before=r.max;r.max=Math.max(1,r.max-2);r.mathLoss=(r.mathLoss||0)+before-r.max
    if(r.hp>0)r.hp=Math.max(1,r.hp-2)

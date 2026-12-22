@@ -390,7 +390,7 @@ window.drawTerm=(c,s,imgs)=>{
    text(name,x+40,91,13);box(x+3,95,74*n/60,4,[R,Y,M,W][i])
   }
   if(r.exam){
-   box(183,46,403,28,N);text(r.exam.question+" = ?    "+Math.ceil(r.exam.end-r.seconds)+" s",384,67,20,Y)
+   box(183,46,403,28,N);text(r.exam.question+" = ?    "+Math.min(50,Math.ceil(r.exam.end-r.seconds))+" s",384,67,20,Y)
    for(const a of f.tiles||[])if(a.x<cx+32||a.x>cx+768||a.y<cy+80||a.y>cy+410){
     const ang=Math.atan2(a.y-p.y,a.x-p.x)
     text(a.value,p.x+85*Math.cos(ang),p.y+85*Math.sin(ang),16,Y)

@@ -230,7 +230,7 @@ window.Infinite=(()=>{
    const st=T.stats(r),id=r.stage,group=r.groups[id-2]||[];
    const titles=["Ucieczka z wydziału","Operacja Dziekanat",...r.groups.map(a=>a.map(i=>T.foes[i]).join(" + ")),"Stratosfera","Zięba-Zaręba"];
    const hint=["Przetrwaj 75 s w sali • 5 fal. Zbieraj XP za pokonane przybory i wybieraj ulepszenia.","Wykonaj trzy misje. Leć za celownikiem. Od III semestru uważaj na dodatkowy remont.",...r.groups.map(a=>a.map(i=>T.attacks[i]).join(" • ")),"60 s do orbity. Trzymaj się nad papierami. Zielony pas chroni tylko przed papierami. Omijaj meteory i ostrzał boczny.","Po 5 s pęknie tarcza. Pokonaj Zarębę w trzech fazach."];
-   if(r.bird===13)hint[0]="Przetrwaj 75 s. Stań na dobrym wyniku przez 0,4 s, aby zachować maksymalne HP."
+   if(r.bird===13)hint[0]="Przetrwaj 75 s. Masz 50 s. Stań na dobrym wyniku przez 0,4 s. Kolejne pytanie po 30 s przerwy."
    if(r.bird===19){titles[0]="Wioska na sawannie";hint[0]="Przetrwaj 5 fal przez 75 s. Nurkuj w kałużach. Paw po pokonaniu walczy po twojej stronie."}
    page(banner(r.semester,"SEMESTR "+r.semester+"　/　"+A.theme(r.semester)[0]+"　•　"+U.birds[r.bird][0],titles[id])+'<div class="termFaces"></div><p>'+hint[id]+'</p><p>'+weaponTitle()+" · ♥ "+r.hp+"/"+r.max+" · "+r.cash+" ECTS · HP wrogów ×"+(group.length||id===6?st.boss:st.hp).toFixed(2)+'</p>')
    if(!group.length&&id!==6)q(".termFaces").append(badge(r.bird,r.semester))
@@ -506,7 +506,8 @@ window.Infinite=(()=>{
      const old=r
      r=restore(JSON.parse(old.backup));r.reborn=old.reborn;r.seconds=old.seconds;r.loss=old.loss
      if(r.bird===13){
-      r.max=Math.max(1,r.max-((old.mathLoss||0)-(r.mathLoss||0)))
+      r.max=Math.max(1,r.max+(old.mathGain||0)-(r.mathGain||0)-(old.mathLoss||0)+(r.mathLoss||0))
+      r.mathGain=old.mathGain
       r.mathLoss=old.mathLoss;r.nextExam=old.nextExam;r.exam=old.exam
      }
     }

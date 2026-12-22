@@ -183,15 +183,24 @@ const quiz=fresh(13);quiz.r.seconds=20;step(quiz)
 const tile=quiz.flock.tiles.find(a=>a.value===quiz.r.exam.value)
 quiz.p.x=tile.x;quiz.p.y=tile.y
 for(let i=0;i<42;i++)step(quiz)
-assert(!quiz.r.exam);assert.equal(quiz.r.max,6)
-quiz.r.seconds=quiz.r.nextExam;step(quiz);quiz.r.seconds+=25;step(quiz)
-assert.equal(quiz.r.max,4);assert.equal(quiz.r.hp,4)
-quiz.r.seconds+=1;step(quiz)
+assert(!quiz.r.exam);assert.equal(quiz.r.max,7);assert.equal(quiz.r.hp,7)
+assert(Math.abs(quiz.r.nextExam-quiz.r.seconds-30)<.05)
+quiz.r.seconds=quiz.r.nextExam-.1;step(quiz);assert(!quiz.r.exam)
+quiz.r.seconds=quiz.r.nextExam;step(quiz)
+assert(Math.abs(quiz.r.exam.end-quiz.r.seconds-50)<1e-8)
+quiz.r.seconds+=26;step(quiz);assert(quiz.r.exam)
+quiz.r.seconds=quiz.r.exam.end;step(quiz)
+assert.equal(quiz.r.max,5);assert.equal(quiz.r.hp,5)
+quiz.r.seconds+=21;step(quiz);assert(!quiz.r.exam)
+quiz.r.seconds=quiz.r.nextExam;step(quiz)
 const bad=quiz.flock.tiles.find(a=>a.value!==quiz.r.exam.value)
 quiz.p.x=bad.x;quiz.p.y=bad.y
 for(let i=0;i<42;i++)step(quiz)
-assert.equal(quiz.r.max,2)
-quiz.r.seconds+=20;step(quiz);quiz.r.seconds+=26;step(quiz)
+assert.equal(quiz.r.max,3)
+for(let i=0;i<2;i++){
+ quiz.r.seconds=quiz.r.nextExam;step(quiz)
+ quiz.r.seconds=quiz.r.exam.end;step(quiz)
+}
 assert.equal(quiz.r.max,1);assert.equal(quiz.r.hp,1)
 quiz.r.xp=1e5;assert(!U.due(quiz.r))
 const drift=fresh(14);drift.p.vx=175;drift.flock.until=4;step(drift)
@@ -268,3 +277,14 @@ for(const group of [[0],[1],[2],[3],[4],[2,4]]){
  }
 }
 console.log("7.6.2 • camera bounds, orbit corridors, solo and duo boss HP OK")
+
+const phd=T.init(T.fresh(0,3,{},13))
+phd.r.seconds=20;step(phd)
+const correct=phd.flock.tiles.find(a=>a.value===phd.r.exam.value)
+phd.p.x=correct.x;phd.p.y=correct.y
+for(let i=0;i<42;i++)step(phd)
+assert(!phd.r.exam);assert.equal(phd.r.max,1)
+const legacy=fresh(13)
+legacy.r.exam={question:"2 + 2",values:[3,4,5],value:4,end:15}
+step(legacy);step(legacy);assert.equal(legacy.r.exam.end,40)
+console.log("7.6.3 • quiz deadline, cooldown, HP gain, Doctorate and old question OK")
