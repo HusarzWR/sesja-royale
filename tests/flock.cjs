@@ -314,3 +314,14 @@ assert.equal(U.reload(doc),raw[2]*.95**2);assert.equal(U.ammo(doc),Math.round(ra
 doc.trainingStats=[2000,2000,2000,2000]
 assert(U.power(doc)>100&&U.rate(doc)>100&&U.reload(doc)>0&&U.ammo(doc)>3600)
 console.log("7.7 • no orbital drift, spawn limits, doctoral HP, unlimited bird growth OK")
+for(const id of U.roster){
+ const arena=fresh(id)
+ for(const semester of [1,2,3,4,5,5,1]){
+  arena.r.semester=semester
+  const target=arena.add(300,120,1,1000,10)
+  const before=target.hp
+  T.hit(arena,target,100)
+  assert.equal(before-target.hp,100+20*(semester-1))
+ }
+}
+console.log("7.7.1 • semester damage for all birds OK")

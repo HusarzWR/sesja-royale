@@ -176,6 +176,7 @@ window.Term=(()=>{
   if(pool.length>=32)pool.shift()
   pool.push({id:a.id,x:a.x,y:a.y,t:s.t,amount,crit})
  }
+ const semesterBonus=r=>20*(r.semester-1)
  function hit(s,a,power,direct=false,dish=false){
   if(a.dead||a.hack>0)return;
   if(!dish&&a.guard>s.t)return;
@@ -185,6 +186,7 @@ window.Term=(()=>{
    if(s.r.bird===12&&s.t>=f.next)f.charge=Math.min(100,f.charge+3)
 
   }
+  power*=1+semesterBonus(s.r)/100
   if(a.marked>s.t)power*=1.35
   if(s.r.bird===20&&s.r.won.includes(a.boss))power*=1.2
   const crit=direct&&(f?.critical||Math.random()<U.crit(s.r)+(f?.crit||0))
@@ -795,5 +797,5 @@ window.Term=(()=>{
   if(r.bird===13&&Math.floor((r.breadCount||0)/10)>(r.training||0)){r.training=(r.training||0)+1;return "level"}
   if(!s.ids.length&&U.due(r)){U.level(r);return "level"}
  }
- return {hit,available,canFire,costs,weapons,descriptions,foes,colors,attacks,forms,curses,classes,stages,duration,form,fresh,plan,pick,stats,init,step,credit,give,risk,cards,risks,clamp}
+ return {semesterBonus,hit,available,canFire,costs,weapons,descriptions,foes,colors,attacks,forms,curses,classes,stages,duration,form,fresh,plan,pick,stats,init,step,credit,give,risk,cards,risks,clamp}
 })();
