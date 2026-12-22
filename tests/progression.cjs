@@ -53,13 +53,13 @@ console.log("Migration, XP caps, ECTS, 62 cards, 6 evolutions, simulation and dr
 {
  const r=fresh()
  r.level=5
- for(const i of [11,12,13,14])assert(T.give(r,i))
+ for(const i of [11,12,13,14,15,16,18,33])assert(T.give(r,i))
  assert(U.evolved(r))
  const stored=JSON.parse(JSON.stringify(r))
  assert(U.replace(stored,7))
  assert(T.give(stored,7,11))
  assert(!U.evolved(stored))
- assert(U.owned(stored,1).length===4)
+ assert(U.owned(stored,1).length===8)
  U.remove(stored,7);assert(!U.replace(stored,11))
  const s=T.init(r)
  r.hp=1;T.give(r,31);r.cash=100
@@ -69,3 +69,14 @@ console.log("Migration, XP caps, ECTS, 62 cards, 6 evolutions, simulation and dr
  assert(!U.eligible(r).includes(31))
 }
 console.log("Save, replacement, removal and resurrection OK")
+for(const id of U.roster.filter(i=>i!==13)){
+ const r=T.fresh(0,1,{},id)
+ const base=U.power(r),rate=U.rate(r)
+ for(const i of [0,3,11,13,16,40,42]){
+  while(U.eligible(r).includes(i))assert(U.upgrade(r,i))
+  assert.equal(r.perks[i], [8,5,3,1][U.tier(i)])
+ }
+ assert(U.power(r)>base*2.88&&U.rate(r)>rate*6.49)
+ assert.equal(U.owned(r,1).length,3)
+}
+console.log("7.8 • offensive builds for 15 card users OK")

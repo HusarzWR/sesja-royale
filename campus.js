@@ -382,13 +382,8 @@ window.drawTerm=(c,s,imgs)=>{
  text("ECTS "+r.cash,536,28,18,M);text([0,5].includes(idx)?Math.max(0,Math.ceil(T.duration[idx]-t))+" s":idx===1?"Misje "+s.done+"/3":"Faza "+Math.max(1,...s.enemies.map(a=>a.phase)),704,28,20);
  box(0,458,800,42,N);
  if(r.bird===13){
-  const b=r.breadCount||0
-  box(0,42,800*(b%10)/10,3,Y)
-  const n=Math.min(60,b)
-  for(const [i,name] of ["Siła","Tempo","Zasięg","Odrzut"].entries()){
-   const x=11+83*i;box(x,76,80,25,"#071326da")
-   text(name,x+40,91,13);box(x+3,95,74*n/60,4,[R,Y,M,W][i])
-  }
+  box(10,76,347,24,"#071326da")
+  text("Cios "+U.punch(r).toFixed(1)+"  •  "+(U.rate(r)/U.interval(r)).toFixed(1)+"/s  •  Zasięg "+U.range(r)+"  •  Odrzut +"+U.knockback(r).toFixed(1),183,92,14,Y,338)
   if(r.exam){
    box(183,46,403,28,N);text(r.exam.question+" = ?    "+Math.min(50,Math.ceil(r.exam.end-r.seconds))+" s",384,67,20,Y)
    for(const a of f.tiles||[])if(a.x<cx+32||a.x>cx+768||a.y<cy+80||a.y>cy+410){
@@ -403,7 +398,7 @@ window.drawTerm=(c,s,imgs)=>{
   text("−1 ♥",p.x-cx,p.y-cy-44-30*(.4-s.wound+t),25,R);c.restore()
  }
  let tip=s.tip||(idx===0?"Fala "+(1+Math.min(4,Math.floor(t/15)))+" / 5 · "+r.xp+"/"+r.nextXP+" XP":idx===6?t<5?"Tarcza • "+Math.ceil(5-t)+" s":"Pokonaj Zarębę":s.law||s.carnot||T.attacks[s.ids[0]])
- if(r.bird===13&&idx===0)tip="Trening • −"+Math.round(100*(1-.99**Math.floor((r.breadCount||0)/10)))+"% prędkości • co 10 chlebów karta"
+ if(r.bird===13&&idx===0)tip="Każdy chleb wzmacnia 7 statystyk • leczenie co 12 s"
  if(s.temp>0)tip+=" • "+Math.floor(s.temp)+"%"
  if(s.heat>0)tip+="  •  "+Math.floor(s.heat)+" °C";
  text(s.until>t?s.msg:empty&&r.bird===13?"Bez amunicji • 50% siły ciosu":empty&&r.bird===10?"Podejdź do wroga • organy wysysają dusze":empty?"Zbierz chleb • rezerwa za "+(Math.max(0,U.reload(r)-(s.dry||0))).toFixed(1)+" s":tip,300,485,18,s.until>t?Y:W,580);

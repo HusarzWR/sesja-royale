@@ -123,7 +123,7 @@ step(cook);assert.equal(cook.r.max,initial+1);assert(cook.flock.speed>1)
 assert(music.enemies.some(e=>e.fan));step(music);assert(music.flock.rate>1.6)
 const tank=fresh(13),base=[U.range,U.power,U.rate].map(fn=>fn(tank.r))
 for(let i=0;i<10;i++){tank.items.push({...tank.p,k:"bread",life:1});step(tank)}
-assert.equal(tank.r.level,2)
+assert.equal(tank.r.level,1)
 assert([U.range,U.power,U.rate].every((fn,i)=>fn(tank.r)>base[i]))
 tank.add(470,375,1,1000,10);step(tank,{...key,fire:true});assert(tank.r.critHits)
 puff.inv=0;puff.items.push({...puff.p,k:"fake",life:1});step(puff);assert.equal(puff.r.loss,0)
@@ -325,3 +325,20 @@ for(const id of U.roster){
  }
 }
 console.log("7.7.1 • semester damage for all birds OK")
+{
+ const boxer=fresh(13),r=boxer.r
+ boxer.spawn=Infinity
+ assert.deepEqual(U.eligible(r),[])
+ assert(!U.upgrade(r,0))
+ const stats=()=>[U.power(r),U.rate(r),U.range(r),U.knockback(r),U.ammo(r),-U.guardDelay(r),-U.dash(r)]
+ for(let i=1;i<=121;i++){
+  const before=stats()
+  boxer.items.push({...boxer.p,k:"bread",life:1})
+  assert.notEqual(step(boxer),"level")
+  assert.equal(r.breadCount,i);assert.equal(r.level,1)
+  assert(stats().every((n,j)=>n>before[j]))
+  assert.equal(boxer.maxAmmo,U.ammo(r))
+ }
+ assert.equal(r.xp,0)
+ console.log("7.8 • Kiwiceps, 121 loaves, seven continuous bonuses, no draft OK")
+}

@@ -33,7 +33,7 @@ for(let n of [1,8]){
   assert(!T.give(r,final));assert(T.give(r,final,pool[0]))
   assert(!r.perks[pool[0]])
  }
- for(let i=0;i<(n===1?5:7);i++)assert(T.give(r,0))
+ for(let i=0;i<8;i++)assert(T.give(r,0))
  assert(!U.eligible(r).includes(0))
  assert.equal(U.price(r,1),n===1?15:54)
 }

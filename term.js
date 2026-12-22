@@ -56,7 +56,7 @@ window.Term=(()=>{
    const a={x,y,k,rad,id:++s.id,boss,max:Math.ceil(hp*s.scale.hp),next:1+Math.random()*1.5,phase:1,vx:0,vy:0};a.hp=a.max;s.enemies.push(a);return a
   };
   s.add=add;
-  if(r.bird===13)r.training??=Math.floor((r.breadCount||0)/10)
+
   ids.forEach((b,i)=>{
    const multi=ids.length>1,x=multi?(i%2?676:124):400,y=i>1?370:112
    const a=add(x,y,b===5?10:8,1,multi?54:b===5?76:69,b)
@@ -266,7 +266,7 @@ window.Term=(()=>{
    s.temp=(s.temp||0)+U.interval(r)*21
    if(s.temp>=100){s.fire=3;s.temp=0;tell(s,"Przegrzanie • 3 s")}
   }
-  if(slam&&!s.guardUp&&!(s.guardReady>t)){s.guardUp=true;s.guardReady=t+10}
+  if(slam&&!s.guardUp&&!(s.guardReady>t)){s.guardUp=true;s.guardReady=t+U.guardDelay(r)}
   const damage=U.punch(r,power)*(u[20]&&t%5<1.6?1.4:1)*(charged?1:.5)*(slam?1.65:1)*(1+.18*u[11])
   for(const a of victims){
    hit(s,a,damage,true)
@@ -276,7 +276,7 @@ window.Term=(()=>{
    if(w===4){a.burn=t+1.3;a.burnPower=damage*.4}
    if(w===5)a.slow=t+1.4
    if((slam||w===3||r.breadCount)&&a.boss<0&&a.k!==9){
-    const d=D(a,p)||1,kick=(slam||w===3?24:3)+Math.min(60,r.breadCount||0)*.65
+    const d=D(a,p)||1,kick=(slam||w===3?24:3)+U.knockback(r)
     a.x=clamp(a.x+kick*(a.x-p.x)/d,20,s.width-20)
     a.y=clamp(a.y+kick*(a.y-p.y)/d,58,s.height-50)
    }
@@ -325,8 +325,8 @@ window.Term=(()=>{
    for(let i=0;i<count;i++)emit(ang+i*2*Math.PI/count,1,0,i===0)
   }else for(let i=-width;i<=width;i++)emit(ang+i*(style===6?.036:style===9?.42:.175),style===1&&width?.53:1,helper?25:u[11]?-7:0,!i)
   if(helper)return
-  if(u[11])emit(ang,.25+.15*u[11],7)
-  if(u[40])for(const d of [-.35,.35])emit(ang+d,.15+.15*u[40]+(u[25]&&Math.floor(t/4)%2===0?.45:0))
+  if(u[11])emit(ang,.45+.15*u[11],7)
+  if(u[40])for(const d of [-.35,.35])emit(ang+d,.3+.2*u[40]+(u[25]&&Math.floor(t/4)%2===0?.45:0))
   if(u[46])emit(ang+Math.PI,.3+.2*u[46])
   if(u[20]&&s.t%5<1.6)emit(ang,.4*u[20],36)
   if(u[25]&&!star)for(const d of [-.26,.26])emit(ang+d,.3*u[25])
@@ -461,22 +461,22 @@ window.Term=(()=>{
  }
  function discharge(s,a,damage){
   const u=s.r.perks,l=u[13],seen=new Set([a.id])
-  if(!l||Math.random()>[0,.4,.6,.8][l])return
-  for(let i=0;i<=[0,3,5,8][l];i++){
+  if(!l||Math.random()>[0,.5,.65,.8,.9,1][l])return
+  for(let i=0;i<=(2+2*l);i++){
    if(a.boss<0)a.stun=s.t+.22
-   if(i===[0,3,5,8][l])break
+   if(i===(2+2*l))break
    const b=nearest(s,a,seen,u[2]?245:170)
    if(!b)break
    if(s.arcs.length<48)s.arcs.push({x:a.x,y:a.y,toX:b.x,toY:b.y,end:s.t+.18})
-   hit(s,b,damage*.46*.88**i)
+   hit(s,b,damage*.65*.92**i)
    seen.add(b.id);a=b
   }
  }
  function bread(s,item={}){
   s.r.breadCount=(s.r.breadCount||0)+1
-  if(s.r.bird===13&&s.r.breadCount%10===0){
-   const b=s.r;b.hp=Math.min(b.max,b.hp+1);b.level=Math.min(5,b.level+1)
-   tell(s,"Masa rośnie! • rękawice "+b.level+"/5")
+  if(s.r.bird===13){
+   s.maxAmmo=U.ammo(s.r)
+   if(s.r.hp<s.r.max&&s.t>=(s.healReady||0)){s.r.hp++;s.healReady=s.t+12}
   }
   const {p,r,t}=s,u=r.perks,power=U.power(r)
   if(u[49])pulse(s,p,100+25*u[49],power*(12+9*u[49]))
@@ -496,7 +496,7 @@ window.Term=(()=>{
    s.items.push({x:clamp(p.x+105*d,35,s.width-35),y:p.y,k:"bread",life:10,copy:true})
   }
   if(u[21]&&s.ammo===s.maxAmmo&&r.hp<r.max){
-   s.food=(s.food||0)+1;if(s.food>=3-u[21]){s.food=0;r.hp++}
+   s.food=(s.food||0)+1;if(s.food>=Math.max(1,3-u[21])){s.food=0;r.hp=Math.min(r.max,r.hp+(u[21]===3?2:1))}
   }else s.ammo=Math.min(s.maxAmmo,s.ammo+(r.pen.includes(5)?10:15)+3*u[33]+(u[33]&&u[5]?5:0))
  }
  function defense(s,mx,my){
@@ -794,7 +794,7 @@ window.Term=(()=>{
   if(!r.hp)return "death";
   if(s.finale)return;
   if(idx===0&&t>=duration[0]||idx===1&&s.complete||s.ids.length&&!s.enemies.some(a=>a.boss>=0)||idx===5&&t>=60)return "pass"
-  if(r.bird===13&&Math.floor((r.breadCount||0)/10)>(r.training||0)){r.training=(r.training||0)+1;return "level"}
+
   if(!s.ids.length&&U.due(r)){U.level(r);return "level"}
  }
  return {semesterBonus,hit,available,canFire,costs,weapons,descriptions,foes,colors,attacks,forms,curses,classes,stages,duration,form,fresh,plan,pick,stats,init,step,credit,give,risk,cards,risks,clamp}

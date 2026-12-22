@@ -139,8 +139,8 @@ window.Infinite=(()=>{
   }
   function guide(){
    page("<h2>Zasady lotu</h2><p>WASD lub strzałki poruszają ptakiem. Przytrzymaj spację, aby strzelać do najbliższego celu. Przytrzymanie myszy na planszy pozwala celować ręcznie. Shift wykonuje unik, P wstrzymuje lot.</p><p>Na telefonie dotknij lewej połowy ekranu i przeciągnij kciuk. Joystick podąża za palcem i znika po puszczeniu. Obróć telefon poziomo, aby powiększyć arenę. Jeśli przeglądarka pozwala, przyciskiem ⛶ ukryjesz jej paski. Im większe wychylenie, tym szybszy lot. Auto strzela do najbliższego celu. Dotknij Auto, by przejść na ręczny ogień, i przytrzymaj Ogień, by strzelać. Po wyczerpaniu amunicji po maksymalnie 2,4 s dostaniesz 6 jednostek rezerwy. Zbieraj 🍞 na amunicję (+15), 💚 na leczenie i 🧊 w kotłowni. Unikaj czerwonych pól i fałszywych 🥐.</p><p>Broń, karty, przedmioty i ECTS przechodzą na następny semestr. Utrata ostatniego życia kończy lot, chyba że przysługuje Ci poprawka. Każdy ptak zyskuje +20% obrażeń za każdy ukończony semestr. Premia rośnie do +80% w V semestrze i zeruje się w nowej kampanii. Pokonaj Zarębę na końcu V semestru, aby zdobyć złotą ramkę.</p>");
-   main.append("Każdy ptak ma własny rozwój na tym urządzeniu. Zakończony lot daje 1 punkt plus 1 za każdy zdany semestr. Rozdaj punkty przy wyborze broni. Po zwycięstwie możesz przenieść broń i karty do nowej kampanii tym samym ptakiem. ")
-   main.append("Bezpośrednie trafienia mają 5% szansy na podwójne obrażenia. Kolejne eliminacje w ciągu 2 sekund tworzą serię. Kiwiceps zdobywa karty co 10 chlebów, Kura używa Dania klawiszem E. Zwykle XP dają karty, ECTS wydajesz po kampusie i egzaminie. Poziom V broni i pasująca karta uruchamiają ewolucję. W pauzie zajrzyj do indeksu.")
+   main.append("Poza Kiwicepsem każdy ptak ma własny rozwój na tym urządzeniu. Zakończony lot daje 1 punkt plus 1 za każdy zdany semestr. Rozdaj punkty przy wyborze broni. Po zwycięstwie możesz przenieść broń i karty do nowej kampanii tym samym ptakiem. ")
+   main.append("Bezpośrednie trafienia mają 5% szansy na podwójne obrażenia. Kolejne eliminacje w ciągu 2 sekund tworzą serię. Przy awansie i w sklepie możesz ulepszyć wybraną kartę bez zajmowania miejsca. Masz 8 miejsc na rzadkie, 6 na epickie i 4 na legendarne. Kiwiceps rośnie po każdym chlebie bez kart i punktów rozwoju. Kura używa Dania klawiszem E. Zwykle XP dają karty, ECTS wydajesz po kampusie i egzaminie. Poziom V broni i pasująca karta uruchamiają ewolucję. W pauzie zajrzyj do indeksu.")
    btn("Wróć",home)
   }
   async function ranking(action="check"){
@@ -183,7 +183,7 @@ window.Infinite=(()=>{
     b.innerHTML="<strong>"+(state.winners[i]?"♛ ":"")+name+"</strong>"
     b.append(badge(i))
     const points=state.mastery[i]?.points
-    if(points)b.append("✦ "+points+" pkt do wydania")
+    if(i!==13&&points)b.append("✦ "+points+" pkt do wydania")
     const sub=document.createElement("span");sub.textContent=desc;b.append(sub)
    })
 
@@ -227,9 +227,12 @@ window.Infinite=(()=>{
   }
   function beginFlight(i,build){
    r=T.fresh(i,mode,proof?.variants||{},bird)
-   r.trainingStats=mastery(bird).levels.slice()
-   r.max+=r.trainingStats[4];r.hp=r.max
-   if(build){
+   if(bird===13)r.breadCount=build?.breadCount||0
+   else{
+    r.trainingStats=mastery(bird).levels.slice()
+    r.max+=r.trainingStats[4];r.hp=r.max
+   }
+   if(build&&bird!==13){
     r.inherited=true;r.level=build.level
     for(const [id,n] of build.perks.entries()){
      for(let j=0;j<n;j++)if(!U.upgrade(r,id))break
@@ -240,8 +243,18 @@ window.Infinite=(()=>{
   }
   function weapons(){
    const m=mastery(bird),build=winningBuild(state.winners[bird])
+   if(bird===13){
+    page(banner(1,"03 / 03　•　Kiwiceps","Wybierz rękawice")+"<p>Każdy bochenek wzmacnia siedem statystyk. Nowy lot zaczynasz od zera.</p>")
+    for(const i of offers)btn(U.gloves[i],()=>beginFlight(i),"wide")
+    if(build){
+     const breadCount=build.breadCount??state.winners[bird].stats?.find(([key])=>key==="Zjedzone chleby")?.[1]??0
+     if(breadCount)btn("Przenieś zwycięski trening • "+U.gloves[build.weapon]+" • 🍞 "+breadCount,()=>beginFlight(build.weapon,{breadCount}),"wide gold")
+    }
+    btn("Wróć",flock)
+    return
+   }
    page(banner(1,"03 / 03　•　"+U.birds[bird][0],"Wybierz broń")+"<p>Wybierz nową broń, aby zacząć bez kart. Broń V z pasującą kartą ewoluuje.</p>")
-   for(const i of offers)btn(T.weapons[i]+" • "+(bird===13?U.gloves[i]:T.descriptions[i])+" • "+T.cards[U.needs[i]]+" → "+U.names[i],()=>beginFlight(i),"wide")
+   for(const i of offers)btn(T.weapons[i]+" • "+T.descriptions[i]+" • "+T.cards[U.needs[i]]+" → "+U.names[i],()=>beginFlight(i),"wide")
    if(build){
     btn("Przenieś zwycięski build • "+T.weapons[build.weapon]+" "+build.level+"/5",()=>{
      page(banner(1,"NOWA KAMPANIA　•　"+T.classes[mode],T.weapons[build.weapon]+" "+build.level+"/5")+"<p>Przenosisz broń i zgodne karty z ostatniego zwycięstwa. ECTS, dodatkowe życia, ryzyka, kary i zdolności zebrane w trakcie lotu resetują się.</p>")
@@ -288,6 +301,10 @@ window.Infinite=(()=>{
    if(r.tab==="death")return death();
    if(r.tab==="event")return r.bird===13?next():event();
    if(r.tab==="shop")return r.bird===13?next():shop();
+   if(r.tab==="draft"&&r.bird===13){
+    if(!r.live)return next()
+    r.tab="ready";save();return launch()
+   }
    if(r.tab==="draft")return draft();
    if(r.tab==="passed")return passed();
    ready()
@@ -307,7 +324,7 @@ window.Infinite=(()=>{
    if(r.mode===3&&r.semester===1&&id===0)main.append("Przetrwaj ten etap, by zyskać +1 maks. ♥. ")
    if(r.mode===3&&r.semester===1&&id===1&&r.doctorHeart)main.append("Arena zaliczona • +1 maks. ♥. ")
    if(r.bird===10)main.append("Organy pobierają amunicję z dusz. Zbierz 30 i wykonaj unik, aby zagrać Requiem. ")
-   if(r.bird===13)main.append("Zamiast sklepu masz trening. Zbieraj chleb nawet przy pełnym magazynku. Auto, spacja lub Cios uruchamiają serię. Bez amunicji bijesz z połową siły. ")
+   if(r.bird===13)main.append("Każdy chleb wzmacnia ciosy i leczy 1 ♥ najwyżej raz na 12 s. Zbieraj chleb nawet przy pełnym magazynku. Auto, spacja lub Cios uruchamiają serię. Bez amunicji bijesz z połową siły. ")
    const bio=U.birds[r.bird]
    if(bio[5]&&!r.live){
     const quote=document.createElement("p");quote.textContent="„"+bio[5]+"”";main.append(quote)
@@ -325,12 +342,12 @@ window.Infinite=(()=>{
    return b
   }
   function indexPage(back){
-   const u=r.perks,w=r.weapon,slots=[1,2,3].map(i=>U.labels[i]+" "+U.owned(r,i).length+"/"+U.limit(r,i)).join(" · ")
-   const lines=U.owned(r).map(i=>'<div class="termRow tier'+U.tier(i)+'">'+U.rows[i][1]+" "+u[i]+"/"+U.max(r,i)+" · "+U.effect(r,i)+"</div>").join("")
+   const u=r.perks,w=r.weapon,slots=r.bird===13?"":[1,2,3].map(i=>U.labels[i]+" "+U.owned(r,i).length+"/"+U.limit(r,i)).join(" · ")
+   const lines=U.owned(r).map(i=>'<div class="termRow tier'+U.tier(i)+'">'+U.rows[i][1]+" "+u[i]+"/"+U.max(r,i)+" · "+U.effect(r,i,u[i])+"</div>").join("")
    const dmg=(r.bird===13?U.punch(r):[5,32,12,4.6,3.8,11][w]*U.power(r)*U.multiplier(r)).toFixed(1)
    const delay=(U.interval(r)/U.rate(r)).toFixed(2)
-   page('<i>INDEKS STUDENTA • S'+r.semester+'</i><h2>'+weaponTitle()+'</h2><p>♥ '+r.hp+'/'+r.max+' · '+r.cash+' ECTS · '+(r.bird===13?'Trening ×'+(r.training||0):r.xp+'/'+r.nextXP+' XP · awanse '+r.adv)+'</p><p>Obrażenia '+(r.bird===13?'ciosu ':'pocisku ')+dmg+' · średnio co '+delay+' s · lot '+Math.round(U.speed(r))+' px/s · unik '+(u[32]?"wyłączony":U.dash(r).toFixed(1)+' s')+' · magazynek '+(r.risks.includes(2)?"∞":U.ammo(r))+'</p><p>Pokonani '+r.total+' · bossowie '+r.bosses+'</p><p>'+evoHint()+'</p><i>'+slots+'</i>'+lines+'<p>'+[...U.active(r),...r.pen.map(i=>U.penalties[i]),...r.risks.map(i=>T.risks[i]),...[r.curse,r.anomaly].filter(i=>i>=0).map(i=>T.curses[i])].join(" • ")+'</p>')
-   if(r.bird===13)main.append("Trening • "+(r.breadCount||0)+" bochenków • zasięg "+U.range(r).toFixed(0)+" px • kolejny próg za "+(10-(r.breadCount||0)%10)+". ")
+   page('<i>INDEKS STUDENTA • S'+r.semester+'</i><h2>'+weaponTitle()+'</h2><p>♥ '+r.hp+'/'+r.max+' · '+r.cash+' ECTS · '+(r.bird===13?'🍞 '+(r.breadCount||0):r.xp+'/'+r.nextXP+' XP · awanse '+r.adv)+'</p><p>Obrażenia '+(r.bird===13?'ciosu ':'pocisku ')+dmg+' · średnio co '+delay+' s · lot '+Math.round(U.speed(r))+' px/s · unik '+(u[32]?"wyłączony":U.dash(r).toFixed(1)+' s')+' · magazynek '+(r.risks.includes(2)?"∞":U.ammo(r))+'</p><p>Pokonani '+r.total+' · bossowie '+r.bosses+'</p><p>'+evoHint()+'</p><i>'+slots+'</i>'+lines+'<p>'+[...U.active(r),...r.pen.map(i=>U.penalties[i]),...r.risks.map(i=>T.risks[i]),...[r.curse,r.anomaly].filter(i=>i>=0).map(i=>T.curses[i])].join(" • ")+'</p>')
+   if(r.bird===13)main.append("Zasięg "+U.range(r)+" px • odrzut +"+U.knockback(r).toFixed(1)+" px • garda co "+U.guardDelay(r).toFixed(2)+" s. ")
    if(r.trainingStats)main.append(bonuses(r.trainingStats)+" • rezerwa po "+U.reload(r).toFixed(2)+" s. ")
    main.append(U.birds[r.bird][1]+" • ")
    main.append(U.birds[r.bird][0]+" • Krytyk ×2 • "+Math.round(U.crit(r)*100)+"% ")
@@ -338,12 +355,13 @@ window.Infinite=(()=>{
    btn("Wróć",back,"gold")
   }
   function weaponTitle(){
+   if(r.bird===13)return U.gloves[r.weapon]+" • 🍞 "+(r.breadCount||0)
    const base=U.evolved(r)?U.names[r.weapon]:T.weapons[r.weapon]+" "+r.level+"/5"
    return base
   }
   function evoHint(){
    const w=r.weapon
-   if(r.bird===13)return U.gloves[w]+" • Bez amunicji bijesz z połową siły. "+(U.evolved(r)?"Ewolucja aktywna.":"Ewolucja wymaga broni V i karty „"+T.cards[U.needs[w]]+"”.")
+   if(r.bird===13)return "Chleb wzmacnia siłę, tempo, zasięg, odrzut, magazynek, gardę i unik. Bez amunicji bijesz z połową siły."
    return U.names[w]+" • "+["przebijające serie","przyciąga wrogów","wybuch przy powrocie","wachlarz 9 kartek","eksplozje ognia","podwójna fala"][w]+" • "+(U.evolved(r)?"aktywna":"wymaga broni V i karty „"+T.cards[U.needs[w]]+"”")
   }
   function card(i){return U.labels[U.tier(i)]+" · "+T.cards[i]+" "+(r.perks[i]+1)+"/"+U.max(r,i)+" — "+U.effect(r,i)+(U.replace(r,i)?" • wymiana":"")}
@@ -386,13 +404,30 @@ window.Infinite=(()=>{
    r.offer=kind==="awans"&&r.live?T.pick([0,1,2,3,4,5].filter(i=>!r.risks.includes(i)&&(i!==2||r.max>1)),1)[0]:null
    save();draft()
   }
+  function upgradeMenu(done,back,paid=false){
+   const choices=U.eligible(r).filter(i=>r.perks[i])
+   if(!choices.length)return
+   btn("Ulepsz posiadaną kartę",()=>{
+    page("<h2>Ulepsz kartę</h2><p>"+(paid?"Saldo • "+r.cash+" ECTS":"Zamiast nowej karty podnieś poziom jednej z posiadanych.")+" Kolejny poziom nie zajmuje miejsca.</p>")
+    for(const i of choices){
+     const cost=paid?U.price(r,U.tier(i)+1):0
+     btn(card(i)+(paid?" • "+cost+" ECTS":""),()=>{
+      if(r.cash<cost||!U.upgrade(r,i))return
+      r.cash-=cost
+      done()
+     },"wide tier"+U.tier(i)).disabled=r.cash<cost
+    }
+    btn("Wróć",back)
+   },"wide gold")
+  }
   function draft(){
-   page("<i>"+(r.bird===13?(r.breadCount||0)+" bochenków":r.xp+" XP")+" · "+r.cash+" ECTS</i><h2>"+(r.bird===13?"Trening chlebowy":r.kind==="awans"?"Awans za XP":r.kind==="bonus"?"Wydarzenie":"Nagroda za walkę")+"</h2><p>"+evoHint()+"</p>")
+   page("<i>"+r.xp+" XP · "+r.cash+" ECTS</i><h2>"+(r.kind==="awans"?"Awans za XP":r.kind==="bonus"?"Wydarzenie":"Nagroda za walkę")+"</h2><p>"+evoHint()+"</p>")
    function done(){
     if(!r.live)return next()
     r.tab="ready";save();launch()
    }
    for(const i of r.options)btn(card(i),()=>acquire(i,done,draft),"wide tier"+U.tier(i))
+   upgradeMenu(done,draft)
    if(r.bird===18&&r.kind==="awans"&&r.redraw!==r.semester)btn("Zmień zestaw • raz na semestr",()=>{
     r.redraw=r.semester;r.options=U.draw(r,4,r.epic);save();draft()
    })
@@ -437,6 +472,7 @@ window.Infinite=(()=>{
    }
    if(r.black!=null&&U.eligible(r).includes(r.black))buy(r.black,true)
    pay("Odśwież",price(6)+5*r.refresh,()=>{r.refresh++;stock()})
+   upgradeMenu(()=>{save();shop()},shop,true)
    btn("Sprzedaj kartę",()=>{
     page("<h2>Sprzedaż</h2><p>Oddajesz wszystkie poziomy. Sprzedaż wymaganej karty wyłącza ewolucję.</p>")
     for(const i of U.owned(r)){
@@ -501,11 +537,11 @@ window.Infinite=(()=>{
     weapon:weaponTitle(),gear:U.owned(r).map(i=>T.cards[i]+" ×"+r.perks[i]),
     stats:[["Czas lotu",time(r.seconds)],["Zdobyte ECTS",r.ects],["Pokonani łącznie",r.total],["W tym bossowie",r.bosses],
      ["Krytyki",r.critHits||0],["Najmocniejszy cios",Math.round(r.maxHit||0)],r.bird===10?["Zebrane dusze",r.souls||0]:["Zjedzone chleby",r.breadCount||0],["Najlepsza seria",r.bestCombo||0]]}
-   const earned=r.semester+(won?1:0)
-   mastery(r.bird).points+=earned
+   const earned=r.bird===13?0:r.semester+(won?1:0)
+   if(earned)mastery(r.bird).points+=earned
    state.report.earned=earned
    if(won){
-    state.report.build={weapon:r.weapon,level:r.level,perks:r.perks.slice()}
+    state.report.build={breadCount:r.breadCount||0,weapon:r.weapon,level:r.level,perks:r.perks.slice()}
     state.winners[r.bird]=state.report
    }
    const defeated=r.won||[]
@@ -555,11 +591,11 @@ window.Infinite=(()=>{
     const row=document.createElement("div");row.textContent=name+" · "+value;q(".ledger").append(row)
    }
    q(".decree strong").textContent=d.weapon;q(".gear").textContent=d.gear.join(" · ")
-   if(d.earned){
+   if(d.earned&&d.bird!==13){
     const m=mastery(d.bird)
     btn("✦ Rozwój ptaka • +"+d.earned+" za lot • dostępne "+m.points,()=>training(d.bird,()=>report(d)),"wide")
    }
-   if(d.won)main.append("Zwycięski build znajdziesz po wybraniu tego ptaka na ekranie broni. ")
+   if(d.won)main.append(d.bird===13?"Zwycięski trening możesz przenieść przy wyborze rękawic. ":"Zwycięski build znajdziesz po wybraniu tego ptaka na ekranie broni. ")
    btn("Pobierz raport PNG",()=>{
     const canvas=document.createElement("canvas");canvas.width=1080;canvas.height=1110+Math.ceil(d.gear.length/2)*49
     const c=canvas.getContext("2d"),h=canvas.height
@@ -621,6 +657,7 @@ window.Infinite=(()=>{
    page('<div class="flightField"><canvas width="800" height="500" tabindex="-1" aria-label="Arena lotu"></canvas><div id="termPad" hidden aria-hidden="true"><i></i></div><div class="termKeys"><button id="termAuto"></button><button id="termFire">Ogień</button><button id="termDash">Unik</button><button id="termPause">Ⅱ Pauza</button></div></div>');
    s=T.init(r);
    if(r.live){
+    if(r.bird===13)r.live.maxAmmo=U.ammo(r)
     if(s.idx===0){r.live.width=s.width;r.live.height=s.height}
     Object.assign(s,r.live);s.shots=s.shots.map(b=>({...b,hit:new Set(b.hit)}));delete r.live
    }else{delete r.migrated;delete r.backup;r.backup=JSON.stringify(r)}
