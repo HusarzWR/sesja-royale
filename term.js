@@ -27,9 +27,9 @@ window.Term=(()=>{
  }
  function fresh(weapon,mode,variants,bird=0){
   if(!U.birds[bird]||mode===3&&[1,3,5].includes(bird))bird=0
-  const hp=[5,3,3,1][mode]+(bird===1?-1:bird===3?2:0);
+  const hp=[5,3,3,2][mode]+(bird===1?-1:bird===3?2:0);
   const r={bird,weapon,mode,variants,hp,max:hp,level:1,semester:1,bosses:0,ects:0,cash:0,seconds:0,conditions:0,
-   version:7,perks:Array(U.rows.length).fill(0),risks:[],revive:false,discount:false,loss:0,used:false,won:[],nextXP:16};
+   doctorV2:true,version:7,perks:Array(U.rows.length).fill(0),risks:[],revive:false,discount:false,loss:0,used:false,won:[],nextXP:16};
   U.migrate(r);plan(r);return r
  }
  const flock=window.makeFlock?.({hit,pulse,fragment,tell,bullet,clamp,D,rand,credit:U.money,foes})
@@ -41,11 +41,11 @@ window.Term=(()=>{
   if(n===5)U.draw(r,2).forEach(i=>{if(!give(r,i))credit(r,5)})
  }
  function stats(r){
-  const n=r.semester,m=[.75,1,1.16,1.27][r.mode]
+  const n=r.semester,m=[.75,1,1.16,1.24][r.mode]
   return {hp:([1.4,2,3,4.5,6,8,11][n-1]||11+(n-7)*.9)*m,
    boss:([1,1.8,3,4.5,6,8,10][n-1]||10+1.25*(n-7))*m*(r.pen.includes(3)?1.25:1)*(r.risks.includes(5)?1.3:1),
-   speed:Math.min(1.7,1+.1*n)*[.72,.82,.92,1.23][r.mode],
-   count:[.72,.79,.87,1][r.mode]*([14,16].includes(r.bird)?1.2:1)*Math.min(3.5,1+.3*n)*(r.pen.includes(2)?1.28:1)}
+   speed:Math.min(1.7,1+.1*n)*[.72,.82,.92,1.08][r.mode],
+   count:[.72,.79,.87,.94][r.mode]*([14,16].includes(r.bird)?1.2:1)*Math.min(3.5,1+.3*n)*(r.pen.includes(2)?1.28:1)}
  }
  function init(r){
   U.migrate(r);const idx=r.stage,world=idx===1,ids=idx===6?[5]:r.groups[idx-2]||[],n=r.semester;
@@ -60,7 +60,7 @@ window.Term=(()=>{
   ids.forEach((b,i)=>{
    const multi=ids.length>1,x=multi?(i%2?676:124):400,y=i>1?370:112
    const a=add(x,y,b===5?10:8,1,multi?54:b===5?76:69,b)
-   const adapt=1+.09*Math.max(0,Math.log2(U.power(r)*U.rate(r)))
+   const adapt=1+.09*Math.max(0,Math.log2(U.power(r)*U.rate(r)/U.bonus(r,0)/U.bonus(r,1)))
    const resilience=b===5?1:multi?1.15:1.25
    a.hp=a.max=Math.round([7500,12000,14000,9000,10000,25000][b]*resilience*s.scale.boss*adapt/Math.sqrt(ids.length))
    a.base=x;a.slot=i;a.next=b===5?1:.85;a.guard=b===5?5:0
@@ -74,14 +74,14 @@ window.Term=(()=>{
  function hurt(s,cause){
   const r=s.r;if(s.inv>0||r.hp<=0||r.bird===14&&s.flock.until>s.t)return;
   if(r.bird===17&&rand(5)===0){s.inv=.65;tell(s,"CO?");return}
-  s.inv=[3.75,3.25,2.8,.65][r.mode]+(s.idx===0&&r.mode<3?.35:0);
+  s.inv=[3.75,3.25,2.8,2.1][r.mode]+(s.idx===0&&r.mode<3?.35:0);
   if(r.bird===13&&s.guardUp){s.guardUp=false;s.inv=.85;tell(s,"Garda • blok!");return}
   if(r.bird!==11&&s.brake&&r.perks[60]){s.brake=false;tell(s,"Hamowanie odzyskowe");return}
   if(r.bird!==11&&s.shield){s.shield--;s.protect=s.t+(r.perks[35]?20:30);tell(s,"IMMUNITET");return}
   s.protect=s.t+(r.perks[35]?20:30);s.inv+=.35*r.perks[35];s.slowUntil=r.perks[24]?s.t+2+2*r.perks[24]:0;
   s.recovery=0;s.wound=s.t+.4;r.loss++;r.hp--;s.reason=cause;tell(s,"−1 ♥  "+cause);
-  if(r.mode<3&&r.hp>0){
-   const radius=[195,165,140][r.mode]
+  if(r.hp>0){
+   const radius=[195,165,140,105][r.mode]
    for(const b of s.bullets)if(D(s.p,b)<radius)b.life=0
    for(const a of s.enemies){
     if(a.boss>=0||a.k===9||a.dead||D(a,s.p)>radius)continue
@@ -190,7 +190,7 @@ window.Term=(()=>{
   const crit=direct&&(f?.critical||Math.random()<U.crit(s.r)+(f?.crit||0))
   if(crit)power*=2
   if(a.boss>=0){
-   const ratio=U.power(s.r)*U.rate(s.r)
+   const ratio=U.power(s.r)*U.rate(s.r)/U.bonus(s.r,0)/U.bonus(s.r,1)
    // Convert weapon units to boss HP. Strong builds keep an advantage with diminishing returns.
    power*=(a.k===10?13:9)*Math.pow(s.scale.boss,.67)/Math.pow(Math.max(1,ratio),.50)
    if(!dish){
@@ -338,11 +338,14 @@ window.Term=(()=>{
  function spawn(s){
   const {idx,t,p,scale}=s
   s.spawn=t+(idx===5?.49:idx===1?1.38:.83-.045*Math.min(4,Math.floor(t/15)))/(scale.count*(1+t/220));s.wave++
-  if(idx===5&&s.r.mode<3)s.spawn=t+(s.spawn-t)*1.25
-  if(idx===0&&s.r.mode<3)s.spawn=t+(s.spawn-t)*[1.32,1.26,1.21][s.r.mode]
+  if(idx===5){
+   s.spawn=t+(s.spawn-t)*(s.r.mode===3?1.6:1.95)
+   if(s.enemies.filter(a=>a.k===11&&!a.dead).length>=(s.r.mode===3?7:5))return
+  }
+  if(idx===0)s.spawn=t+(s.spawn-t)*[1.32,1.26,1.21,1.23][s.r.mode]
   if(s.enemies.length>=50)return
   const heavy=s.enemies.filter(a=>a.k>=12).length
-  const roll=rand(100),k=idx===5?11:roll<65?pick([1,4],1)[0]:roll<(idx===0&&s.r.mode<3?93:87)||heavy>=3?pick([0,2,3],1)[0]:roll<97?12+rand(3):15
+  const roll=rand(100),k=idx===5?11:roll<65?pick([1,4],1)[0]:roll<(idx===0?(s.r.mode===3?92:93):87)||heavy>=3?pick([0,2,3],1)[0]:roll<97?12+rand(3):15
   const ang=Math.random()*6.28
   let x=clamp(p.x+Math.cos(ang)*395,35,s.width-35),y=clamp(p.y+Math.sin(ang)*395,82,s.height-78)
   if(Math.hypot(x-p.x,y-p.y)<165)x=p.x<s.width/2?s.width-43:43
@@ -624,13 +627,17 @@ window.Term=(()=>{
   // A small emergency ration cannot trigger extra health or cooling drops.
   if(empty){
    s.dry=(s.dry||0)+dt;
-   if(s.dry>=2.4-.4*u[39]){s.ammo+=u[15]&&u[39]?10:6;s.dry=0;tell(s,"Dostawa rezerwowa")}
+   if(s.dry>=U.reload(r)){s.ammo+=u[15]&&u[39]?10:6;s.dry=0;tell(s,"Dostawa rezerwowa")}
   }else s.dry=0;
+  if(r.mode===3&&idx===0&&t>=(s.aidAt||15)&&t<74){
+   s.aidAt=t+15
+   s.items.push({x:p.x,y:p.y+(p.y<s.height/2?83:-83),life:10,k:"heart"})
+  }
   if(t>=s.supply){
    s.supply=t+4;
    if(r.bird===13||!infinite||u[21]||hasBread(u))s.items.push({x:clamp(p.x+rand(410)-205,55,s.width-55),y:clamp(p.y+rand(350)-175,85,s.height-70),life:13,k:"bread"});
    if(u[27]||gag&&s.fireForm)s.items.push({x:clamp(p.x+rand(410)-205,55,s.width-55),y:clamp(p.y+rand(350)-175,85,s.height-70),life:10,k:"ice"});
-   if((!r.pen.includes(7)||rand(2))&&(rand([2,3,4,8][r.mode])===0||r.mode<3&&Math.floor(t/4)%(r.mode+2)===0))s.items.push({x:p.x+(p.x<s.width/2?1:-1)*[85,95,105,125][r.mode],y:clamp(p.y+rand(161)-80,80,s.height-70),life:8,k:"heart"});
+   if((!r.pen.includes(7)||rand(2))&&(rand([2,3,4,5][r.mode])===0||r.mode===3&&Math.floor(t/4)%3===0||r.mode<3&&Math.floor(t/4)%(r.mode+2)===0))s.items.push({x:p.x+(p.x<s.width/2?1:-1)*[85,95,105,100][r.mode],y:clamp(p.y+rand(161)-80,80,s.height-70),life:8,k:"heart"});
    if(n>=5)s.items.push({x:80+rand(640),y:100+rand(310),life:9,k:"fake"})
   }
   if(r.bird===10)s.items=s.items.filter(a=>a.k!=="bread"&&a.k!=="crumb")
@@ -641,7 +648,7 @@ window.Term=(()=>{
    if(a.k!=="fake"&&r.perks[2]&&dist<35+80*U.gain(u[2])&&dist>35){
     a.x+=(p.x-a.x)*dt*560/dist;a.y+=(p.y-a.y)*dt*560/dist
    }
-   if(dist<(a.k==="fake"?22:a.k==="heart"&&r.mode<3?[72,68,62][r.mode]:35+form(n)*3)){
+   if(dist<(a.k==="fake"?22:a.k==="heart"?[72,68,62,63][r.mode]:35+form(n)*3)){
     if(a.k==="fake")hurt(s,"Fałszywy przedmiot");
     if(a.k==="heart"&&r.hp===r.max)continue;
     if(a.k==="heart")r.hp=Math.min(r.max,r.hp+1);
@@ -661,7 +668,7 @@ window.Term=(()=>{
     const tag=sk&&ask?"elektryczny wir":sk&&gag?"huragan":ask&&alive(3)?"rakieta EM":gag&&alive(3)?"nalot cieplny":"egzamin";
     warning(s,p.x,p.y,128,105,tag,1.3);
    }
-   s.hazard=t+(curse(2)?2.7:5)+(idx===0&&r.mode<3?2:0);
+   s.hazard=t+(curse(2)?2.7:5)+(idx===0?(r.mode===3?1:2):0);
    if(r.quiz)warning(s,p.x,p.y,93,105,"TEST");
    if((n>=3||idx===0)&&!(idx===6&&t<5))warning(s,p.x,p.y,idx===0?215:90,34,"przewód");
    if(n>=5)bullet(s,{x:p.x,y:27},Math.PI/2,125,"linijka");
@@ -764,7 +771,7 @@ window.Term=(()=>{
   for(const b of s.bullets){
    const prevX=b.x,prevY=b.y
    b.life-=d;b.time+=d;
-   if((b.k==="rakieta"&&b.time<(idx===5&&r.mode<3?.95:1.6))||b.k==="McSoul"){
+   if((b.k==="rakieta"&&b.time<(idx===5?(r.mode===3?1.12:.95):1.6))||b.k==="McSoul"){
     const ang=Math.atan2(p.y-b.y,p.x-b.x),v=Math.hypot(b.vx,b.vy);b.vx=Math.cos(ang)*v;b.vy=Math.sin(ang)*v
    }
    if(b.k==="ładunek"){

@@ -1764,7 +1764,7 @@ function render(){
       render();
       return;
   }
-  shell.append(el("footer",{},"SESJA ROYALE   /   SEZON 01   /   7.6.3"));
+  shell.append(el("footer",{},"SESJA ROYALE   /   SEZON 01   /   7.7.0"));
   root.replaceChildren(shell)
 }
 if(new URLSearchParams(location.search).has("portrety")) { showPortraitGallery(); } else {

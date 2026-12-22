@@ -110,6 +110,7 @@ window.Infinite=(()=>{
     key="sr.release1.endless."+JSON.stringify(info.profile?["account",info.alias]:["guest","local"]);
     state=get(key)||{best:null,run:null,arsenal:[],played:0};
     state.winners??={}
+    state.mastery??={}
     if(state.best?.semester>5){state.legacyBest=state.best;state.best=null}
     if(state.run?.semester>5){
      state.legacyRun=state.run
@@ -137,7 +138,8 @@ window.Infinite=(()=>{
    main.append(window.Flight.collection(info.profile?account?.username:null));note("Automatyczny zapis na tym urządzeniu. Wyniki lotów są niezależne od głosowania.")
   }
   function guide(){
-   page("<h2>Zasady lotu</h2><p>WASD lub strzałki poruszają ptakiem. Przytrzymaj spację, aby strzelać do najbliższego celu. Przytrzymanie myszy na planszy pozwala celować ręcznie. Shift wykonuje unik, P wstrzymuje lot.</p><p>Na telefonie dotknij lewej połowy ekranu i przeciągnij kciuk. Joystick podąża za palcem i znika po puszczeniu. Obróć telefon poziomo, aby powiększyć arenę. Jeśli przeglądarka pozwala, przyciskiem ⛶ ukryjesz jej paski. Im większe wychylenie, tym szybszy lot. Auto strzela do najbliższego celu. Dotknij Auto, by przejść na ręczny ogień, i przytrzymaj Ogień, by strzelać. Po wyczerpaniu amunicji po 2,4 s dostaniesz 6 jednostek rezerwy. Zbieraj 🍞 na amunicję (+15), 💚 na leczenie i 🧊 w kotłowni. Unikaj czerwonych pól i fałszywych 🥐.</p><p>Broń, karty, przedmioty i ECTS przechodzą na następny semestr. Utrata ostatniego życia kończy lot, chyba że przysługuje Ci poprawka. Co semestr rośnie trudność. Pokonaj Zarębę na końcu V semestru, aby zdobyć złotą ramkę.</p>");
+   page("<h2>Zasady lotu</h2><p>WASD lub strzałki poruszają ptakiem. Przytrzymaj spację, aby strzelać do najbliższego celu. Przytrzymanie myszy na planszy pozwala celować ręcznie. Shift wykonuje unik, P wstrzymuje lot.</p><p>Na telefonie dotknij lewej połowy ekranu i przeciągnij kciuk. Joystick podąża za palcem i znika po puszczeniu. Obróć telefon poziomo, aby powiększyć arenę. Jeśli przeglądarka pozwala, przyciskiem ⛶ ukryjesz jej paski. Im większe wychylenie, tym szybszy lot. Auto strzela do najbliższego celu. Dotknij Auto, by przejść na ręczny ogień, i przytrzymaj Ogień, by strzelać. Po wyczerpaniu amunicji po maksymalnie 2,4 s dostaniesz 6 jednostek rezerwy. Zbieraj 🍞 na amunicję (+15), 💚 na leczenie i 🧊 w kotłowni. Unikaj czerwonych pól i fałszywych 🥐.</p><p>Broń, karty, przedmioty i ECTS przechodzą na następny semestr. Utrata ostatniego życia kończy lot, chyba że przysługuje Ci poprawka. Co semestr rośnie trudność. Pokonaj Zarębę na końcu V semestru, aby zdobyć złotą ramkę.</p>");
+   main.append("Każdy ptak ma własny rozwój na tym urządzeniu. Zakończony lot daje 1 punkt plus 1 za każdy zdany semestr. Rozdaj punkty przy wyborze broni. Po zwycięstwie możesz przenieść broń i karty do nowej kampanii tym samym ptakiem. ")
    main.append("Bezpośrednie trafienia mają 5% szansy na podwójne obrażenia. Kolejne eliminacje w ciągu 2 sekund tworzą serię. Kiwiceps zdobywa karty co 10 chlebów, Kura używa Dania klawiszem E. Zwykle XP dają karty, ECTS wydajesz po kampusie i egzaminie. Poziom V broni i pasująca karta uruchamiają ewolucję. W pauzie zajrzyj do indeksu.")
    btn("Wróć",home)
   }
@@ -156,9 +158,9 @@ window.Infinite=(()=>{
    btn("Wróć",home)
   }
   function setup(){
-   page(banner(1,"01 / 03　•　REKRUTACJA","Wybierz trudność")+"<p>Po czasie bez obrażeń odzyskujesz 1 ♥. Na pierwszych trzech poziomach trwa to odpowiednio 5, 6 i 7 s. Po etapie odzyskujesz 1 ♥. Doktorat ma 1 ♥, bez regeneracji i wskrzeszeń.</p>");
+   page(banner(1,"01 / 03　•　REKRUTACJA","Wybierz trudność")+"<p>Po czasie bez obrażeń odzyskujesz 1 ♥. Na pierwszych trzech poziomach trwa to odpowiednio 5, 6 i 7 s. Po etapie odzyskujesz 1 ♥. Doktorat zaczynasz z 2 ♥. Przetrwaj pierwszą arenę po +1 maks. ♥. Możesz zdobywać karty zdrowia, ale nie ma automatycznej regeneracji ani wskrzeszeń.</p>");
    offers=T.pick([0,1,2,3,4,5],3);
-   T.classes.forEach((v,i)=>btn(v+" • "+"♥".repeat([5,3,3,1][i])+(i===3?" • bez wskrzeszenia":""),()=>{mode=i;flock()},i===1?"gold wide":"wide"));
+   T.classes.forEach((v,i)=>btn(v+" • "+"♥".repeat([5,3,3,2][i])+(i===3?" • bez wskrzeszenia":""),()=>{mode=i;flock()},i===1?"gold wide":"wide"));
    btn("Wróć",home)
   }
   function banner(n,label,title){
@@ -180,21 +182,86 @@ window.Infinite=(()=>{
     else b.style.borderColor=color
     b.innerHTML="<strong>"+(state.winners[i]?"♛ ":"")+name+"</strong>"
     b.append(badge(i))
+    const points=state.mastery[i]?.points
+    if(points)b.append("✦ "+points+" pkt do wydania")
     const sub=document.createElement("span");sub.textContent=desc;b.append(sub)
    })
 
    btn("Wróć",setup)
   }
+  const skills=["Obrażenia","Szybkostrzelność","Czas do zapasowej amunicji","Pojemność magazynka","Maks. HP"]
+  function mastery(id){
+   return state.mastery[id]??={points:0,levels:[0,0,0,0,0]}
+  }
+  function bonuses(levels){
+   return skills.map((name,i)=>i===4?name+" +"+levels[i]:name+" "+(i===2?"−"+((1-.95**levels[i])*100).toFixed(1):"+"+5*levels[i])+"%").join(" · ")
+  }
+  function training(id,back){
+   const m=mastery(id)
+   page(banner(1,"ROZWÓJ BEZ LIMITU　•　"+m.points+" pkt",U.birds[id][0])+"<p>Dodatkowe serce kosztuje 5 punktów. Pozostałe poziomy kosztują po 1 punkcie. Premie obowiązują od następnego lotu tym ptakiem. Skrócenie czasu liczy się od poprzedniej wartości.</p><p>"+bonuses(m.levels)+"</p>")
+   skills.forEach((name,i)=>{
+    const cost=i===4?5:1
+    btn(name+(i===4?" +1 ♥":i===2?" −5%":" +5%")+" · poz. "+m.levels[i]+" · "+cost+" pkt",()=>{
+     if(m.points<cost)return
+     m.points-=cost;m.levels[i]++;save();training(id,back)
+    },"wide").disabled=m.points<cost
+   })
+   btn("Rozdaj od nowa",()=>{
+    m.points+=m.levels.reduce((sum,n,i)=>sum+n*(i===4?5:1),0);m.levels.fill(0);save();training(id,back)
+   }).disabled=!m.levels.some(Boolean)
+   btn("Gotowe",back,"gold")
+  }
+  function winningBuild(d){
+   if(!d?.won)return null
+   if(d.build)return d.build
+   // Earlier reports stored only the displayed weapon and card names.
+   const evolved=U.names.indexOf(d.weapon)
+   const weapon=evolved>=0?evolved:T.weapons.findIndex(name=>d.weapon.startsWith(name+" "))
+   if(weapon<0)return null
+   const perks=T.cards.map(()=>0)
+   for(const entry of d.gear){
+    const [name,n]=entry.split(" ×"),i=T.cards.indexOf(name)
+    if(i>=0&&Number.isInteger(+n))perks[i]=+n
+   }
+   return {weapon,level:evolved>=0?5:Number(d.weapon.match(/([1-5])\/5/)?.[1]||1),perks}
+  }
+  function beginFlight(i,build){
+   r=T.fresh(i,mode,proof?.variants||{},bird)
+   r.trainingStats=mastery(bird).levels.slice()
+   r.max+=r.trainingStats[4];r.hp=r.max
+   if(build){
+    r.inherited=true;r.level=build.level
+    for(const [id,n] of build.perks.entries()){
+     for(let j=0;j<n;j++)if(!U.upgrade(r,id))break
+    }
+   }
+   state.played++;if(!state.arsenal.includes(i))state.arsenal.push(i)
+   save();ready()
+  }
   function weapons(){
-   page(banner(1,"03 / 03　•　"+U.birds[bird][0],"Wybierz broń")+"<p>Rozwiń broń do poziomu V i zdobądź pasującą kartę, aby uruchomić ewolucję.</p>");
-   for(const i of offers)btn(T.weapons[i]+" • "+(bird===13?U.gloves[i]:T.descriptions[i])+" • "+T.cards[U.needs[i]]+" → "+U.names[i],()=>{
-    r=T.fresh(i,mode,proof?.variants||{},bird);state.played++;if(!state.arsenal.includes(i))state.arsenal.push(i);
-    save();ready()
-   },"wide");
+   const m=mastery(bird),build=winningBuild(state.winners[bird])
+   page(banner(1,"03 / 03　•　"+U.birds[bird][0],"Wybierz broń")+"<p>Wybierz nową broń, aby zacząć bez kart. Broń V z pasującą kartą ewoluuje.</p>")
+   for(const i of offers)btn(T.weapons[i]+" • "+(bird===13?U.gloves[i]:T.descriptions[i])+" • "+T.cards[U.needs[i]]+" → "+U.names[i],()=>beginFlight(i),"wide")
+   if(build){
+    btn("Przenieś zwycięski build • "+T.weapons[build.weapon]+" "+build.level+"/5",()=>{
+     page(banner(1,"NOWA KAMPANIA　•　"+T.classes[mode],T.weapons[build.weapon]+" "+build.level+"/5")+"<p>Przenosisz broń i zgodne karty z ostatniego zwycięstwa. ECTS, dodatkowe życia, ryzyka, kary i zdolności zebrane w trakcie lotu resetują się.</p>")
+     const list=build.perks.flatMap((n,i)=>n?[T.cards[i]+" ×"+n]:[])
+     main.append(list.join(" · ")||"Bez kart")
+     if(mode===3)main.append(" • Doktorat wyklucza karty wskrzeszenia.")
+     btn("Rozpocznij z buildem",()=>beginFlight(build.weapon,build),"wide gold")
+     btn("Wróć",weapons)
+    },"wide gold")
+   }
+   btn("✦ Rozwój ptaka • "+m.points+" pkt",()=>training(bird,weapons),"wide")
+   if(m.levels.some(Boolean))main.append(bonuses(m.levels))
    btn("Wróć",flock)
   }
   function restore(run){
    if(!run)return null
+   if(run.mode===3&&!run.doctorV2){
+    run.max++;if(run.hp>0)run.hp++
+    run.doctorV2=true
+   }
    if(run.bird===21&&run.live?.flock?.ride>run.live.t&&!run.liftReady){
     run.liftReady=run.seconds+run.live.flock.ride-run.live.t+25
    }
@@ -237,6 +304,8 @@ window.Infinite=(()=>{
    for(const b of id===6?["art"]:group){const im=imgs[b===1&&(r.variants.absolute||r.semester>=5)?"absolute":b===2&&(r.variants.fire||r.semester>=5)?"fire":b];q(".termFaces").append(im)}
    if(r.bird===11)main.append("E lub Danie • wystrzel wszystkie składniki w najsilniejszy cel. Marchewka przebija tarcze i wybucha przy trafieniu. ")
 
+   if(r.mode===3&&r.semester===1&&id===0)main.append("Przetrwaj ten etap, by zyskać +1 maks. ♥. ")
+   if(r.mode===3&&r.semester===1&&id===1&&r.doctorHeart)main.append("Arena zaliczona • +1 maks. ♥. ")
    if(r.bird===10)main.append("Organy pobierają amunicję z dusz. Zbierz 30 i wykonaj unik, aby zagrać Requiem. ")
    if(r.bird===13)main.append("Zamiast sklepu masz trening. Zbieraj chleb nawet przy pełnym magazynku. Auto, spacja lub Cios uruchamiają serię. Bez amunicji bijesz z połową siły. ")
    const bio=U.birds[r.bird]
@@ -262,6 +331,7 @@ window.Infinite=(()=>{
    const delay=(U.interval(r)/U.rate(r)).toFixed(2)
    page('<i>INDEKS STUDENTA • S'+r.semester+'</i><h2>'+weaponTitle()+'</h2><p>♥ '+r.hp+'/'+r.max+' · '+r.cash+' ECTS · '+(r.bird===13?'Trening ×'+(r.training||0):r.xp+'/'+r.nextXP+' XP · awanse '+r.adv)+'</p><p>Obrażenia '+(r.bird===13?'ciosu ':'pocisku ')+dmg+' · średnio co '+delay+' s · lot '+Math.round(U.speed(r))+' px/s · unik '+(u[32]?"wyłączony":U.dash(r).toFixed(1)+' s')+' · magazynek '+(r.risks.includes(2)?"∞":U.ammo(r))+'</p><p>Pokonani '+r.total+' · bossowie '+r.bosses+'</p><p>'+evoHint()+'</p><i>'+slots+'</i>'+lines+'<p>'+[...U.active(r),...r.pen.map(i=>U.penalties[i]),...r.risks.map(i=>T.risks[i]),...[r.curse,r.anomaly].filter(i=>i>=0).map(i=>T.curses[i])].join(" • ")+'</p>')
    if(r.bird===13)main.append("Trening • "+(r.breadCount||0)+" bochenków • zasięg "+U.range(r).toFixed(0)+" px • kolejny próg za "+(10-(r.breadCount||0)%10)+". ")
+   if(r.trainingStats)main.append(bonuses(r.trainingStats)+" • rezerwa po "+U.reload(r).toFixed(2)+" s. ")
    main.append(U.birds[r.bird][1]+" • ")
    main.append(U.birds[r.bird][0]+" • Krytyk ×2 • "+Math.round(U.crit(r)*100)+"% ")
    btn("Liczby obrażeń "+(state.hideNumbers?"○":"✓"),()=>{state.hideNumbers=!state.hideNumbers;save();indexPage(back)})
@@ -289,7 +359,9 @@ window.Infinite=(()=>{
    if(r.bonus)T.credit(r,10);delete r.quiz;delete r.bonus
    if(r.stageLoss===r.loss)T.credit(r,5)
    const id=r.stage
-   if(r.mode<3||id>=2&&id<=4)r.hp=Math.min(r.max,r.hp+1)
+   if(r.mode===3&&id===0&&r.semester===1&&!r.doctorHeart){
+    r.doctorHeart=true;r.max++;r.hp++
+   }else if(r.mode<3||id>=2&&id<=4)r.hp=Math.min(r.max,r.hp+1)
    r.queue=[]
    if(r.bird!==13&&(id===1||id===4))r.queue.push("shop")
    if(r.bird!==13&&id===r.eventStage)r.queue.push("event")
@@ -429,7 +501,13 @@ window.Infinite=(()=>{
     weapon:weaponTitle(),gear:U.owned(r).map(i=>T.cards[i]+" ×"+r.perks[i]),
     stats:[["Czas lotu",time(r.seconds)],["Zdobyte ECTS",r.ects],["Pokonani łącznie",r.total],["W tym bossowie",r.bosses],
      ["Krytyki",r.critHits||0],["Najmocniejszy cios",Math.round(r.maxHit||0)],r.bird===10?["Zebrane dusze",r.souls||0]:["Zjedzone chleby",r.breadCount||0],["Najlepsza seria",r.bestCombo||0]]}
-   if(won)state.winners[r.bird]=state.report
+   const earned=r.semester+(won?1:0)
+   mastery(r.bird).points+=earned
+   state.report.earned=earned
+   if(won){
+    state.report.build={weapon:r.weapon,level:r.level,perks:r.perks.slice()}
+    state.winners[r.bird]=state.report
+   }
    const defeated=r.won||[]
    r=null;s=null;save()
    if(won)return finale(defeated)
@@ -477,6 +555,11 @@ window.Infinite=(()=>{
     const row=document.createElement("div");row.textContent=name+" · "+value;q(".ledger").append(row)
    }
    q(".decree strong").textContent=d.weapon;q(".gear").textContent=d.gear.join(" · ")
+   if(d.earned){
+    const m=mastery(d.bird)
+    btn("✦ Rozwój ptaka • +"+d.earned+" za lot • dostępne "+m.points,()=>training(d.bird,()=>report(d)),"wide")
+   }
+   if(d.won)main.append("Zwycięski build znajdziesz po wybraniu tego ptaka na ekranie broni. ")
    btn("Pobierz raport PNG",()=>{
     const canvas=document.createElement("canvas");canvas.width=1080;canvas.height=1110+Math.ceil(d.gear.length/2)*49
     const c=canvas.getContext("2d"),h=canvas.height

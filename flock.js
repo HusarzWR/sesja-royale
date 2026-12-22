@@ -62,7 +62,7 @@ window.makeFlock=({hit,pulse,fragment,tell,bullet,clamp,D,rand,credit,foes})=>{
      const again=r.peacockSeen||r.peacock
      r.peacockSeen=true;r.peacock=true
      f.allyBird={x:a.x,y:a.y,next:t+.3}
-     if(again&&r.mode!==3){
+     if(again){
       r.max++;heal(r);tell(s,"Paw nawrócony • +1 maks. ♥")
      }else tell(s,"Paw nawrócony • walczy po twojej stronie")
     }else if(++f.kills%8===0)soot(s,a)
@@ -184,7 +184,7 @@ window.makeFlock=({hit,pulse,fragment,tell,bullet,clamp,D,rand,credit,foes})=>{
    case "🥕":
     r.ingredients=(r.ingredients||0)+1
     r.pantry=(r.pantry||0)+1;f.sprint=t+2
-    if(r.ingredients%25===0&&r.mode!==3){r.max++;heal(r);tell(s,"25 składników • +1 maks. ♥")}
+    if(r.ingredients%25===0){r.max++;heal(r);tell(s,"25 składników • +1 maks. ♥")}
     break
    case "🐟":credit(r,3);tell(s,"Dorsz • +3 ECTS");break
    case "🐠":credit(r,5);tell(s,"Łosoś • +5 ECTS");break
@@ -253,11 +253,9 @@ window.makeFlock=({hit,pulse,fragment,tell,bullet,clamp,D,rand,credit,foes})=>{
   if(now<q.end&&!(tile?.hold>=.4))return
   r.nextExam=now+30
   if(now<q.end&&tile.value===q.value){
-   if(r.mode!==3){
-    r.mathGain=(r.mathGain||0)+1;r.max++
-    if(r.hp>0)heal(r)
-   }
-   tell(s,"Dobrze! • "+q.value+(r.mode===3?"":" • +1 maks. ♥"))
+   r.mathGain=(r.mathGain||0)+1;r.max++
+   if(r.hp>0)heal(r)
+   tell(s,"Dobrze! • "+q.value+" • +1 maks. ♥")
   }
   else{
    const before=r.max;r.max=Math.max(1,r.max-2);r.mathLoss=(r.mathLoss||0)+before-r.max
@@ -377,7 +375,7 @@ window.makeFlock=({hit,pulse,fragment,tell,bullet,clamp,D,rand,credit,foes})=>{
    case 11:
     dinner(s,dt,k)
     if(f.sprint>t){f.speed=1.38;f.rate=1.5}
-    f.label="🥕 "+(r.pantry||0)+(r.mode===3?"":" • ♥ "+((r.ingredients||0)%25)+"/25")
+    f.label="🥕 "+(r.pantry||0)+" • ♥ "+((r.ingredients||0)%25)+"/25"
     break
    case 12:
     if(f.charge>=100&&t>=f.next){f.charge=0;f.until=t+8;f.next=t+11;f.beat=t;f.solo=true;tell(s,"Solo gitarowe!")}

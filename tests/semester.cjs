@@ -157,6 +157,38 @@ const tick=()=>{now+=50;frame(now)}
  s.add(140,90,1,100,16)
  dlg.querySelector(".termKeys").children.find(b=>b.className==="dishKey").onclick()
  tick();assert(s.flock.carrot);assert.equal(s.r.pantry,0)
+ dlg.close()
+ assert.equal(victory.mastery[0].points,6)
+ const record=JSON.parse(JSON.stringify(victory))
+ const build=record.winners[0].build
+ build.weapon=2;build.level=5;build.perks.fill(0)
+ build.perks[6]=1;build.perks[12]=1;build.perks[17]=1
+ save[key]=JSON.stringify(record)
+ I.open();await wait();click("Nowa");click("Doktorat");click("Zięba")
+ click("Rozwój ptaka");click("Obrażenia");click("Szybkostrzelność");click("Gotowe")
+ click("Przenieś");click("Rozpocznij z buildem")
+ const carried=JSON.parse(save[key]).run
+ assert.deepEqual(carried.trainingStats,[1,1,0,0,0]);assert.equal(carried.level,5)
+ assert.equal(carried.max,3);assert.equal(carried.perks[17],0)
+ assert.equal(carried.weapon,2);assert(ctx.window.Study.evolved(carried))
+ assert.equal(carried.semester,1);assert.equal(carried.cash,0)
+ click("Start");s.t=74.99;tick();assert.equal(s.r.max,4)
+ dlg.close()
+ const old=JSON.parse(JSON.stringify(record))
+ delete old.winners[0].build
+ old.winners[0].weapon="Pióra kinetyczne 4/5";old.winners[0].gear=["Wydłużona sesja ×2"]
+ save[key]=JSON.stringify(old)
+ I.open();await wait();click("Nowa");click("Doktorat");click("Zięba")
+ click("Przenieś");click("Rozpocznij z buildem");click("Start")
+ assert.equal(s.r.max,4);assert.equal(s.r.level,4)
+ s.r.hp=0;tick();assert.equal(JSON.parse(save[key]).mastery[0].points,7)
+ assert.deepEqual(JSON.parse(save[key]).winners,old.winners)
+ click("Rozwój ptaka");click("Maks. HP");click("Rozdaj od nowa");assert.equal(JSON.parse(save[key]).mastery[0].points,7);click("Pojemność");click("Maks. HP");click("Gotowe");click("Nowa");click("Doktorat");click("Zięba")
+ main().children[0].onclick()
+ const clean=JSON.parse(save[key]).run
+ assert.equal(clean.level,1);assert.equal(clean.max,3);assert.equal(clean.trainingStats[3],1)
+ assert.equal(clean.perks.reduce((a,b)=>a+b),0)
+ console.log("7.7 • carry, old report recovery, persistent stats, fresh run, doctoral arena heart OK")
  console.log('20s mini, floating stick, multi-touch, fullscreen, rotation, access, save/resume, shop, 5 semesters, finale, victory PNG, gallery, migration, draft, revival, death OK')
 })()
 

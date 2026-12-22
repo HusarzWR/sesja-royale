@@ -406,7 +406,7 @@ window.drawTerm=(c,s,imgs)=>{
  if(r.bird===13&&idx===0)tip="Trening • −"+Math.round(100*(1-.99**Math.floor((r.breadCount||0)/10)))+"% prędkości • co 10 chlebów karta"
  if(s.temp>0)tip+=" • "+Math.floor(s.temp)+"%"
  if(s.heat>0)tip+="  •  "+Math.floor(s.heat)+" °C";
- text(s.until>t?s.msg:empty&&r.bird===13?"Bez amunicji • 50% siły ciosu":empty&&r.bird===10?"Podejdź do wroga • organy wysysają dusze":empty?"Zbierz chleb • rezerwa za "+(2.4-.4*u[39]-(s.dry||0)).toFixed(1)+" s":tip,300,485,18,s.until>t?Y:W,580);
+ text(s.until>t?s.msg:empty&&r.bird===13?"Bez amunicji • 50% siły ciosu":empty&&r.bird===10?"Podejdź do wroga • organy wysysają dusze":empty?"Zbierz chleb • rezerwa za "+(Math.max(0,U.reload(r)-(s.dry||0))).toFixed(1)+" s":tip,300,485,18,s.until>t?Y:W,580);
  const charges=Number(s.dash<=0)+Number(!!u[57]&&s.dash2<=0)
  const cooldown=u[57]?Math.min(s.dash,s.dash2):s.dash
  text(u[32]?"SIATKA":charges?(u[57]?"UNIK "+charges+"/2":"UNIK GOTOWY"):"Unik "+cooldown.toFixed(1),699,485,17,charges?M:W)

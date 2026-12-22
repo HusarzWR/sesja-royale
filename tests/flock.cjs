@@ -47,7 +47,7 @@ const chef=fresh(11);chef.flock.prizes=Array.from({length:5},()=>({...chef.p,kin
 const music=fresh(12);music.flock.charge=100;step(music);assert.equal(music.flock.rate,1.6)
 const kiwi=fresh(13)
 assert.equal(kiwi.r.max,6)
-assert.equal(T.fresh(0,3,{},13).max,1)
+assert.equal(T.fresh(0,3,{},13).max,2)
 U.migrate(kiwi.r);assert.equal(kiwi.r.max,6)
 const distant=kiwi.add(700,375,1,100,10)
 assert(!T.canFire(kiwi))
@@ -243,7 +243,7 @@ savedKeeper.r.hp=1;lethal(savedKeeper);assert(savedKeeper.r.pop)
 defeatPeacock(savedKeeper);assert.equal(savedKeeper.r.max,initialMax+2)
 assert(savedKeeper.r.peacock)
 const doctor=T.init(T.fresh(0,3,{},19))
-defeatPeacock(doctor);defeatPeacock(doctor);assert.equal(doctor.r.max,1)
+defeatPeacock(doctor);defeatPeacock(doctor);assert.equal(doctor.r.max,3);doctor.r.hp=1
 assert.equal(lethal(doctor),"death")
 for(const mode of [0,1,2]){
  const arena=T.init(T.fresh(0,mode,{},0))
@@ -265,7 +265,7 @@ for(const x of [25,480,935])for(const y of [65,300,545]){
 for(const mode of [0,1,2,3]){
  const r=T.fresh(0,mode,{},0);r.stage=5
  const sky=T.init(r);step(sky)
- assert.equal(sky.corridor,mode===3?48:78)
+ assert.equal(sky.corridor,mode===3?62:78)
  assert.equal(sky.width,800)
 }
 for(const group of [[0],[1],[2],[3],[4],[2,4]]){
@@ -283,8 +283,34 @@ phd.r.seconds=20;step(phd)
 const correct=phd.flock.tiles.find(a=>a.value===phd.r.exam.value)
 phd.p.x=correct.x;phd.p.y=correct.y
 for(let i=0;i<42;i++)step(phd)
-assert(!phd.r.exam);assert.equal(phd.r.max,1)
+assert(!phd.r.exam);assert.equal(phd.r.max,3)
 const legacy=fresh(13)
 legacy.r.exam={question:"2 + 2",values:[3,4,5],value:4,end:15}
 step(legacy);step(legacy);assert.equal(legacy.r.exam.end,40)
 console.log("7.6.3 • quiz deadline, cooldown, HP gain, Doctorate and old question OK")
+for(let mode=0;mode<4;mode++){
+ const r=T.fresh(0,mode,{},0);r.stage=5
+ const a=T.init(r)
+ for(const t of [3,20,30,40,52]){
+  a.t=t;const {x,y}=a.p
+  window.Routes.orbit(a,.1,{warning(){},bullet(){},hurt(){}})
+  assert.equal(a.p.x,x);assert.equal(a.p.y,y)
+ }
+ r.semester=5
+ const sky=T.init(r)
+ for(let i=0;i<600;i++){
+  sky.inv=20
+  T.step(sky,{x:0,y:0},.05)
+  assert(sky.enemies.filter(e=>e.k===11).length<=(mode===3?7:5))
+ }
+}
+const doc=T.fresh(0,3,{},0)
+assert(U.upgrade(doc,6));assert.equal(doc.max,3)
+assert(!U.upgrade(doc,17));assert(!U.upgrade(doc,31))
+const raw=[U.power(doc),U.rate(doc),U.reload(doc),U.ammo(doc)]
+doc.trainingStats=[10,20,2,5]
+assert.equal(U.power(doc),raw[0]*1.5);assert.equal(U.rate(doc),raw[1]*2)
+assert.equal(U.reload(doc),raw[2]*.95**2);assert.equal(U.ammo(doc),Math.round(raw[3]*1.25))
+doc.trainingStats=[2000,2000,2000,2000]
+assert(U.power(doc)>100&&U.rate(doc)>100&&U.reload(doc)>0&&U.ammo(doc)>3600)
+console.log("7.7 • no orbital drift, spawn limits, doctoral HP, unlimited bird growth OK")
