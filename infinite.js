@@ -215,7 +215,7 @@ window.Infinite=(()=>{
 
    if(r.tab==="death")return death();
    if(r.tab==="event")return event();
-   if(r.tab==="shop")return shop();
+   if(r.tab==="shop")return r.bird===13?next():shop();
    if(r.tab==="draft")return draft();
    if(r.tab==="passed")return passed();
    ready()
@@ -225,10 +225,12 @@ window.Infinite=(()=>{
    const st=T.stats(r),id=r.stage,group=r.groups[id-2]||[];
    const titles=["Ucieczka z wydziału","Operacja Dziekanat",...r.groups.map(a=>a.map(i=>T.foes[i]).join(" + ")),"Stratosfera","Zięba-Zaręba"];
    const hint=["Przetrwaj 75 s w sali • 5 fal. Zbieraj XP za pokonane przybory i wybieraj ulepszenia.","Wykonaj trzy misje. Leć za celownikiem. Od III semestru uważaj na dodatkowy remont.",...r.groups.map(a=>a.map(i=>T.attacks[i]).join(" • ")),"60 s do orbity. Trzymaj się nad papierami. Zielony tunel chroni przed nimi i meteorami.","Po 5 s pęknie tarcza. Pokonaj Zarębę w trzech fazach."];
+   if(r.bird===19){titles[0]="Wioska na sawannie";hint[0]="Przetrwaj 5 fal przez 75 s. Unikaj czarnych kul i nurkuj, aby zmywać plamy."}
    page(banner(r.semester,"SEMESTR "+r.semester+"　/　"+A.theme(r.semester)[0]+"　•　"+U.birds[r.bird][0],titles[id])+'<div class="termFaces"></div><p>'+hint[id]+'</p><p>'+weaponTitle()+" · ♥ "+r.hp+"/"+r.max+" · "+r.cash+" ECTS · HP wrogów ×"+(group.length||id===6?st.boss:st.hp).toFixed(2)+'</p>')
    if(!group.length&&id!==6)q(".termFaces").append(badge(r.bird,r.semester))
    for(const b of id===6?["art"]:group){const im=imgs[b===1&&(r.variants.absolute||r.semester>=5)?"absolute":b===2&&(r.variants.fire||r.semester>=5)?"fire":b];q(".termFaces").append(im)}
-   if(r.bird===13)main.append("Podejdź na zasięg pięści. Auto, spacja lub Cios uruchamiają serię. Bez amunicji bijesz z połową siły. ")
+   if(r.bird===10)main.append("Organy pobierają amunicję z dusz. Zbierz 8 i wykonaj unik, aby zagrać Requiem. ")
+   if(r.bird===13)main.append("Zamiast sklepu masz trening. Zbieraj chleb nawet przy pełnym magazynku. Auto, spacja lub Cios uruchamiają serię. Bez amunicji bijesz z połową siły. ")
    const bio=U.birds[r.bird]
    if(bio[5]&&!r.live){
     const quote=document.createElement("p");quote.textContent="„"+bio[5]+"”";main.append(quote)
@@ -251,6 +253,7 @@ window.Infinite=(()=>{
    const dmg=(r.bird===13?U.punch(r):[5,32,12,4.6,3.8,11][w]*U.power(r)*U.multiplier(r)).toFixed(1)
    const delay=(U.interval(r)/U.rate(r)).toFixed(2)
    page('<i>INDEKS STUDENTA • S'+r.semester+'</i><h2>'+weaponTitle()+'</h2><p>♥ '+r.hp+'/'+r.max+' · '+r.cash+' ECTS · '+r.xp+'/'+r.nextXP+' XP · awanse '+r.adv+'</p><p>Obrażenia '+(r.bird===13?'ciosu ':'pocisku ')+dmg+' · średnio co '+delay+' s · lot '+Math.round(U.speed(r))+' px/s · unik '+(u[32]?"wyłączony":U.dash(r).toFixed(1)+' s')+' · magazynek '+(r.risks.includes(2)?"∞":U.ammo(r))+'</p><p>Pokonani '+r.total+' · bossowie '+r.bosses+'</p><p>'+evoHint()+'</p><i>'+slots+'</i>'+lines+'<p>'+[...U.active(r),...r.pen.map(i=>U.penalties[i]),...r.risks.map(i=>T.risks[i]),...[r.curse,r.anomaly].filter(i=>i>=0).map(i=>T.curses[i])].join(" • ")+'</p>')
+   if(r.bird===13)main.append("Trening • "+(r.breadCount||0)+" bochenków • zasięg "+U.range(r).toFixed(0)+" px • kolejny próg za "+(10-(r.breadCount||0)%10)+". ")
    main.append(U.birds[r.bird][1]+" • ")
    main.append(U.birds[r.bird][0]+" • Krytyk ×2 • "+Math.round(U.crit(r)*100)+"% ")
    btn("Liczby obrażeń "+(state.hideNumbers?"○":"✓"),()=>{state.hideNumbers=!state.hideNumbers;save();indexPage(back)})
@@ -280,7 +283,7 @@ window.Infinite=(()=>{
    const id=r.stage
    if(id>=2&&id<=4)r.hp=Math.min(r.max,r.hp+1)
    r.queue=[]
-   if(id===1||id===4)r.queue.push("shop")
+   if(r.bird!==13&&(id===1||id===4))r.queue.push("shop")
    if(id===r.eventStage)r.queue.push("event")
    if(id===6)r.queue.push("passed")
    else r.stage++
@@ -415,7 +418,7 @@ window.Infinite=(()=>{
    state.report={won,bird:r.bird,mode:r.mode,semester:r.semester,stage:r.stage,reason:won?"Kampania ukończona":r.reason||"Brak życia",
     weapon:weaponTitle(),gear:U.owned(r).map(i=>T.cards[i]+" ×"+r.perks[i]),
     stats:[["Czas lotu",time(r.seconds)],["Zdobyte ECTS",r.ects],["Pokonani łącznie",r.total],["W tym bossowie",r.bosses],
-     ["Krytyki",r.critHits||0],["Najmocniejszy cios",Math.round(r.maxHit||0)],["Zjedzone chleby",r.breadCount||0],["Najlepsza seria",r.bestCombo||0]]}
+     ["Krytyki",r.critHits||0],["Najmocniejszy cios",Math.round(r.maxHit||0)],r.bird===10?["Zebrane dusze",r.souls||0]:["Zjedzone chleby",r.breadCount||0],["Najlepsza seria",r.bestCombo||0]]}
    if(won)state.winners[r.bird]=state.report
    const defeated=r.won||[]
    r=null;s=null;save()

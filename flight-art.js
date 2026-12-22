@@ -71,8 +71,17 @@ window.FlightArt=(()=>{
     stroke("#71351e",3,[-10,1],[9,10])
     c.fillStyle=ivory;c.fillRect(-6,4,12,7);stroke(coat,1,[-6,4],[0,8],[6,4]);break
    case 10:
-    for(let i=0;i<3;i++)for(const d of [-1,1])stroke(gold,2,[d*(13+i*3),-10-i*4],[d*(13+i*3),3])
-    path(c,trim,[[-4,-3],[4,-3],[0,12]]);break
+    oval(c,0,-12,9,4,"#55271e")
+    for(const d of [-1,1]){
+     oval(c,d*7,-1,3,2,ivory)
+     for(let i=0;i<4;i++){
+      const x=d*(12+i*3),y=-9-i*4
+      stroke(gold,2,[x,y],[x,6]);oval(c,x,y,1.4,1,trim)
+     }
+    }
+    c.fillStyle=ivory;c.fillRect(-10,4,20,7)
+    for(let x=-8;x<10;x+=3)stroke(ink,1,[x,4],[x,8])
+    break
    case 11:
     for(const x of [-6,0,6])oval(c,x,x?-15:-17,4,5,"#ec3035")
     stroke(ink,3,[9,8],[18,-3]);oval(c,7,9,7,5,ink);oval(c,7,8,4,3,ivory);oval(c,7,8,1.8,1.8,gold);break

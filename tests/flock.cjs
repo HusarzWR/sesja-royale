@@ -102,3 +102,56 @@ for(let film=0;film<6;film++){
 const mimic=fresh(20);mimic.r.won=[2];step(mimic);assert.equal(mimic.flock.mask,2)
 const hook=fresh(21);hook.add(500,375,1,1,12);step(hook,key);assert(hook.flock.rope);assert.equal(hook.dash,0)
 console.log("16 birds, 4 difficulties, 96 weapon combinations, rendering, resume and individual abilities OK")
+
+// Campaign 7.5 • deterministic ability triggers
+const courier=fresh(9)
+step(courier)
+for(const toB of [false,true]){
+ const job=courier.flock.job
+ assert.equal(job.toB,toB)
+ Object.assign(courier.p,{x:job.x,y:job.y});step(courier)
+}
+assert.equal(courier.r.cash,45)
+assert.equal(U.price(courier.r,1),2*U.price(fresh(0).r,1))
+const soul=fresh(10)
+soul.ammo=0;soul.items.push({...soul.p,k:"bread",life:1})
+for(let i=0;i<8;i++)T.hit(soul,soul.add(300,170,1,1,12),100)
+step(soul,key);assert(!soul.r.breadCount);assert(soul.ammo>0&&soul.flock.until>3)
+const cook=fresh(11),initial=cook.r.max
+cook.r.ingredients=19;cook.flock.prizes=[{...cook.p,kind:"🥕",end:4}]
+step(cook);assert.equal(cook.r.max,initial+1);assert(cook.flock.speed>1)
+assert(music.enemies.some(e=>e.fan));step(music);assert(music.flock.rate>1.6)
+const tank=fresh(13),base=[U.range,U.power,U.rate].map(fn=>fn(tank.r))
+for(let i=0;i<10;i++){tank.items.push({...tank.p,k:"bread",life:1});step(tank)}
+assert.equal(tank.r.level,2)
+assert([U.range,U.power,U.rate].every((fn,i)=>fn(tank.r)>base[i]))
+tank.add(470,375,1,1000,10);step(tank,{...key,fire:true});assert(tank.r.critHits)
+puff.inv=0;puff.items.push({...puff.p,k:"fake",life:1});step(puff);assert.equal(puff.r.loss,0)
+assert(puff.zones.some(z=>z.power>=9))
+const star=fresh(15),fan=star.add(422,375,1,200,12)
+step(star,key);assert(fan.friend>4)
+const boss=star.add(500,120,8,900,60,2)
+boss.phase=3;boss.hp=1
+const random=Math.random;Math.random=()=>.95;T.hit(star,boss,20);Math.random=random
+assert(star.flock.yielded);window.drawTerm(ctx,star,{})
+const tv=fresh(16)
+tv.flock.next=50
+for(const [x,y] of [[100,100],[500,350],[100,350],[500,100]]){
+ Object.assign(tv.p,{x,y});tv.dash=tv.boost=0;step(tv,key)
+}
+const inside=tv.add(230,220,1,120,10),outside=tv.add(712,240,1,120,10)
+step(tv);assert(inside.hp<inside.max);assert.equal(outside.hp,outside.max)
+window.drawTerm(ctx,tv,{})
+tv.t=7;tv.boost=tv.dash=0;step(tv,key);assert(!tv.flock.dolls)
+const air=fresh(20);air.r.won=[0]
+air.shots.push({x:503,y:375});air.bullets.push({x:503,y:375})
+step(air);assert(!air.shots.length&&!air.bullets.length&&air.flock.speed>1)
+const sword=fresh(20);sword.r.won=[5]
+const target=sword.add(450,375,1,500,18);step(sword);assert(target.stun>0)
+const lift=fresh(21);step(lift);lift.p.x=lift.flock.car.x;lift.p.y=lift.flock.car.y
+step(lift);assert(lift.flock.free)
+const cd=U.dash(lift.r),pace=U.speed(lift.r)
+for(let i=0;i<6;i++)T.hit(lift,Object.assign(lift.add(300,120,8,10,20,2),{phase:3}),1e5)
+assert.equal(lift.r.won.length,1);assert.equal(lift.r.bosses,6)
+assert.equal(U.dash(lift.r),cd-.5);assert(U.speed(lift.r)>pace)
+console.log("7.5 • delivery, souls, meals, crowd, training, turbo, charm, surrender, radio, masks, rides OK")

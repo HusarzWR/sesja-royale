@@ -16,7 +16,28 @@ window.drawTerm=(c,s,imgs)=>{
  const accent=night?"#b23455":idx===0?"#497665":idx===1?"#297659":idx===5?"#304393":idx===6?"#7756ad":s.ids[0]===2&&s.fireForm?"#f65e29":T.colors[s.ids[0]];
  const g=c.createLinearGradient(0,0,0,s.height);g.addColorStop(0,N);g.addColorStop(1,accent+"80");box(0,0,s.width,s.height,N);box(0,0,s.width,s.height,g);
  for(let i=0;i<38;i++){box(i*40,0,1,s.height,"#ccf6ee12");box(0,i*40,s.width,1,"#ccf6ee12")}
- if(idx===0){
+ if(idx===0&&r.bird===19){
+  const sky=c.createLinearGradient(0,40,0,500)
+  sky.addColorStop(0,"#573f60");sky.addColorStop(.4,"#ec8847");sky.addColorStop(1,"#5a3328")
+  box(0,0,800,500,sky);dot(574,153,67,"#ffd588")
+  for(let i=0;i<32;i++)dot(i*27,246+15*Math.sin(i*.65),45,"#623634")
+  box(0,238,800,262,"#a45931")
+  for(const x of [70,680,734]){
+   line(x,258,x+8,137,"#38212c",10)
+   for(let j=-2;j<=2;j++){
+    line(x+6,194,x+j*30,140+5*j*j,"#38212c",5)
+    for(let i=-1;i<=1;i++)dot(x+j*30+i*15,133+6*j*j,19,"#38212c")
+   }
+  }
+  for(const [x,y,z] of [[219,260,.8],[415,244,.68],[534,274,1],[98,373,1.4],[698,403,1.6]]){
+   c.save();c.translate(x,y);c.scale(z,z)
+   box(-42,-53,84,53,"#db8846");box(-10,-31,20,31,"#351e26")
+   for(let j=-53;j<=53;j+=2)line(0,-96,j,-50+4*Math.cos(j),j%4===1?"#754328":"#48262a",3)
+   for(const d of [-1,1])for(let i=0;i<4;i++)line(d*(14+7*i),-34,d*(21+7*i),-26,"#ffdf95")
+   c.restore()
+  }
+  box(0,0,800,500,"#23122a55")
+ }else if(idx===0){
   box(200,40,400,86,"#956343");box(206,46,388,74,"#0e382f");text("∫ f(x) dx     •     U = R I     •     ∑ ECTS",400,95,24,"#a3d8c6");
   for(let i=0;i<6;i++)for(let j=0;j<3;j++){const x=50+i*124,y=172+95*j;box(x,y,88,39,"#845d475e");box(x+6,y+6,76,3,"#bb90677d");box(x+32,y+39,27,19,"#07152377")}
  }else if(idx===1){
@@ -69,6 +90,23 @@ window.drawTerm=(c,s,imgs)=>{
  if(u[32])for(let i=-1;i<=1;i++){line(p.x-88,p.y+i*30,p.x+88,p.y+i*30,"#67ffe568");line(p.x+i*30,p.y-88,p.x+i*30,p.y+88,"#67ffe568")}
  if(u[29])for(const side of [-1,1])text("⚙",p.x+56*side,p.y,25,Y)
  if(u[20]&&t%5<1.6)text("🕊",p.x+36,p.y,24,M)
+ if(s.flock?.dolls){
+  const {dolls,broadcast}=s.flock
+  c.save();c.beginPath()
+  for(const a of dolls)c.lineTo(a.x,a.y)
+  if(broadcast>t){c.closePath();c.fillStyle="#e11b3940";c.fill()}
+  c.strokeStyle=Y;c.lineWidth=2;c.stroke()
+  if(broadcast>t){
+   c.clip()
+   for(let j=0;j<20;j++){
+    const y=40+j*48
+    for(let i=-1;i<10;i++)text("★ НАШЕ РАДИО",i*165+t*52%165,y,16,"#ffdf9988")
+    for(let x=0;x<s.width;x+=36)line(x,y+15,x+36,y+15+9*Math.sin(x+t*20),"#9bfaffae",2)
+   }
+  }
+  c.restore()
+  for(const a of dolls){dot(a.x,a.y,17,"#9f1f34");text("🪆",a.x,a.y+9,24)}
+ }
  for(const a of s.items){dot(a.x,a.y,15,N);text(({crumb:"🌾",heart:"💚",bread:"🍞",fake:"🥐",ice:"🧊"})[a.k],a.x,a.y+8,23);if(a.k==="fake")dot(a.x,a.y,16,R,2)}
  for(const a of s.enemies){
   const {x,y,rad,k,boss:b}=a;
@@ -89,6 +127,12 @@ window.drawTerm=(c,s,imgs)=>{
    box(x-rad,y+rad+3,rad*2,9,N);box(x-rad,y+rad+3,rad*2*a.hp/a.max,8,a.phase===1?M:R);
    text(k===10&&a.guard>t?"TARCZA "+Math.ceil(a.guard-t):T.foes[b]+" • "+a.phase+" • "+Math.ceil(a.hp),x,y+rad+29,16,W,165)
   }else{
+   if(r.bird===19&&k!==9){
+    dot(x,y,rad,"#000");dot(x,y,rad,"#ff233b",a.flash>t?5:3)
+    if(k>=12)dot(x,y,rad-5,R,1)
+    continue
+   }
+   if(a.fan)text("♫",x,y-rad-4,17,"#ff8adb")
    dot(x,y,rad,a.flash>t?W:N);dot(x,y,rad,a.elite?Y:R,2);
    if(k>=12||a.hp<a.max){box(x-rad,y-rad-8,rad*2,5,N);box(x-rad,y-rad-8,rad*2*a.hp/a.max,5,M)}
    text(k>=12?["📚","🖨️","🗄️","📖"][k-12]:a.homework?"📕":k===11?["☄️","🛰️","✈️","🎈"][a.id%4]:["📐","📄","🧮","🔌","✏️","","","","","⚡"][k],x,y+8,rad*1.35)
@@ -152,7 +196,33 @@ window.drawTerm=(c,s,imgs)=>{
   const icon=(v,a)=>{dot(a.x,a.y,16,N);text(v,a.x,a.y+7,20,Y)}
   for(const a of f.prizes)icon(a.kind,a)
   if(f.lada)icon("🚗",f.lada)
-  if(f.car)icon(f.car.icon,f.car)
+  if(f.car){
+   icon(f.car.icon,f.car)
+   if(f.ride>t)text("∞",p.x,p.y-32,26,Y)
+  }
+  if(f.job){
+   const j=f.job,x=T.clamp(j.x,cx+32,cx+768),y=T.clamp(j.y,cy+96,cy+415)
+   dot(x,y,27+3*Math.sin(t*5),M,2);dot(x,y,22,N)
+   text(j.toB?"B":"A",x,y+8,23,M)
+   text(j.toB?"DOSTARCZ":"PACZKA",x,y+45,13,W)
+   if(x!==j.x||y!==j.y){
+    const a=Math.atan2(j.y-y,j.x-x)
+    line(x+18*Math.cos(a),y+18*Math.sin(a),x+32*Math.cos(a),y+32*Math.sin(a),M,5)
+   }
+  }
+  for(const a of f.notes||[]){
+   const u=(a.end-t)/.55
+   text("♫",p.x+(a.x-p.x)*u,p.y+(a.y-p.y)*u-42*Math.sin(u*Math.PI),24,M)
+  }
+  for(const v of f.wind||[]){
+   dot(v.x,v.y,58,"#8effff30");dot(v.x,v.y,58,M,2)
+   for(let i=0;i<36;i++){
+    const a=t*7+i*.36
+    dot(v.x+i*1.5*Math.cos(a),v.y+i*1.5*Math.sin(a),2,W)
+   }
+  }
+  if(f.critical)text("✦",p.x,p.y-28,24,Y)
+  if(f.glide>t)text("♥",p.x,p.y-30,26,"#ff94d8")
   if(f.rope?.end>t)line(f.rope.x,f.rope.y,f.rope.toX,f.rope.toY,Y,4)
   if(f.parcel){icon("✉",f.parcel);dot(f.parcel.x,f.parcel.y,165,"#97bfff70",2)}
   if(f.base&&t<f.until){
@@ -212,17 +282,17 @@ window.drawTerm=(c,s,imgs)=>{
  if(s.aim)dot(s.aim.x,s.aim.y,13,W,2);
  if((r.curse===1||r.anomaly===1)){const v=c.createRadialGradient(p.x,p.y,110,p.x,p.y,390);v.addColorStop(0,"#0000");v.addColorStop(1,"#000d");box(cx,cy,800,500,v)}
  c.restore();
- box(0,0,800,44,N);text("S"+r.semester+" • "+(idx===6?"ZARĘBA":T.stages[idx]),134,28,18,Y,253);
+ box(0,0,800,44,N);text("S"+r.semester+" • "+(idx===0&&r.bird===19?"SAWANNA":idx===6?"ZARĘBA":T.stages[idx]),134,28,18,Y,253);
  const unlimited=r.risks.includes(2)||f?.free,empty=!unlimited&&s.ammo<U.cost(r);
  if(!unlimited){box(375,34,70,5,"#443e39");box(375,34,70*s.ammo/s.maxAmmo,5,s.ammo<=9?R:Y)}
- text("♥ "+r.hp+"/"+r.max,316,28,20,R);text("🍞 "+(unlimited?"∞":s.ammo),410,28,18);
+ text("♥ "+r.hp+"/"+r.max,316,28,20,R);text((r.bird===10?"♫ ":"🍞 ")+(unlimited?"∞":s.ammo),410,28,18);
  text("ECTS "+r.cash,536,28,18,M);text([0,5].includes(idx)?Math.max(0,Math.ceil(T.duration[idx]-t))+" s":idx===1?"Misje "+s.done+"/3":"Faza "+Math.max(1,...s.enemies.map(a=>a.phase)),704,28,20);
  box(0,458,800,42,N);
  box(0,42,800*Math.min(1,r.xp/r.nextXP),3,M)
  let tip=s.tip||(idx===0?"Fala "+(1+Math.min(4,Math.floor(t/15)))+" / 5 · "+r.xp+"/"+r.nextXP+" XP":idx===6?t<5?"Tarcza • "+Math.ceil(5-t)+" s":"Pokonaj Zarębę":s.law||s.carnot||T.attacks[s.ids[0]])
  if(s.temp>0)tip+=" • "+Math.floor(s.temp)+"%"
  if(s.heat>0)tip+="  •  "+Math.floor(s.heat)+" °C";
- text(s.until>t?s.msg:empty&&r.bird===13?"Bez amunicji • 50% siły ciosu":empty?"Zbierz chleb • rezerwa za "+(2.4-.4*u[39]-(s.dry||0)).toFixed(1)+" s":tip,300,485,18,s.until>t?Y:W,580);
+ text(s.until>t?s.msg:empty&&r.bird===13?"Bez amunicji • 50% siły ciosu":empty&&r.bird===10?"Podejdź do wroga • organy wysysają dusze":empty?"Zbierz chleb • rezerwa za "+(2.4-.4*u[39]-(s.dry||0)).toFixed(1)+" s":tip,300,485,18,s.until>t?Y:W,580);
  const charges=Number(s.dash<=0)+Number(!!u[57]&&s.dash2<=0)
  const cooldown=u[57]?Math.min(s.dash,s.dash2):s.dash
  text(u[32]?"SIATKA":charges?(u[57]?"UNIK "+charges+"/2":"UNIK GOTOWY"):"Unik "+cooldown.toFixed(1),699,485,17,charges?M:W)
@@ -232,7 +302,14 @@ window.drawTerm=(c,s,imgs)=>{
  }
  if(f?.label){box(6,48,171,24,"#081224cb");text(f.label,91,66,16,U.birds[r.bird][3],162)}
  if(s.comboEnd>t&&s.combo>=3)text("SERIA ×"+s.combo,723,72,19,Y)
- if(s.finale)text("ZALICZONE!",400,250,42+Math.sin((s.finale-t)*3)*12,Y)
+ if(f?.yielded?.end>t){
+  const a=f.yielded,h=2-(a.end-t)
+  for(let i=0;i<14;i++)text("♥",a.x+Math.sin(i*2.4)*h*95,a.y+Math.cos(i*2.4)*h*88-h*25,22,"#ff97e3")
+  const y=s.finale?230:112
+  box(155,y-41,490,79,"#4c103be6")
+  text("⚑ "+a.name+" • KAPITULACJA!",400,y-6,29+3*Math.sin(h*6),"#ffd5ef",467)
+  text("„No dobrze, niech będzie trzy…”",400,y+23,19,W)
+ }else if(s.finale)text("ZALICZONE!",400,250,42+Math.sin((s.finale-t)*3)*12,Y)
  if(s.freeze>0){
   c.save();c.translate(400,250);c.rotate(s.freeze*2)
   for(let i=0;i<32;i++){c.rotate(Math.PI/16);line(76,0,510,0,i%2?R:Y,6)}

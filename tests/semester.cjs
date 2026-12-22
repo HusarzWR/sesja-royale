@@ -88,7 +88,7 @@ const tick=()=>{now+=50;frame(now)}
    else {for(const id of s.ids)if(!s.r.won.includes(id))s.r.won.push(id);s.enemies=[];s.r.bosses++}
    tick()
    if(s.r.tab==="draft"){
-    assert(s.r.options.some(x=>ctx.window.Study.tier(x)===2))
+    assert(s.r.options.length);if([2,3,4,6].includes(i))assert(s.r.options.some(x=>ctx.window.Study.tier(x)===2))
     click("Odrzuć")
    }
    if(s.r.tab==="shop"){
@@ -130,6 +130,13 @@ const tick=()=>{now+=50;frame(now)}
   click(ctx.window.Study.birds[id][0])
   assert(main().html.includes(ctx.window.Study.birds[id][0]))
  }
+ dlg.close()
+ const tank=T.fresh(0,1,{},13)
+ tank.stage=1;tank.eventStage=3
+ save[key]=JSON.stringify({...victory,run:tank})
+ I.open();await wait();click("Wznów");click("Start");s.complete=true;tick()
+ if(s.r.tab==="draft")click("Odrzuć")
+ assert.equal(s.r.stage,2);assert.equal(s.r.tab,"ready")
  console.log('20s mini, floating stick, multi-touch, fullscreen, rotation, access, save/resume, shop, 5 semesters, finale, victory PNG, gallery, migration, draft, revival, death OK')
 })()
 
