@@ -45,7 +45,7 @@ window.makeFlock=({hit,pulse,fragment,tell,bullet,clamp,D,rand,credit,foes})=>{
     if(f.stacks===15&&t>=f.next){f.until=t+4;f.next=t+20;tell(s,"PENTAKILL • pełna energia!")}
     break
    case 10:
-    r.souls=(r.souls||0)+1;r.chord=Math.min(8,(r.chord||0)+1)
+    r.souls=(r.souls||0)+1;r.chord=Math.min(30,(r.chord||0)+1)
     ammo(s,4);(f.notes??=[]).push({x:a.x,y:a.y,end:t+.55})
     break
    case 11:if(rand(100)<24)drop(s,a,"🥕");break
@@ -58,7 +58,10 @@ window.makeFlock=({hit,pulse,fragment,tell,bullet,clamp,D,rand,credit,foes})=>{
      tell(s,"Rocznik 2005 • przywrócono system!")
     }break
    case 19:
-    if(++f.kills%8===0)soot(s,a)
+    if(a.peacock){
+     r.peacock=true;f.allyBird={x:a.x,y:a.y,next:t+.3}
+     tell(s,"Paw nawrócony • walczy po twojej stronie")
+    }else if(++f.kills%8===0)soot(s,a)
     break
    case 20:if(a.boss>=0)tell(s,"Nowa maska • "+foes[a.boss]);break
   }
@@ -95,6 +98,12 @@ window.makeFlock=({hit,pulse,fragment,tell,bullet,clamp,D,rand,credit,foes})=>{
    if(D(p,a)>radius)return true
    s.fx.push({x:a.x,y:a.y,end:t+.32,rad:65})
    ammo(s,4)
+   tell(s,"Zaliczona kałuża!")
+   if(rand(5)===0){
+    const peacock=s.add(a.x,a.y,16,480,32)
+    peacock.peacock=true;peacock.next=t+1.4;peacock.stun=t+.85
+    tell(s,"Zaliczona kałuża • Tęczowy paw-dziwadło!")
+   }
    if(++f.clean===3){f.clean=0;f.rush=t+6;tell(s,"Basen czysty! • +50% tempa i ∞")}
    return false
   })
@@ -127,11 +136,8 @@ window.makeFlock=({hit,pulse,fragment,tell,bullet,clamp,D,rand,credit,foes})=>{
   if(!f)return
   if(r.bird===9)f.parcel={x:p.x,y:p.y,end:t+2}
   if(r.bird===14&&f.until>t)for(const e of s.enemies)if(D(e,p)<125)push(s,e,p,90)
-  if(r.bird===10&&r.chord>=8){
+  if(r.bird===10&&r.chord>=30){
    r.chord=0;f.until=t+4;f.hymn=t;s.bullets=[];tell(s,"REQUIEM • chór dusz")
-  }
-  if(r.bird===11&&f.until>t){
-   for(const e of near(s,p).slice(0,5))zap(s,p,e,32*U.power(r))
   }
   if(r.bird===13)f.critical=true
   if(r.bird===15){f.glide=t+.21;f.silence=t+.6}
@@ -147,12 +153,12 @@ window.makeFlock=({hit,pulse,fragment,tell,bullet,clamp,D,rand,credit,foes})=>{
   const projection=a=>(a.x-p.x)*dx+(a.y-p.y)*dy
   const lane=a=>Math.abs((a.y-p.y)*dx-(a.x-p.x)*dy)<a.rad+24
   const targets=near(s,p).filter(a=>projection(a)>0&&lane(a))
-  const ride=f.car&&D(f.car,p)<250
+  const ride=f.car&&!(f.ride>t)&&!(r.liftReady>r.seconds)&&D(f.car,p)<250
   const anchor=ride?f.car:targets[0]
   const x=anchor?.x??clamp(p.x+dx*1600,25,s.width-25)
   const y=anchor?.y??clamp(p.y+dy*1600,60,s.height-52)
   f.rope={x:p.x,y:p.y,toX:x,toY:y,end:t+.32}
-  if(ride){f.ride=t+4;f.stop=t+9;f.free=true}
+  if(ride){f.ride=t+5;r.liftReady=r.seconds+30;f.free=true}
   const power=U.power(r)*(1+.05*r.bosses)
   const before=r.total
   for(const e of targets)if(projection(e)<=projection({x,y})+12)hit(s,e,38*power)
@@ -164,15 +170,9 @@ window.makeFlock=({hit,pulse,fragment,tell,bullet,clamp,D,rand,credit,foes})=>{
   const {r,t,flock:f,p}=s
   switch(a.kind){
    case "🥕":
-    r.ingredients=(r.ingredients??f.ingredients)+1
-    f.ingredients=r.ingredients%5;f.sprint=t+2
-    if(r.ingredients%20===0&&r.mode!==3){r.max++;heal(r)}
-    if(f.ingredients)return
-    f.ingredients=0;f.meal=rand(5);f.until=t+12
-    if(f.meal===0)heal(r)
-    if(f.meal===4)ammo(s,s.maxAmmo)
-    tell(s,(r.ingredients%20===0&&r.mode!==3?"+1 maks. ♥ • ":"")+["Rosół • +1 ♥","Pierogi • +40% siły","Ostra zupa • ogień","Sernik • podwójne XP","Kanapka • pełny magazynek"][f.meal])
-    for(const e of near(s,p).slice(0,3))zap(s,{x:e.x,y:e.y-150},e,42*U.power(r))
+    r.ingredients=(r.ingredients||0)+1
+    r.pantry=(r.pantry||0)+1;f.sprint=t+2
+    if(r.ingredients%25===0&&r.mode!==3){r.max++;heal(r);tell(s,"25 składników • +1 maks. ♥")}
     break
    case "🐟":credit(r,3);tell(s,"Dorsz • +3 ECTS");break
    case "🐠":credit(r,5);tell(s,"Łosoś • +5 ECTS");break
@@ -191,6 +191,91 @@ window.makeFlock=({hit,pulse,fragment,tell,bullet,clamp,D,rand,credit,foes})=>{
   s.bullets=s.bullets.filter(b=>D(p,b)>245)
   s.fx.push({x:p.x,y:p.y,end:t+.32,rad:245})
   tell(s,"Urok osobisty ♥")
+ }
+ function dinner(s,dt,k){
+  const {p,r,flock:f,t}=s
+  const strongest=()=>s.enemies.reduce((a,e)=>!e.dead&&!e.hack&&(!a||e.hp>a.hp)?e:a,null)
+  if(k.dish&&!f.carrot){
+   const e=strongest()
+   if(!e||!r.pantry)tell(s,e?"Zbierz składniki!":"Brak celu")
+   else{
+    f.carrot={x:p.x,y:p.y,id:e.id,n:r.pantry,angle:0}
+    r.pantry=0
+   }
+  }
+  k.dish=false
+  const a=f.carrot
+  if(!a)return
+  const e=s.enemies.find(v=>v.id===a.id&&!v.dead&&!v.hack)||strongest()
+  if(!e){r.pantry+=a.n;delete f.carrot;return}
+  a.id=e.id;a.angle=Math.atan2(e.y-a.y,e.x-a.x)
+  const d=D(a,e),step=780*dt
+  if(d>step+e.rad){
+   a.x+=step*Math.cos(a.angle);a.y+=step*Math.sin(a.angle);return
+  }
+  delete f.carrot
+  f.blast={x:e.x,y:e.y,end:t+.55}
+  const damage=U.power(r)*(45*a.n+2.5*a.n*a.n)
+  for(const v of s.enemies.slice())if(D(v,e)<180+v.rad)hit(s,v,damage,false,true)
+  tell(s,"Popisowe danie ×"+a.n)
+ }
+ function algebra(s,dt){
+  const {r,p,flock:f}=s
+  const now=r.seconds
+  if(!r.exam&&now>=(r.nextExam??20)){
+   const a=4+rand(9),b=3+rand(8),d=2+rand(6),c=3+rand(7),value=a*b-c*d
+   const values=[value-1-rand(6),value+1+rand(7)]
+   values.splice(rand(3),0,value)
+   r.exam={question:a+" × "+b+" − "+c+" × "+d,value,values,end:now+25}
+   r.nextExam=now+20
+  }
+  const q=r.exam
+  if(!q)return
+  if(!f.tiles){
+   const x=clamp(p.x,220,s.width-220),y=p.y>s.height/2?p.y-125:p.y+125
+   f.tiles=q.values.map((value,i)=>({x:x+(i-1)*155,y,value}))
+  }
+  const tile=f.tiles.find(a=>D(p,a)<40)
+  for(const v of f.tiles)v.hold=v===tile?(v.hold||0)+dt:0
+  if(now<q.end&&!(tile?.hold>=.4))return
+  if(now<q.end&&tile.value===q.value)tell(s,"Dobrze! • "+q.value)
+  else{
+   const before=r.max;r.max=Math.max(1,r.max-2);r.mathLoss=(r.mathLoss||0)+before-r.max
+   if(r.hp>0)r.hp=Math.max(1,r.hp-2)
+   tell(s,"Wynik "+q.value+" • −"+(before-r.max)+" maks. ♥")
+  }
+  delete f.tiles;delete r.exam
+ }
+ function plumage(s,dt){
+  const {r,p,t,flock:f}=s
+  for(const a of s.enemies){
+   if(!a.peacock||a.dead||a.stun>t||a.friend>t)continue
+   const dir=Math.atan2(p.y-a.y,p.x-a.x)
+   const move=clamp(D(a,p)-200,-55,74)*dt
+   a.x=clamp(a.x+move*Math.cos(dir),40,s.width-40)
+   a.y=clamp(a.y+move*Math.sin(dir),100,s.height-68)
+   if(t>=a.next){
+    a.next=t+2.35
+    for(let i=-3;i<=3;i++)bullet(s,a,dir+i*.22,135,"pióro"+(i+3))
+   }
+  }
+  if(!r.peacock)return
+  const a=f.allyBird??={x:p.x,y:p.y,next:t}
+  a.x+=(p.x-51-a.x)*dt*6;a.y+=(p.y-36-a.y)*dt*6
+  const e=near(s,a)[0]
+  if(e&&t>=a.next){
+   a.next=t+1.65
+   for(let i=-3;i<=3;i++){
+    const angle=Math.atan2(e.y-a.y,e.x-a.x)+i*.17
+    ;(f.feathers??=[]).push({x:a.x,y:a.y,angle,end:t+2,red:i%2!==0})
+   }
+  }
+  f.feathers=(f.feathers||[]).filter(b=>{
+   b.x+=dt*420*Math.cos(b.angle);b.y+=dt*420*Math.sin(b.angle)
+   const enemy=s.enemies.find(v=>live(s,v)&&D(v,b)<v.rad+6)
+   if(enemy)hit(s,enemy,U.power(r)*16)
+   return !enemy&&b.end>t
+  })
  }
  function tick(s,dt,k){
   const {flock:f,p,t,r}=s
@@ -222,20 +307,26 @@ window.makeFlock=({hit,pulse,fragment,tell,bullet,clamp,D,rand,credit,foes})=>{
      if(t>=f.parcel.end){pulse(s,f.parcel,165,55*force);delete f.parcel}
      else for(const a of s.enemies)if(D(a,f.parcel)<225)push(s,a,f.parcel,-Math.min(D(a,f.parcel),dt*143))
     }
-    if(!f.job&&t>=(f.deliveryAt||0)){
+    if(f.job?.toB){
+     f.job.deadline??=t+5
+     if(t>=f.job.deadline){delete f.job;r.mailReady=r.seconds+12;tell(s,"Czas minął • zwrot do nadawcy")}
+    }
+    if(!f.job&&r.seconds>=(r.mailReady||0)){
      const left=p.x>s.width/2
      f.job={x:left?110:s.width-110,y:115+rand(s.height-210),toB:false}
     }
     if(f.job&&D(p,f.job)<45){
      if(!f.job.toB){
-      f.job={x:s.width-f.job.x,y:115+rand(s.height-210),toB:true}
+      const dx=s.width>800?570:580
+      f.job={x:f.job.x+(f.job.x<s.width/2?dx:-dx),y:clamp(f.job.y+rand(321)-160,100,s.height-100),toB:true,deadline:t+5}
+      r.mailReady=r.seconds+17
       tell(s,"Paczka odebrana • leć do B")
      }else{
       const before=r.cash;credit(r,45);tell(s,"Doręczono! +"+(r.cash-before)+" ECTS")
-      delete f.job;f.deliveryAt=t+6
+      delete f.job;r.mailReady=r.seconds+12
      }
     }
-    f.label=f.job?(f.job.toB?"B • dostarcz":"A • odbierz"):"Trasa za "+Math.ceil(f.deliveryAt-t)+" s"
+    f.label=f.job?(f.job.toB?"B • "+(f.job.deadline-t).toFixed(1)+" s":"A • odbierz"):"Trasa za "+Math.ceil(r.mailReady-r.seconds)+" s"
     break
    case 10:
     f.distance=Math.min(4400,(f.distance||0)+moving*dt)
@@ -254,19 +345,19 @@ window.makeFlock=({hit,pulse,fragment,tell,bullet,clamp,D,rand,credit,foes})=>{
      const e=near(s,p)[0]
      if(e&&D(p,e)<e.rad+320){
       zap(s,p,e,7*force);ammo(s,3)
-      if(e.boss>=0)r.chord=Math.min(8,(r.chord||0)+1)
+      if(e.boss>=0)r.chord=Math.min(30,(r.chord||0)+1)
      }
     }
     if(t<f.until&&t>=f.hymn){
      f.hymn=t+.42;chain(6,23)
      for(const e of near(s,p))if(e.boss<0)e.stun=t+.48
     }
-    f.label=r.chord===8?"Unik • REQUIEM":"Dusze "+(r.chord||0)+"/8"
+    f.label=r.chord===30?"Unik • REQUIEM":"Dusze "+(r.chord||0)+"/30"
     break
    case 11:
-    if(f.until>t&&f.meal===1)f.damage=1.4
+    dinner(s,dt,k)
     if(f.sprint>t){f.speed=1.38;f.rate=1.5}
-    f.label="Danie "+((r.ingredients||0)%5)+"/5"+(r.mode===3?"":" • ♥ "+((r.ingredients||0)%20)+"/20")
+    f.label="🥕 "+(r.pantry||0)+(r.mode===3?"":" • ♥ "+((r.ingredients||0)%25)+"/25")
     break
    case 12:
     if(f.charge>=100&&t>=f.next){f.charge=0;f.until=t+8;f.next=t+11;f.beat=t;f.solo=true;tell(s,"Solo gitarowe!")}
@@ -286,6 +377,7 @@ window.makeFlock=({hit,pulse,fragment,tell,bullet,clamp,D,rand,credit,foes})=>{
     f.label=f.solo?"SOLO ♫ • tłum "+f.crowd:"Koncert "+f.charge+"%"
     break
    case 13:
+    algebra(s,dt)
     f.label=(f.critical?"KRYT! ":s.guardUp?"Garda ":"")+"🍞 "+(r.breadCount||0)+" • "+((s.punches||0)%3+1)+"/3"
     break
    case 14:
@@ -430,7 +522,7 @@ window.makeFlock=({hit,pulse,fragment,tell,bullet,clamp,D,rand,credit,foes})=>{
     }
     break
    case 19:{
-    f.soot??=[];f.clean??=0
+    plumage(s,dt);f.soot??=[];f.clean??=0
     f.soot=f.soot.filter(a=>a.end>t).slice(-3)
     if(t>=(f.smokeAt??5)){
      f.smokeAt=t+9
@@ -444,7 +536,7 @@ window.makeFlock=({hit,pulse,fragment,tell,bullet,clamp,D,rand,credit,foes})=>{
      rinse(s,diving?58:150)
     }else if(f.soot.some(a=>D(p,a)<32))f.speed=.75
     if(f.rush>t){f.rate=1.5;f.free=true}
-    f.label=f.free?"Płukanie • "+Math.ceil(f.rush-t)+" s":"Zmyte plamy "+f.clean+"/3"
+    f.label=f.free?"Płukanie • "+Math.ceil(f.rush-t)+" s":"Kałuże "+f.clean+"/3"
     break
    }
    case 20:
@@ -478,12 +570,15 @@ window.makeFlock=({hit,pulse,fragment,tell,bullet,clamp,D,rand,credit,foes})=>{
     }
     break
    case 21:
+    if(!(f.ride>t)&&r.liftReady>r.seconds){
+     delete f.car;f.label="Auto za "+Math.ceil(r.liftReady-r.seconds)+" s";break
+    }
     if(!f.car)f.car={x:0,y:p.y,icon:["🚗","🚜","🚛","🚌","🚑"][rand(5)]}
     if(f.car){
      const car=f.car
      car.x=s.width/2+(s.width/2-95)*Math.cos(t*.74)
      car.y=s.height/2+(s.height/2-117)*Math.sin(t*.74)
-     if(D(car,p)<45&&!(f.ride>t)&&!(f.stop>t)){f.ride=t+4;f.stop=t+9;tell(s,"Podwózka • 4 s bez limitu!")}
+     if(D(car,p)<45&&!(f.ride>t)&&!(r.liftReady>r.seconds)){f.ride=t+5;r.liftReady=r.seconds+30;tell(s,"Podwózka • 5 s bez limitu!")}
      if(D(car,p)<60&&!car.used){
       car.used=true
       if(car.icon==="🚑")heal(r)
@@ -493,7 +588,7 @@ window.makeFlock=({hit,pulse,fragment,tell,bullet,clamp,D,rand,credit,foes})=>{
      for(const e of s.enemies)if(!e.dead&&D(e,car)<45&&!(e.bump>t)){hit(s,e,45*force);e.bump=t+.65}
 
     }
-    f.label=f.free?"Podwózka • ∞":"Szczyty "+r.bosses+" • +"+5*r.bosses+"%"
+    f.label=f.free?"∞ • "+Math.ceil(f.ride-t)+" s":"Szczyty "+r.bosses+" • +"+5*r.bosses+"%"
   }
  }
  return {start,tick,dash,kill,rescue,shoot}

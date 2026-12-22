@@ -52,7 +52,7 @@ window.Infinite=(()=>{
   window.addEventListener("resize",screenChanged)
   let auto=mobile;
   const pressed=new Set(),control={x:0,y:0,fire:false,dash:false},touch=new Map();
-  function reset(){pressed.clear();touch.clear();Object.assign(control,{target:null,aim:null,fire:false,dash:false,holding:false,x:0,y:0})}
+  function reset(){pressed.clear();touch.clear();Object.assign(control,{target:null,aim:null,fire:false,dash:false,dish:false,holding:false,x:0,y:0})}
   function stop(){active=false;clearGesture();clearGesture=()=>{};fullButton=null;cancelAnimationFrame(raf);reset()}
   function save(){
    if(!state)return;
@@ -90,6 +90,7 @@ window.Infinite=(()=>{
    const code=e.code;
    if(["Space","ArrowLeft","ArrowRight","ArrowUp","ArrowDown","ShiftLeft","ShiftRight","KeyP","KeyW","KeyS","KeyD","KeyA"].includes(code))e.preventDefault();
    if(code==="KeyP"&&!e.repeat)return pause();
+   if(code==="KeyE"&&r.bird===11&&!e.repeat)control.dish=true
    if(code.startsWith("Shift")&&!e.repeat)control.dash=true;
    pressed.add(code)
   }
@@ -137,7 +138,7 @@ window.Infinite=(()=>{
   }
   function guide(){
    page("<h2>Zasady lotu</h2><p>WASD lub strzałki poruszają ptakiem. Przytrzymaj spację, aby strzelać do najbliższego celu. Przytrzymanie myszy na planszy pozwala celować ręcznie. Shift wykonuje unik, P wstrzymuje lot.</p><p>Na telefonie dotknij lewej połowy ekranu i przeciągnij kciuk. Joystick podąża za palcem i znika po puszczeniu. Obróć telefon poziomo, aby powiększyć arenę. Jeśli przeglądarka pozwala, przyciskiem ⛶ ukryjesz jej paski. Im większe wychylenie, tym szybszy lot. Auto strzela do najbliższego celu. Dotknij Auto, by przejść na ręczny ogień, i przytrzymaj Ogień, by strzelać. Po wyczerpaniu amunicji po 2,4 s dostaniesz 6 jednostek rezerwy. Zbieraj 🍞 na amunicję (+15), 💚 na leczenie i 🧊 w kotłowni. Unikaj czerwonych pól i fałszywych 🥐.</p><p>Broń, karty, przedmioty i ECTS przechodzą na następny semestr. Utrata ostatniego życia kończy lot, chyba że przysługuje Ci poprawka. Co semestr rośnie trudność. Pokonaj Zarębę na końcu V semestru, aby zdobyć złotą ramkę.</p>");
-   main.append("Bezpośrednie trafienia mają 5% szansy na podwójne obrażenia. Kolejne eliminacje w ciągu 2 sekund tworzą serię. XP dają karty, ECTS wydajesz po kampusie i egzaminie. Poziom V broni i pasująca karta uruchamiają ewolucję. W pauzie zajrzyj do indeksu.")
+   main.append("Bezpośrednie trafienia mają 5% szansy na podwójne obrażenia. Kolejne eliminacje w ciągu 2 sekund tworzą serię. Kiwiceps zdobywa karty co 10 chlebów, Kura używa Dania klawiszem E. Zwykle XP dają karty, ECTS wydajesz po kampusie i egzaminie. Poziom V broni i pasująca karta uruchamiają ewolucję. W pauzie zajrzyj do indeksu.")
    btn("Wróć",home)
   }
   async function ranking(action="check"){
@@ -194,6 +195,10 @@ window.Infinite=(()=>{
   }
   function restore(run){
    if(!run)return null
+   if(run.bird===21&&run.live?.flock?.ride>run.live.t&&!run.liftReady){
+    run.liftReady=run.seconds+run.live.flock.ride-run.live.t+25
+   }
+   if(run.bird===11&&run.live){run.live.shield=0;run.live.brake=false;run.live.cage=false}
    if(run.spec!=null&&run.live){
     run.live.shots=[]
     delete run.live.charge
@@ -214,7 +219,7 @@ window.Infinite=(()=>{
   function resume(){
 
    if(r.tab==="death")return death();
-   if(r.tab==="event")return event();
+   if(r.tab==="event")return r.bird===13?next():event();
    if(r.tab==="shop")return r.bird===13?next():shop();
    if(r.tab==="draft")return draft();
    if(r.tab==="passed")return passed();
@@ -224,12 +229,15 @@ window.Infinite=(()=>{
 
    const st=T.stats(r),id=r.stage,group=r.groups[id-2]||[];
    const titles=["Ucieczka z wydziału","Operacja Dziekanat",...r.groups.map(a=>a.map(i=>T.foes[i]).join(" + ")),"Stratosfera","Zięba-Zaręba"];
-   const hint=["Przetrwaj 75 s w sali • 5 fal. Zbieraj XP za pokonane przybory i wybieraj ulepszenia.","Wykonaj trzy misje. Leć za celownikiem. Od III semestru uważaj na dodatkowy remont.",...r.groups.map(a=>a.map(i=>T.attacks[i]).join(" • ")),"60 s do orbity. Trzymaj się nad papierami. Zielony tunel chroni przed nimi i meteorami.","Po 5 s pęknie tarcza. Pokonaj Zarębę w trzech fazach."];
-   if(r.bird===19){titles[0]="Wioska na sawannie";hint[0]="Przetrwaj 5 fal przez 75 s. Unikaj czarnych kul i nurkuj, aby zmywać plamy."}
+   const hint=["Przetrwaj 75 s w sali • 5 fal. Zbieraj XP za pokonane przybory i wybieraj ulepszenia.","Wykonaj trzy misje. Leć za celownikiem. Od III semestru uważaj na dodatkowy remont.",...r.groups.map(a=>a.map(i=>T.attacks[i]).join(" • ")),"60 s do orbity. Trzymaj się nad papierami. Zielony pas chroni tylko przed papierami. Omijaj meteory i ostrzał boczny.","Po 5 s pęknie tarcza. Pokonaj Zarębę w trzech fazach."];
+   if(r.bird===13)hint[0]="Przetrwaj 75 s. Stań na dobrym wyniku przez 0,4 s, aby zachować maksymalne HP."
+   if(r.bird===19){titles[0]="Wioska na sawannie";hint[0]="Przetrwaj 5 fal przez 75 s. Nurkuj w kałużach. Paw po pokonaniu walczy po twojej stronie."}
    page(banner(r.semester,"SEMESTR "+r.semester+"　/　"+A.theme(r.semester)[0]+"　•　"+U.birds[r.bird][0],titles[id])+'<div class="termFaces"></div><p>'+hint[id]+'</p><p>'+weaponTitle()+" · ♥ "+r.hp+"/"+r.max+" · "+r.cash+" ECTS · HP wrogów ×"+(group.length||id===6?st.boss:st.hp).toFixed(2)+'</p>')
    if(!group.length&&id!==6)q(".termFaces").append(badge(r.bird,r.semester))
    for(const b of id===6?["art"]:group){const im=imgs[b===1&&(r.variants.absolute||r.semester>=5)?"absolute":b===2&&(r.variants.fire||r.semester>=5)?"fire":b];q(".termFaces").append(im)}
-   if(r.bird===10)main.append("Organy pobierają amunicję z dusz. Zbierz 8 i wykonaj unik, aby zagrać Requiem. ")
+   if(r.bird===11)main.append("E lub Danie • wystrzel wszystkie składniki w najsilniejszy cel. Marchewka przebija tarcze i wybucha przy trafieniu. ")
+
+   if(r.bird===10)main.append("Organy pobierają amunicję z dusz. Zbierz 30 i wykonaj unik, aby zagrać Requiem. ")
    if(r.bird===13)main.append("Zamiast sklepu masz trening. Zbieraj chleb nawet przy pełnym magazynku. Auto, spacja lub Cios uruchamiają serię. Bez amunicji bijesz z połową siły. ")
    const bio=U.birds[r.bird]
    if(bio[5]&&!r.live){
@@ -252,7 +260,7 @@ window.Infinite=(()=>{
    const lines=U.owned(r).map(i=>'<div class="termRow tier'+U.tier(i)+'">'+U.rows[i][1]+" "+u[i]+"/"+U.max(r,i)+" · "+U.effect(r,i)+"</div>").join("")
    const dmg=(r.bird===13?U.punch(r):[5,32,12,4.6,3.8,11][w]*U.power(r)*U.multiplier(r)).toFixed(1)
    const delay=(U.interval(r)/U.rate(r)).toFixed(2)
-   page('<i>INDEKS STUDENTA • S'+r.semester+'</i><h2>'+weaponTitle()+'</h2><p>♥ '+r.hp+'/'+r.max+' · '+r.cash+' ECTS · '+r.xp+'/'+r.nextXP+' XP · awanse '+r.adv+'</p><p>Obrażenia '+(r.bird===13?'ciosu ':'pocisku ')+dmg+' · średnio co '+delay+' s · lot '+Math.round(U.speed(r))+' px/s · unik '+(u[32]?"wyłączony":U.dash(r).toFixed(1)+' s')+' · magazynek '+(r.risks.includes(2)?"∞":U.ammo(r))+'</p><p>Pokonani '+r.total+' · bossowie '+r.bosses+'</p><p>'+evoHint()+'</p><i>'+slots+'</i>'+lines+'<p>'+[...U.active(r),...r.pen.map(i=>U.penalties[i]),...r.risks.map(i=>T.risks[i]),...[r.curse,r.anomaly].filter(i=>i>=0).map(i=>T.curses[i])].join(" • ")+'</p>')
+   page('<i>INDEKS STUDENTA • S'+r.semester+'</i><h2>'+weaponTitle()+'</h2><p>♥ '+r.hp+'/'+r.max+' · '+r.cash+' ECTS · '+(r.bird===13?'Trening ×'+(r.training||0):r.xp+'/'+r.nextXP+' XP · awanse '+r.adv)+'</p><p>Obrażenia '+(r.bird===13?'ciosu ':'pocisku ')+dmg+' · średnio co '+delay+' s · lot '+Math.round(U.speed(r))+' px/s · unik '+(u[32]?"wyłączony":U.dash(r).toFixed(1)+' s')+' · magazynek '+(r.risks.includes(2)?"∞":U.ammo(r))+'</p><p>Pokonani '+r.total+' · bossowie '+r.bosses+'</p><p>'+evoHint()+'</p><i>'+slots+'</i>'+lines+'<p>'+[...U.active(r),...r.pen.map(i=>U.penalties[i]),...r.risks.map(i=>T.risks[i]),...[r.curse,r.anomaly].filter(i=>i>=0).map(i=>T.curses[i])].join(" • ")+'</p>')
    if(r.bird===13)main.append("Trening • "+(r.breadCount||0)+" bochenków • zasięg "+U.range(r).toFixed(0)+" px • kolejny próg za "+(10-(r.breadCount||0)%10)+". ")
    main.append(U.birds[r.bird][1]+" • ")
    main.append(U.birds[r.bird][0]+" • Krytyk ×2 • "+Math.round(U.crit(r)*100)+"% ")
@@ -284,14 +292,15 @@ window.Infinite=(()=>{
    if(id>=2&&id<=4)r.hp=Math.min(r.max,r.hp+1)
    r.queue=[]
    if(r.bird!==13&&(id===1||id===4))r.queue.push("shop")
-   if(id===r.eventStage)r.queue.push("event")
+   if(r.bird!==13&&id===r.eventStage)r.queue.push("event")
    if(id===6)r.queue.push("passed")
    else r.stage++
+   if(r.bird===11&&s.flock?.carrot)r.pantry=(r.pantry||0)+s.flock.carrot.n
    if(id===6&&r.semester>=5)return finish(true)
    score()
    const boss=id>=2&&id!==5
    if(U.due(r)){U.level(r);return choose(boss,"awans")}
-   if(boss)return choose(true,"nagroda")
+   if(boss&&r.bird!==13)return choose(true,"nagroda")
    next()
   }
   function next(){
@@ -306,7 +315,7 @@ window.Infinite=(()=>{
    save();draft()
   }
   function draft(){
-   page("<i>"+r.xp+" XP · "+r.cash+" ECTS</i><h2>"+(r.kind==="awans"?"Awans za XP":r.kind==="bonus"?"Wydarzenie":"Nagroda za walkę")+"</h2><p>"+evoHint()+"</p>")
+   page("<i>"+(r.bird===13?(r.breadCount||0)+" bochenków":r.xp+" XP")+" · "+r.cash+" ECTS</i><h2>"+(r.bird===13?"Trening chlebowy":r.kind==="awans"?"Awans za XP":r.kind==="bonus"?"Wydarzenie":"Nagroda za walkę")+"</h2><p>"+evoHint()+"</p>")
    function done(){
     if(!r.live)return next()
     r.tab="ready";save();launch()
@@ -329,6 +338,7 @@ window.Infinite=(()=>{
    const price=k=>U.price(r,k)
    page('<div class="market"><i>SEMESTR '+r.semester+'</i><h2>Sklepik<br>wydziałowy</h2><strong>'+r.cash+' ECTS　♥ '+r.hp+'/'+r.max+'</strong></div><p>'+weaponTitle()+" • "+evoHint()+'</p><div class="supplies"></div><div class="shelf"></div>')
    function pay(label,cost,fn){btn(label+" • "+cost+" ECTS",()=>{if(cost>r.cash)return;r.cash-=cost;fn();save();shop()},"",q(".supplies")).disabled=cost>r.cash}
+   if(r.bird===9&&!r.apple)pay("Apple to miłość, Apple to życie",500,()=>{r.apple=true})
    if(r.hp<r.max)pay("Leczenie +1 ♥",price(0),()=>r.hp++)
    if(!r.used&&!r.revive&&r.mode!==3)pay("Dodatkowe życie",price(5),()=>r.revive=true)
    if(r.level<5){
@@ -492,7 +502,14 @@ window.Infinite=(()=>{
    if(r.used||r.mode===3)return finish()
    page("<i>PRZYCZYNA • "+r.reason+"</i><h2>"+(r.used||r.mode===3?"Skreślony z listy":"Wizyta w dziekanacie")+"</h2><p>"+record(score())+"</p>");
    function revive(repeat=false,credit=false){
-    if(repeat){const elapsed=r.seconds,damage=r.loss,reborn=r.reborn;r=restore(JSON.parse(r.backup));r.reborn=reborn;r.seconds=elapsed;r.loss=damage}
+    if(repeat){
+     const old=r
+     r=restore(JSON.parse(old.backup));r.reborn=old.reborn;r.seconds=old.seconds;r.loss=old.loss
+     if(r.bird===13){
+      r.max=Math.max(1,r.max-((old.mathLoss||0)-(r.mathLoss||0)))
+      r.mathLoss=old.mathLoss;r.nextExam=old.nextExam;r.exam=old.exam
+     }
+    }
     if(credit){
      let n=2
      for(const i of U.owned(r))while(n&&r.perks[i]){
@@ -578,6 +595,10 @@ window.Infinite=(()=>{
    field.onpointermove=handle;field.oncontextmenu=e=>e.preventDefault()
    field.onlostpointercapture=field.onpointercancel=field.onpointerup=release
    if(r.perks[32]){q("#termDash").disabled=true;q("#termDash").textContent="Siatka"}
+   if(r.bird===11){
+    const dish=btn("🥕 Danie",()=>{control.dish=true},"dishKey",q(".termKeys"))
+    dish.setAttribute("aria-label","Popisowe danie (E)")
+   }
    const dash=q("#termDash")
    if(r.bird===21&&!r.perks[32])dash.textContent="Lina"
    if(r.bird===19&&!r.perks[32])dash.textContent="Nurkuj"

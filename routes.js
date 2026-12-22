@@ -47,7 +47,7 @@ window.Routes=(()=>{
   const goal=[3,3,3,16,2,18,17,1][m]
   s.tip=missions[m]+" • "+Math.floor(j.progress)+"/"+goal
   if(j.progress>=goal){
-   credit(r,3);r.xp+=12;s.done++;s.job=null
+   credit(r,3);if(r.bird!==13)r.xp+=12;s.done++;s.job=null
    if(s.done===3)return true
    start(s)
   }
@@ -56,19 +56,24 @@ window.Routes=(()=>{
  function orbit(s,dt,{warning,bullet,hurt}){
   const {p,t,r}=s,k=Math.min(4,Math.floor(t/12)),n=Math.min(7,r.semester)
   s.tip=sky[k]+" • "+Math.floor(t/60*100)+" km"
-  s.wall=445-1.25*t+10*Math.sin(t*2)
-  s.tunnel=400+Math.sin(t*.73)*270
+  s.wall=408-2.45*t+10*Math.sin(t*2)
+  s.tunnel=400+Math.sin(t*.81)*248+Math.sin(t*1.52)*51
   const safe=Math.abs(p.x-s.tunnel)<48
   if(p.y>s.wall&&!safe)hurt(s,"Sprawozdania")
   if(k===0)p.x+=Math.sin(t*3)*dt*90
   if(k===4){p.x+=dt*115*Math.sin(t*2);p.y+=dt*66*Math.cos(t*2)}
   if(t>=(s.storm||0)){
-   s.storm=t+1.6-n*.09
+   s.storm=t+1.25-n*.075
    if(k===0||k===3)warning(s,p.x,250,k===3?92:58,500,k===3?"LASER":"⚡",1)
    if(k===1||k===4)bullet(s,{x:Math.random()*740+30,y:44},1.57,141,"rakieta")
-   for(let i=0;i<3+k;i++)bullet(s,{x:Math.random()*760+20,y:36},1.3+Math.random()*.54,130+21*k,"meteor")
+   for(let i=0;i<4+k;i++)bullet(s,{x:Math.random()*760+20,y:36},1.3+Math.random()*.54,158+21*k,"meteor")
   }
-  for(const b of s.bullets)if(b.k==="meteor"&&Math.abs(b.x-s.tunnel)<48)b.life=0
+  if(t>=(s.crossfire||2)){
+   s.crossfire=t+3.6-.23*n
+   const x=p.x>400?0:800
+   for(let j=-1;j<=1;j++)bullet(s,{x,y:p.y},(x?Math.PI:0)+j*.17,184+8*n,"plazma")
+   warning(s,p.x,p.y,110,95,"BURZA",.9,.45)
+  }
  }
  function draw(s,{dot,line,text,box}){
   const j=s.job

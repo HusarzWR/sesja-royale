@@ -108,6 +108,8 @@ window.Study=(()=>{
  const effect=(r,i)=>r.bird===13&&boxingTips[i]||rows[i][2]
  function eligible(r){
   return rows.map((_,i)=>i).filter(i=>r.perks[i]<max(r,i)&&
+   !(r.bird===11&&[4,56,59,60].includes(i))&&
+   !(r.bird===13&&i===34)&&
    !(r.bird===10&&[21,33,48,49,50,51,52,53,54].includes(i))&&
    !([10,11,13,15,16,19,21].includes(r.bird)&&i===32)&&
    !(r.bird===13&&[26,36,43,44,46,47].includes(i))&&
@@ -166,23 +168,23 @@ window.Study=(()=>{
   ["Zięba archiwalna","Precyzja • 12% szansy na krytyk","#ce6332","#ffe9bb"],
   ["pieKaczka","Piekarski unik • każdy unik działa jak chleb i odnawia bazowo 15 amunicji","#148670","#ffc562","Władca glutenu","Świeżutkie!","Wyczerpano wydziałowe rezerwy mąki."],
   ["Czajka","Serie eliminacji przyspieszają strzały. Przy 15 włącza się 4 s szału bez kosztu amunicji.","#146244","#b1ff5b","Challenger","Jeszcze jeden mecz i idę się uczyć.","Nieobecność na egzaminie. Trwał mecz rankingowy."],
-  ["iGołąb Pro Max","Odbierz paczkę w A i leć do B po 45 ECTS. Sklep ×2. Unik zostawia wybuchowe awizo.","#375493","#d4e9ff","Ultra 1 TB","Próba doręczenia nie powiodła się.","Decyzję o skreśleniu awizowano dwukrotnie."],
-  ["Organiczny Wróbel","Bez chleba. Organy wysysają dusze i ładują amunicję. Po 8 duszach unik wyzwala Requiem.","#91553b","#90ffe2","Organista dusz","Muszę już wyjeżdżać, bo jutro mam na ósmą.","Pociąg do wiedzy odjechał z innego peronu."],
-  ["Kura Burzowa","Składniki dają sprint, co 5 gotujesz, co 20 zyskujesz +1 maks. ♥ poza Doktoratem. Unik podczas posiłku miota pioruny.","#da5830","#ffd461","Szefowa burzy","Ile porcji na ten semestr?","Zamiast sprawozdania oddano przepis na lasagne."],
+  ["iGołąb Pro Max","Z A do B w 5 s po 45 ECTS. Nowa trasa po 12 s. Sklep ×2. Unik zostawia wybuchowe awizo.","#375493","#d4e9ff","Ultra 1 TB","Próba doręczenia nie powiodła się.","Decyzję o skreśleniu awizowano dwukrotnie."],
+  ["Organiczny Wróbel","Bez chleba. Organy wysysają dusze i ładują amunicję. Po 30 duszach unik wyzwala Requiem.","#91553b","#90ffe2","Organista dusz","Muszę już wyjeżdżać, bo jutro mam na ósmą.","Pociąg do wiedzy odjechał z innego peronu."],
+  ["Kura Burzowa","Co 25 składników +1 maks. ♥ poza Doktoratem. Popisowe danie (E) zużywa cały zapas i przebija tarcze. Bez tarcz.","#da5830","#ffd461","Szefowa burzy","Ile porcji na ten semestr?","Zamiast sprawozdania oddano przepis na lasagne."],
   ["Dzięcioł Heavy Metal","Solówka przyciąga fanów. Im większy tłum, tym szybszy ogień i mocniejszy bas. Po koncercie −25% siły na 3 s.","#454059","#ff4170","Władca przesteru","Raz, dwa, trzy, cztery!","Przekroczono limit hałasu na egzaminie pisemnym."],
-  ["Kiwiceps","Tank bez sklepu. Chleb wzmacnia pięści, co 10 sztuk +1 poziom broni i leczenie. Unik gwarantuje krytyk następnego ciosu.","#96522b","#e7ae68","Absolutna masa","Jeszcze jedno powtórzenie!","Frekwencja 100%. Niestety na siłowni."],
-  ["Maskonur TDI","Ruch ładuje 7 s nietykalnego turbo. Spaliny parzą. Każdy Zaręba podkręca silnik. Ryby dają premie.","#223444","#ff8036","Władca fiordów","Na zimnym też można!","Zamontowano turbinę w maszynie do filetowania."],
-  ["KakaDIVA","Unik oczarowuje trafionych. Raz na semestr boss może się poddać. Manicure i tablet dają premie.","#ce4988","#ffc4ed","Królowa zaliczeń","To aplikacja edukacyjna!","847 poziomów. Ani jednego w sylabusie."],
-  ["Kruk Narrator","Uniki stawiają matrioszki. Otocz cel czterema, by razić go przez 6 s. Odnowienie 12 s. Co piąty atak ma echo.","#453d75","#dfbc69","Głos matrioszki","W Rosji to egzamin zdaje ciebie.","Komisja znalazła w indeksie drugi, mniejszy indeks."],
-  ["Puchacz „Który rok?”","Co 18 s zakłóca rzeczywistość. Ma 20% szans na zignorowanie trafienia.","#8e624e","#91e1ff","Paradoks czasu","A my dzisiaj mamy zajęcia?","Na pytanie o rok studiów padła odpowiedź 2005."],
+  ["Kiwiceps","Trening chlebem zamiast XP i sklepu. Co 10 sztuk −1% prędkości. Rozwiąż zadanie w 25 s albo strać 2 maks. ♥. Unik daje krytyk.","#96522b","#e7ae68","Absolutna masa","Jeszcze jedno powtórzenie!","Frekwencja 100%. Niestety na siłowni."],
+  ["Maskonur TDI","Driftuj w turbo przez 7 s. +20% wrogów. Spaliny parzą. Każdy Zaręba podkręca silnik. Ryby dają premie.","#223444","#ff8036","Władca fiordów","Na zimnym też można!","Zamontowano turbinę w maszynie do filetowania."],
+  ["Szpaczka","Unik oczarowuje trafionych. Zaręba ma 20% szans na kapitulację przed III fazą. Manicure i tablet dają premie.","#ce4988","#ffc4ed","Królowa zaliczeń","To aplikacja edukacyjna!","847 poziomów. Ani jednego w sylabusie."],
+  ["Kruk Narrator","Uniki stawiają matrioszki. Otocz cel czterema, by razić go przez 6 s. Odnowienie 12 s. Echo co 5 ataków. +20% wrogów.","#453d75","#dfbc69","Głos matrioszki","W Rosji to egzamin zdaje ciebie.","Komisja znalazła w indeksie drugi, mniejszy indeks."],
+  ["Głuptak","Co 18 s zakłóca rzeczywistość. Ma 20% szans na zignorowanie trafienia.","#8e624e","#91e1ff","Paradoks czasu","A my dzisiaj mamy zajęcia?","Na pytanie o rok studiów padła odpowiedź 2005."],
   ["Prof. Orzeł","Buduje maszyny, ma 4 karty przy awansie i wymianę raz na semestr. Siła −15%.","#39465b","#ffd762","Architekt sesji","Dobra, sprawdźmy, czy działa.","Po weryfikacji przeniesiono do kadry naukowej."],
-  ["Gołąb Chlorowy","Nurkuj w sadzy do 2 s. Zmyj 3 plamy, by na 6 s przyspieszyć ostrzał i zyskać darmową amunicję.","#427bb0","#70ffff","Mistrz czystej wody","Kto tu wpuścił kominiarza na basen?","Zalano kotłownię podczas próby mycia kampusu."],
+  ["Gołąb Chlorowy","Nurkuj w kałużach. Po trzech masz 6 s szybszego ognia i ∞ amunicji. Pokonaj pawia, by zyskać sojusznika.","#427bb0","#70ffff","Mistrz czystej wody","Kto tu wpuścił kominiarza na basen?","Zalano kotłownię podczas próby mycia kampusu."],
   ["Gawron Naśladowca","Maski pokonanych bossów. Wiry Skibki kasują pociski obu stron i przyspieszają. Miecze Zaręby zatrzymują wrogów.","#335064","#88f5cb","Rada wydziału","Dziś ja prowadzę zajęcia.","Nieobecność na ćwiczeniach. Prowadzenie 147 godzin wykładów."],
-  ["Pomurnik Autostopowicz","Unik rzuca linę. Złap podwózkę po ∞ amunicji. Każdy boss daje +5% prędkości i siły liny. Po 6 unik krótszy o 0,5 s.","#703241","#ff7250","Zdobywca szczytów","Dokąd jedziemy?","Ostatni kontakt ze stacji benzynowej na Kaukazie."]
+  ["Pomurnik Autostopowicz","Unik rzuca linę. Podwózka 5 s z ∞ amunicji, potem 25 s przerwy. Każdy boss daje +5% prędkości i siły liny. Po 6 unik krótszy o 0,5 s.","#703241","#ff7250","Zdobywca szczytów","Dokąd jedziemy?","Ostatni kontakt ze stacji benzynowej na Kaukazie."]
  ]
  const roster=[0,...birds.map((_,i)=>i).slice(8),7]
  const crit=r=>r.bird===6?.12:.05
- const speed=r=>(r.bird===13?.9:r.bird===21?.85+.05*r.bosses:1)*(r.bird===3?.82:1)*220*(1+.12*gain(r.perks[1]))*(r.perks[28]?(r.perks[18]?.92:.75):1)*(r.risks.includes(1)?1.7:1)*(r.pen.includes(8)?.90:1)
+ const speed=r=>(r.bird===13?.9*.99**Math.floor((r.breadCount||0)/10):r.bird===21?.85+.05*r.bosses:1)*(r.bird===3?.82:1)*220*(1+.12*gain(r.perks[1]))*(r.perks[28]?(r.perks[18]?.92:.75):1)*(r.risks.includes(1)?1.7:1)*(r.pen.includes(8)?.90:1)
  const rate=r=>(r.bird===11?.8:r.bird===13?.83+.01*mass(r):1)*(1+.15*gain(r.perks[3])+(r.perks[41]?.25+.1*r.perks[41]:0))*(r.perks[42]?1.75+.25*r.perks[42]:1)
  const power=r=>(r.bird===18?.85:r.bird===13?.65+.012*mass(r):1)*(r.bird===1?1.30:r.bird===4?Math.min(1.45,.85+.1*(r.semester-1)):1)*(r.perks[42]?.65:1)*(1+.2*gain(r.perks[0]))*(1+.22*(r.level-1))*(r.perks[30]?2:1)*(r.risks.includes(2)?.75:1)*(r.risks.includes(0)?2:1)*(r.risks.includes(3)?.8:1)*(r.hp===1?1+.35*r.perks[38]:1)*(evolved(r)?1.35:1)
  const dash=r=>3-(r.bird===21&&r.bosses>=6?.5:0)-.4*gain(r.perks[8])-(r.perks[1]&&r.perks[8]?.3:0)+(r.pen.includes(4)?1:0)
@@ -214,7 +216,7 @@ window.Study=(()=>{
   const boss=a.boss>=0,heavy=a.k>=12,medium=[0,2,3].includes(a.k)
   r.total++;r.kills++
   const xp=boss?30:heavy?6:medium?2+r.perks[34]:1
-  r.xp+=xp
+  if(r.bird!==13)r.xp+=xp
   if(r.bird===2){const carry=(r.studyXP||0)+xp;r.xp+=Math.floor(carry/4);r.studyXP=carry%4}
   const balance=r.ects
   const factor=r.bird===20?.85:1
@@ -225,7 +227,7 @@ window.Study=(()=>{
   if(!boss)r.mobCash=(r.mobCash||0)+r.ects-balance
  }
  function due(r){
-  return r.adv<([6,5,4,3,3,2][r.semester-1]||2)&&r.xp>=r.nextXP&&r.seconds-r.lastUp>=30
+  return r.bird!==13&&r.adv<([6,5,4,3,3,2][r.semester-1]||2)&&r.xp>=r.nextXP&&r.seconds-r.lastUp>=30
  }
  function level(r){
   r.adv++;r.lastUp=r.seconds;r.xp-=r.nextXP;r.nextXP+=6+3*r.semester

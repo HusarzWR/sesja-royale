@@ -45,17 +45,18 @@ window.Term=(()=>{
   return {hp:([1.4,2,3,4.5,6,8,11][n-1]||11+(n-7)*.9)*m,
    boss:([1,1.8,3,4.5,6,8,10][n-1]||10+1.25*(n-7))*m*(r.pen.includes(3)?1.25:1)*(r.risks.includes(5)?1.3:1),
    speed:Math.min(1.7,1+.1*n)*[.82,1,1.14,1.23][r.mode],
-   count:Math.min(3.5,1+.3*n)*(r.pen.includes(2)?1.28:1)}
+   count:([14,16].includes(r.bird)?1.2:1)*Math.min(3.5,1+.3*n)*(r.pen.includes(2)?1.28:1)}
  }
  function init(r){
   U.migrate(r);const idx=r.stage,world=idx===1,ids=idx===6?[5]:r.groups[idx-2]||[],n=r.semester;
   const s={r,route:r.route||pick([0,1,2,3,4,5,6,7],3),done:0,arcs:[],zones:[],dash2:0,mines:[],trail:[],path:[],orbs:[],t:0,idx,width:world?1440:800,height:world?900:500,p:{x:world?720:400,y:world?450:375,vx:0,vy:0},inv:1.75,fire:0,dash:0,boost:0,
-    shots:[],enemies:[],bullets:[],marks:[],items:[],fx:[],ammo:U.ammo(r),maxAmmo:U.ammo(r),heat:0,shield:r.perks[4],charge:0,
+    shots:[],enemies:[],bullets:[],marks:[],items:[],fx:[],ammo:U.ammo(r),maxAmmo:U.ammo(r),heat:0,shield:r.bird===11?0:r.perks[4],charge:0,
     ids,scale:stats(r),spawn:0,supply:3,attack:2,hazard:3,helper:0,law:"",freeze:0,msg:"",until:0,wave:0,reason:"",id:0};
   const add=(x,y,k,hp,rad,boss=-1)=>{
    const a={x,y,k,rad,id:++s.id,boss,max:Math.ceil(hp*s.scale.hp),next:1+Math.random()*1.5,phase:1,vx:0,vy:0};a.hp=a.max;s.enemies.push(a);return a
   };
   s.add=add;
+  if(r.bird===13)r.training??=Math.floor((r.breadCount||0)/10)
   ids.forEach((b,i)=>{
    const multi=ids.length>1,x=multi?(i%2?676:124):400,y=i>1?370:112
    const a=add(x,y,b===5?10:8,1,multi?54:b===5?76:69,b)
@@ -72,12 +73,12 @@ window.Term=(()=>{
  function hurt(s,cause){
   const r=s.r;if(s.inv>0||r.hp<=0||r.bird===14&&s.flock.until>s.t)return;
   if(r.bird===17&&rand(5)===0){s.inv=.65;tell(s,"CO?");return}
-  s.inv=[3.5,2.4,1.4,1][r.mode]+(s.idx===0&&r.mode<2?.55:0);
+  s.inv=[1.8,1.15,.82,.65][r.mode]+(s.idx===0&&r.mode<2?.45:0);
   if(r.bird===13&&s.guardUp){s.guardUp=false;s.inv=.85;tell(s,"Garda • blok!");return}
-  if(s.brake&&r.perks[60]){s.brake=false;tell(s,"Hamowanie odzyskowe");return}
-  if(s.shield){s.shield--;s.protect=s.t+(r.perks[35]?20:30);tell(s,"IMMUNITET");return}
+  if(r.bird!==11&&s.brake&&r.perks[60]){s.brake=false;tell(s,"Hamowanie odzyskowe");return}
+  if(r.bird!==11&&s.shield){s.shield--;s.protect=s.t+(r.perks[35]?20:30);tell(s,"IMMUNITET");return}
   s.protect=s.t+(r.perks[35]?20:30);s.inv+=.35*r.perks[35];s.slowUntil=r.perks[24]?s.t+2+2*r.perks[24]:0;
-  r.loss++;r.hp--;s.reason=cause;tell(s,"−1 ♥  "+cause);
+  s.wound=s.t+.4;r.loss++;r.hp--;s.reason=cause;tell(s,"−1 ♥  "+cause);
   if(!r.hp&&r.mode!==3){
    if(r.perks[17]&&!r.pop){r.pop=true;r.hp=1;s.inv+=r.perks[17];tell(s,"Poprawka!")}
    else if(r.perks[31]&&!r.seal){r.seal=true;r.hp=r.max;r.cash=0;tell(s,"Pieczęć Rektora")}
@@ -160,14 +161,14 @@ window.Term=(()=>{
   if(pool.length>=32)pool.shift()
   pool.push({id:a.id,x:a.x,y:a.y,t:s.t,amount,crit})
  }
- function hit(s,a,power,direct=false){
+ function hit(s,a,power,direct=false,dish=false){
   if(a.dead||a.hack>0)return;
-  if(a.guard>s.t)return;
-  if(a.boss===0&&s.enemies.some(b=>b.k===9&&!b.dead)){tell(s,"Najpierw generatory!");return}
+  if(!dish&&a.guard>s.t)return;
+  if(!dish&&a.boss===0&&s.enemies.some(b=>b.k===9&&!b.dead)){tell(s,"Najpierw generatory!");return}
   const f=s.flock
   if(direct&&f){
    if(s.r.bird===12&&s.t>=f.next)f.charge=Math.min(100,f.charge+3)
-   if(s.r.bird===11&&f.meal===2&&f.until>s.t){a.burn=s.t+1.6;a.burnPower=power*1.5}
+
   }
   if(a.marked>s.t)power*=1.35
   if(s.r.bird===20&&s.r.won.includes(a.boss))power*=1.2
@@ -177,14 +178,22 @@ window.Term=(()=>{
    const ratio=U.power(s.r)*U.rate(s.r)
    // Convert weapon units to boss HP. Strong builds keep an advantage with diminishing returns.
    power*=(a.k===10?13:9)*Math.pow(s.scale.boss,.67)/Math.pow(Math.max(1,ratio),.50)
+   if(!dish){
    // Damage compression prevents one volley erasing a phase on stacked builds.
    const elapsed=s.t-(a.damageTime||0)
    a.recent=Math.max(0,(a.recent||0)-elapsed*a.max/19)
    a.damageTime=s.t
    power/=1+Math.max(0,a.recent/a.max-.07)*20
    a.recent+=Math.min(power,a.max*.1)
+   }
    const floor=a.max*(a.phase===1?.65:.30)
-   if(a.phase<3&&a.hp-power<=floor){
+   if(dish){
+    a.phase=Math.max(a.phase,a.hp-power<=.3*a.max?3:a.hp-power<=.65*a.max?2:1)
+   }else if(a.boss===5&&s.r.bird===15&&a.phase===2&&a.hp-power<=floor&&rand(5)===0){
+    power=a.hp
+    f.yielded={x:a.x,y:a.y,end:s.t+2,name:foes[5]}
+    tell(s,"No dobrze, niech będzie trzy…")
+   }else if(a.phase<3&&a.hp-power<=floor){
     impact(s,a,a.hp-floor,crit)
     a.phase++;a.hp=floor;a.guard=s.t+.55;a.next=a.guard;s.freeze=.52;s.rage=a;s.inv=1.1
     s.bullets=[];s.marks=[];delete s.field;delete s.chargeLine
@@ -192,17 +201,11 @@ window.Term=(()=>{
     return
    }
   }
-  if(a.boss>=0&&s.r.bird===15&&a.phase===3&&!a.appeal&&a.hp-power<=a.max*.1){
-   a.appeal=true
-   if(s.r.appeal!==s.r.semester&&rand(2)){s.r.appeal=s.r.semester;power=a.hp;f.yielded={x:a.x,y:a.y,end:s.t+2,name:foes[a.boss]};tell(s,"No dobrze, niech będzie trzy…")}
-  }
   impact(s,a,Math.min(a.hp,power),crit)
   a.hp-=power;a.flash=s.t+.09;
   if(a.hp>0)return;
   a.dead=true;const r=s.r;
-  const xp=r.xp
   U.award(r,a)
-  if(r.bird===11&&f?.meal===3&&f.until>s.t)r.xp+=r.xp-xp
   flock?.kill(s,a)
   s.combo=s.comboEnd>s.t?s.combo+1:1;s.comboEnd=s.t+2
   r.bestCombo=Math.max(r.bestCombo||0,s.combo)
@@ -335,7 +338,7 @@ window.Term=(()=>{
   if(a.homework&&t>a.homework&&s.enemies.length<14){a.homework=t+6;s.add(a.x,a.y,1,8,14)}
   if(a.k===4&&t>a.next){a.next=t+3.6;a.rush=t+.47;a.dx=Math.cos(ang);a.dy=Math.sin(ang)}
   if(a.rush>t){a.x=clamp(a.x+a.dx*230*d,20,s.width-20);a.y=clamp(a.y+a.dy*230*d,60,s.height-50)}
-  if(a.k>=12){
+  if(a.k>=12&&!a.peacock){
    const v=d*(a.k===14?19:31)*s.scale.speed*(a.slow>t?.45:1)
    a.x+=v*(p.x-a.x)/dist;a.y+=v*(p.y-a.y)/dist
    if(t>a.next){
@@ -362,7 +365,7 @@ window.Term=(()=>{
   const {p,r,t}=s,u=r.perks,power=U.power(r)
   s.moving=mx||my?Math.min(4,(s.moving||0)+dt):0
   if(!firing||u[37])s.temp=Math.max(0,(s.temp||0)-dt*((firing?0:30)+u[37]*(u[3]?9:5)))
-  if(u[4]&&s.shield<u[4]&&t>=(s.protect||(u[35]?20:30))){s.shield++;s.protect=t+(u[35]?20:30)}
+  if(r.bird!==11&&u[4]&&s.shield<u[4]&&t>=(s.protect||(u[35]?20:30))){s.shield++;s.protect=t+(u[35]?20:30)}
   if(u[30]&&!s.task&&t>=(s.homework||20)){
    s.task={x:clamp(p.x+(p.x<400?164:-164),45,s.width-45),y:clamp(p.y+70,90,s.height-75),end:t+6}
    s.homework=t+20;tell(s,"Złap zadanie B2!")
@@ -485,16 +488,16 @@ window.Term=(()=>{
    }
    return z.end>t
   })
-  if(u[60]&&(mx||my)){
+  if(r.bird!==11&&u[60]&&(mx||my)){
    if(t>=(s.turnAt||0)&&mx*s.prevX+my*s.prevY<-.55){
     s.turnAt=t+.35;s.turns=(s.turns||0)+1
     if(s.turns>=6-u[60]){s.brake=true;s.turns=0}
    }
    s.prevX=mx;s.prevY=my
   }
-  s.cage=u[59]&&t%12<1+u[59]
+  s.cage=r.bird!==11&&u[59]&&t%12<1+u[59]
   if(s.cage)for(const b of s.bullets)if(D(p,b)<70)b.life=0
-  if(u[56]&&t>=(s.breaker||0)&&s.bullets.some(b=>b.life>0&&D(p,b)<78)){
+  if(r.bird!==11&&u[56]&&t>=(s.breaker||0)&&s.bullets.some(b=>b.life>0&&D(p,b)<78)){
    s.breaker=t+23-3*u[56]
    for(const b of s.bullets)if(D(p,b)<185)b.life=0
    s.fx.push({x:p.x,y:p.y,end:t+.32,rad:185})
@@ -563,7 +566,15 @@ window.Term=(()=>{
   k.dash=false;
   mx*=k.throttle??1;my*=k.throttle??1;
   const blend=Math.min(1,dt*(r.risks.includes(0)?4:curse(0)?6:24));
-  p.vx+=(mx*speed-p.vx)*blend;p.vy+=(my*speed-p.vy)*blend
+  if(r.bird===14&&s.flock.until>t){
+   const v=Math.hypot(p.vx,p.vy),turn=Math.abs(p.vx*my-p.vy*mx)/(v||1)
+   const acc=dt*speed*(2.2+turn*3.4)
+   p.vx+=mx*acc;p.vy+=my*acc
+   const scale=Math.min(1,speed*(1.15+.34*turn)/(Math.hypot(p.vx,p.vy)||1))
+   p.vx*=scale;p.vy*=scale
+   if(p.x<=24+s.border&&p.vx<0||p.x>=s.width-24-s.border&&p.vx>0)p.vx*=-.65
+   if(p.y<=59+s.border&&p.vy<0||p.y>=s.height-51-s.border&&p.vy>0)p.vy*=-.65
+  }else{p.vx+=(mx*speed-p.vx)*blend;p.vy+=(my*speed-p.vy)*blend}
   const dx=400-p.x,dy=250-p.y,dist=Math.hypot(dx,dy)||1;
   let force=ask&&ask.phase>1?39*Math.max(0,1-dist/165):0;
   if(cycle===1)force-=76;if(cycle===3)force+=93;
@@ -595,7 +606,7 @@ window.Term=(()=>{
    s.supply=t+4;
    if(r.bird===13||!infinite||u[21]||hasBread(u))s.items.push({x:clamp(p.x+rand(410)-205,55,s.width-55),y:clamp(p.y+rand(350)-175,85,s.height-70),life:13,k:"bread"});
    if(u[27]||gag&&s.fireForm)s.items.push({x:clamp(p.x+rand(410)-205,55,s.width-55),y:clamp(p.y+rand(350)-175,85,s.height-70),life:10,k:"ice"});
-   if((!r.pen.includes(7)||rand(2))&&(rand(r.mode>1?8:4)===0||r.mode<2&&(Math.floor(t/4)%(r.mode===0?2:4)===0)))s.items.push({x:clamp(p.x+25,40,s.width-40),y:p.y,life:8,k:"heart"});
+   if((!r.pen.includes(7)||rand(2))&&(rand(r.mode>1?8:4)===0||r.mode<2&&(Math.floor(t/4)%(r.mode===0?2:4)===0)))s.items.push({x:p.x+(p.x<s.width/2?125:-125),y:clamp(p.y+rand(161)-80,80,s.height-70),life:8,k:"heart"});
    if(n>=5)s.items.push({x:80+rand(640),y:100+rand(310),life:9,k:"fake"})
   }
   if(r.bird===10)s.items=s.items.filter(a=>a.k!=="bread"&&a.k!=="crumb")
@@ -727,6 +738,7 @@ window.Term=(()=>{
   s.fx=s.fx.filter(a=>a.end>t);
   s.shots=s.shots.filter(b=>b.life>0);
   for(const b of s.bullets){
+   const prevX=b.x,prevY=b.y
    b.life-=d;b.time+=d;
    if((b.k==="rakieta"&&b.time<1.6)||b.k==="McSoul"){
     const ang=Math.atan2(p.y-b.y,p.x-b.x),v=Math.hypot(b.vx,b.vy);b.vx=Math.cos(ang)*v;b.vy=Math.sin(ang)*v
@@ -738,7 +750,9 @@ window.Term=(()=>{
    if(b.k==="pole"){let a=d*1.1;[b.vx,b.vy]=[b.vx*Math.cos(a)-b.vy*Math.sin(a),b.vx*Math.sin(a)+b.vy*Math.cos(a)]}
    const move=d*(u[61]&&r.hp===1&&D(p,b)<178?.8-.2*u[61]:1)
    b.x+=b.vx*move+(b.k==="sin"?Math.sin(t*12)*move*194:0);b.y+=b.vy*move;
-   if(b.life>0&&D(p,b)<(b.k==="tornado"?34:16)+(r.risks.includes(4)?6:0)){hurt(s,b.k);b.life=0}
+   const sx=b.x-prevX,sy=b.y-prevY
+   const uHit=clamp(((p.x-prevX)*sx+(p.y-prevY)*sy)/(sx*sx+sy*sy||1),0,1)
+   if(b.life>0&&Math.hypot(p.x-prevX-uHit*sx,p.y-prevY-uHit*sy)<(b.k==="tornado"?36:20)+(r.risks.includes(4)?6:0)){hurt(s,b.k);b.life=0}
   }
   s.bullets=s.bullets.filter(b=>b.life>0);
   for(const a of s.marks)if(t>=a.start&&t<=a.start+a.live&&Math.abs(p.x-a.x)<a.w/2&&Math.abs(p.y-a.y)<a.h/2)hurt(s,a.k);
@@ -747,6 +761,7 @@ window.Term=(()=>{
   if(!r.hp)return "death";
   if(s.finale)return;
   if(idx===0&&t>=duration[0]||idx===1&&s.complete||s.ids.length&&!s.enemies.some(a=>a.boss>=0)||idx===5&&t>=60)return "pass"
+  if(r.bird===13&&Math.floor((r.breadCount||0)/10)>(r.training||0)){r.training=(r.training||0)+1;return "level"}
   if(!s.ids.length&&U.due(r)){U.level(r);return "level"}
  }
  return {hit,available,canFire,costs,weapons,descriptions,foes,colors,attacks,forms,curses,classes,stages,duration,form,fresh,plan,pick,stats,init,step,credit,give,risk,cards,risks,clamp}

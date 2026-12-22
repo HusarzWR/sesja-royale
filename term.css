@@ -93,3 +93,12 @@ dialog.term{width:min(96vw,920px);max-width:98vw;max-height:96dvh;overflow:auto;
 .term .tier2{--rarity:#ca86ff}
 .term .tier3{--rarity:#ff9a37}
 .term .termRow{margin:5px auto;background:#11161e;font-size:14px}
+.term .termKeys .dishKey{color:#fff3ca;border:2px solid #ffbc54;background:linear-gradient(#b64f1a,#712409);font-weight:900}
+@media(pointer:coarse) and (orientation:landscape){
+ .term .termKeys:has(.dishKey){gap:1dvh}
+ .term .termKeys:has(.dishKey) button{max-height:14dvh}
+}
+@media(pointer:coarse) and (orientation:portrait){
+ .term .termKeys:has(.dishKey){gap:4px}
+ .term .termKeys:has(.dishKey) button{max-height:10dvh}
+}

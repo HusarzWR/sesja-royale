@@ -43,7 +43,7 @@ for(let i=0;i<15;i++)T.hit(cz,cz.add(100,100,1,1,10),200)
 step(cz);assert(cz.flock.free)
 const post=fresh(9);step(post,key);assert(post.flock.parcel)
 const organ=fresh(10);organ.t=12;step(organ);assert.equal(organ.flock.waves,2)
-const chef=fresh(11);chef.flock.prizes=Array.from({length:5},()=>({...chef.p,kind:"🥕",end:10}));step(chef);assert(chef.flock.until>10)
+const chef=fresh(11);chef.flock.prizes=Array.from({length:5},()=>({...chef.p,kind:"🥕",end:10}));step(chef);assert.equal(chef.r.pantry,5)
 const music=fresh(12);music.flock.charge=100;step(music);assert.equal(music.flock.rate,1.6)
 const kiwi=fresh(13)
 assert.equal(kiwi.r.max,6)
@@ -115,10 +115,10 @@ assert.equal(courier.r.cash,45)
 assert.equal(U.price(courier.r,1),2*U.price(fresh(0).r,1))
 const soul=fresh(10)
 soul.ammo=0;soul.items.push({...soul.p,k:"bread",life:1})
-for(let i=0;i<8;i++)T.hit(soul,soul.add(300,170,1,1,12),100)
+for(let i=0;i<30;i++)T.hit(soul,soul.add(300,170,1,1,12),100)
 step(soul,key);assert(!soul.r.breadCount);assert(soul.ammo>0&&soul.flock.until>3)
 const cook=fresh(11),initial=cook.r.max
-cook.r.ingredients=19;cook.flock.prizes=[{...cook.p,kind:"🥕",end:4}]
+cook.r.ingredients=24;cook.flock.prizes=[{...cook.p,kind:"🥕",end:4}]
 step(cook);assert.equal(cook.r.max,initial+1);assert(cook.flock.speed>1)
 assert(music.enemies.some(e=>e.fan));step(music);assert(music.flock.rate>1.6)
 const tank=fresh(13),base=[U.range,U.power,U.rate].map(fn=>fn(tank.r))
@@ -130,9 +130,9 @@ puff.inv=0;puff.items.push({...puff.p,k:"fake",life:1});step(puff);assert.equal(
 assert(puff.zones.some(z=>z.power>=9))
 const star=fresh(15),fan=star.add(422,375,1,200,12)
 step(star,key);assert(fan.friend>4)
-const boss=star.add(500,120,8,900,60,2)
-boss.phase=3;boss.hp=1
-const random=Math.random;Math.random=()=>.95;T.hit(star,boss,20);Math.random=random
+const boss=star.add(500,120,10,900,60,5)
+boss.phase=2;boss.hp=1
+const random=Math.random;Math.random=()=>.19;T.hit(star,boss,20);Math.random=random
 assert(star.flock.yielded);window.drawTerm(ctx,star,{})
 const tv=fresh(16)
 tv.flock.next=50
@@ -155,3 +155,62 @@ for(let i=0;i<6;i++)T.hit(lift,Object.assign(lift.add(300,120,8,10,20,2),{phase:
 assert.equal(lift.r.won.length,1);assert.equal(lift.r.bosses,6)
 assert.equal(U.dash(lift.r),cd-.5);assert(U.speed(lift.r)>pace)
 console.log("7.5 • delivery, souls, meals, crowd, training, turbo, charm, surrender, radio, masks, rides OK")
+
+// 7.6 • test threshold values and campaign-only rewards.
+assert.equal(U.birds[15][0],"Szpaczka")
+assert.equal(U.birds[17][0],"Głuptak")
+for(const [id,roll] of [[5,.2],[1,0],[4,0]]){
+ const bird=fresh(15),a=bird.add(300,200,id===5?10:8,100,30,id)
+ a.phase=2;a.hp=.32*a.max
+ Math.random=()=>roll;T.hit(bird,a,1e4);Math.random=random
+ assert.equal(a.phase,3);assert(!bird.flock.yielded)
+}
+const timed=fresh(9);step(timed)
+Object.assign(timed.p,timed.flock.job);step(timed)
+timed.t+=5;timed.r.seconds+=5;step(timed)
+assert(!timed.flock.job);assert.equal(timed.r.cash,0)
+timed.r.seconds+=11.9;step(timed);assert(!timed.flock.job)
+timed.r.seconds+=.2;step(timed);assert(timed.flock.job)
+timed.r.apple=true;window.drawTerm(ctx,timed,{})
+const singer=fresh(10);singer.r.chord=29;step(singer,key);assert(!singer.flock.until)
+const roast=T.fresh(0,1,{},11);roast.stage=6;roast.pantry=40;roast.perks[4]=1
+const pot=T.init(roast),teacher=pot.enemies[0],stray=pot.add(400,330,1,100,10)
+assert(!pot.shield);step(pot,{dish:true})
+assert.equal(pot.flock.carrot.id,teacher.id)
+for(let i=0;i<65&&!teacher.dead;i++)step(pot)
+assert(teacher.dead&&pot.t<5);assert.equal(stray.hp,stray.max)
+const quiz=fresh(13);quiz.r.seconds=20;step(quiz)
+const tile=quiz.flock.tiles.find(a=>a.value===quiz.r.exam.value)
+quiz.p.x=tile.x;quiz.p.y=tile.y
+for(let i=0;i<42;i++)step(quiz)
+assert(!quiz.r.exam);assert.equal(quiz.r.max,6)
+quiz.r.seconds=quiz.r.nextExam;step(quiz);quiz.r.seconds+=25;step(quiz)
+assert.equal(quiz.r.max,4);assert.equal(quiz.r.hp,4)
+quiz.r.seconds+=1;step(quiz)
+const bad=quiz.flock.tiles.find(a=>a.value!==quiz.r.exam.value)
+quiz.p.x=bad.x;quiz.p.y=bad.y
+for(let i=0;i<42;i++)step(quiz)
+assert.equal(quiz.r.max,2)
+quiz.r.seconds+=20;step(quiz);quiz.r.seconds+=26;step(quiz)
+assert.equal(quiz.r.max,1);assert.equal(quiz.r.hp,1)
+quiz.r.xp=1e5;assert(!U.due(quiz.r))
+const drift=fresh(14);drift.p.vx=175;drift.flock.until=4;step(drift)
+assert.equal(drift.p.vx,175);step(drift,{y:1});assert(drift.p.vy>0)
+for(const id of [14,16])assert.equal(fresh(id).scale.count,fresh(0).scale.count*1.2)
+const pool=fresh(19);pool.flock.soot=[{...pool.p,end:12}]
+Math.random=()=>.19;step(pool,key);Math.random=random
+const peacock=pool.enemies.find(a=>a.peacock);assert(peacock)
+pool.p.x=85;pool.t=2;step(pool);assert(pool.bullets.some(b=>b.k.startsWith("pióro")))
+window.drawTerm(ctx,pool,{})
+T.hit(pool,peacock,1e6);assert(pool.r.peacock);assert(pool.flock.allyBird)
+pool.t+=1;pool.add(600,150,1,100,15);step(pool);assert(pool.flock.feathers.length)
+const cab=fresh(21);step(cab);cab.p.x=cab.flock.car.x;cab.p.y=cab.flock.car.y;step(cab)
+assert(cab.flock.free);cab.t+=5;cab.r.seconds+=5;step(cab,key)
+assert(!cab.flock.car&&!cab.flock.free);cab.r.seconds+=25;step(cab);assert(cab.flock.car)
+const stationary=fresh(0);stationary.inv=0
+for(let i=0;i<350&&stationary.r.hp;i++){
+ stationary.bullets.push({...stationary.p,x:stationary.p.x-40,vx:8000,vy:0,life:1,time:0,k:"test"})
+ step(stationary)
+}
+assert.equal(stationary.r.hp,0)
+console.log("7.6 • surrender, timers, dish, quiz, drift, peacock, cooldown and collisions OK")
