@@ -19,7 +19,7 @@ window.Study=(()=>{
  const mass=r=>(r.breadCount||0)
  const guardDelay=r=>10/(1+.012*mass(r))
  const knockback=r=>.65*mass(r)
- const range=r=>r.bird===13?(96+mass(r)+5*gain(r.perks[9]))*(r.semester>=4?.5:1):[820,730,620,740,133,440,650,330,420,210,710,620][style(r)]??[730,700,360,330,186,680][r.weapon]
+ const range=r=>r.bird===13?(r.semester>=4?50:96+mass(r)+5*gain(r.perks[9])):[820,730,620,740,133,440,650,330,420,210,710,620][style(r)]??[730,700,360,330,186,680][r.weapon]
  const interval=r=>r.bird===13?[.25,.78,.47,.54,.33,.41][r.weapon]*(r.spec===0?1.22:1):[.66,.15,.38,1.8,.66,.62,.56,.73,.11,.26,.14,.56][style(r)]??[.18,1.13,.62,.61,.13,.44][r.weapon]
  const multiplier=r=>[4.5,.9,.42,1.4,.65,1.18,.88,.94,1.05,.72,.26,.67][style(r)]??1
  const rows=[
@@ -184,8 +184,7 @@ window.Study=(()=>{
  const gain=n=>[0,1,1.9,2.7,3.4,4,4.5,5,5.5][n]||0
  // Permanent training is a snapshot for one flight, independent of card slots.
  const bonus=(r,i)=>1+.05*(r.trainingStats?.[i]||0)
- const recipe=(r,i)=>r.bird===11&&!!r.recipes?.includes(i)
- const reload=r=>(recipe(r,1)?.5:1)*(2.4-.4*r.perks[39])*.95**(r.trainingStats?.[2]||0)
+ const reload=r=>(2.4-.4*r.perks[39])*.95**(r.trainingStats?.[2]||0)
  const ammo=r=>Math.round(bonus(r,3)*(36+15*gain(r.perks[5])+(r.bird===13?mass(r):0))*(r.pen.includes(9)?.8:1))
  const birds=[
   ["Zięba-Zaręba","Domyślna • bez specjalnej mocy i bez kar","#c27239","#ffe5a0"],
@@ -197,25 +196,25 @@ window.Study=(()=>{
   ["Feniks","Raz na lot odradza się z 1 ♥","#f63b21","#ffbf36"],
   ["Zięba archiwalna","Precyzja • 12% szansy na krytyk","#ce6332","#ffe9bb"],
   ["pieKaczka","Unik liczy się jako chleb. Co 50 bochenków +1 maks. ♥.","#148670","#ffc562","Władca glutenu","Świeżutkie!","Wyczerpano wydziałowe rezerwy mąki."],
-  ["Czajka","Po 4 s bezruchu w walce spisujesz z neta. Ruch daje premię obrażeń na 10 s. Pełny pasek daje +1 maks. ♥. Seria 15 eliminacji daje ∞ amunicji na 4 s.","#146244","#b1ff5b","Challenger","Jeszcze jeden mecz i idę się uczyć.","Nieobecność na egzaminie. Trwał mecz rankingowy."],
+  ["Czajka","Po 1,5 s bezruchu w walce spisujesz z neta. Ruch daje premię obrażeń na 10 s. Pełny pasek daje +1 maks. ♥. Seria 15 eliminacji daje ∞ amunicji na 4 s.","#146244","#b1ff5b","Challenger","Jeszcze jeden mecz i idę się uczyć.","Nieobecność na egzaminie. Trwał mecz rankingowy."],
   ["iGołąb Pro Max","Dostarczaj paczki w 5 s za 45 ECTS. Sklep ×2. Kupuj zapasowe życia i Apple Pet.","#375493","#d4e9ff","Ultra 1 TB","Próba doręczenia nie powiodła się.","Decyzję o skreśleniu awizowano dwukrotnie."],
-  ["Organiczny Wróbel","Po 2,5 s bezruchu organy uzupełniają amunicję i spowalniają wrogów oraz pociski. Unik po 30 duszach uruchamia Requiem.","#91553b","#90ffe2","Organista dusz","Muszę już wyjeżdżać, bo jutro mam na ósmą.","Pociąg do wiedzy odjechał z innego peronu."],
-  ["Kura Burzowa","Danie (E) przebija tarcze. Co 25 składników +1 maks. ♥. Zaręba odblokowuje przepisy. Podziel się z ptakiem z Ełku. Bez tarcz.","#da5830","#ffd461","Szefowa burzy","Ile porcji na ten semestr?","Zamiast sprawozdania oddano przepis na lasagne."],
-  ["Dzięcioł Heavy Metal","Każdy koncert daje +5% obrażeń do końca lotu i uzupełnia amunicję. Od IV semestru 25% szans na bis.","#454059","#ff4170","Władca przesteru","Raz, dwa, trzy, cztery!","Przekroczono limit hałasu na egzaminie pisemnym."],
-  ["Kiwiceps","Od IV semestru połowa zasięgu. Każdy chleb wzmacnia pięści, tempo, zasięg, odrzut, zapas, gardę i unik bez limitu. Bez kart i XP. Zadanie trwa 50 s, przerwa 30 s. Dobra odpowiedź +1 maks. ♥, błąd lub brak −2. Unik daje krytyk.","#96522b","#e7ae68","Absolutna masa","Jeszcze jedno powtórzenie!","Frekwencja 100%. Niestety na siłowni."],
+  ["Organiczny Wróbel","Po 2 s bezruchu organy uzupełniają amunicję i spowalniają wrogów oraz pociski. Unik po 30 duszach uruchamia Requiem.","#91553b","#90ffe2","Organista dusz","Muszę już wyjeżdżać, bo jutro mam na ósmą.","Pociąg do wiedzy odjechał z innego peronu."],
+  ["Kura Burzowa","Co 5 marchewek burza na 6 s. Pioruny, podwójne tempo i darmowe strzały. Przy bossie pomaga ptak z Ełku. Bez tarcz.","#da5830","#ffd461","Szefowa burzy","Ile porcji na ten semestr?","Zamiast sprawozdania oddano przepis na lasagne."],
+  ["Dzięcioł Heavy Metal","Coraz silniejsza publiczność. Solo daje +60% szybkości i obrażeń, po koncercie ECTS i stałe +5% mocy. Od IV semestru 25% na bis.","#454059","#ff4170","Władca przesteru","Raz, dwa, trzy, cztery!","Przekroczono limit hałasu na egzaminie pisemnym."],
+  ["Kiwiceps","Od IV semestru stały zasięg 50 px. Każdy chleb wzmacnia pięści, tempo, zasięg, odrzut, zapas, gardę i unik bez limitu. Bez kart i XP. Zadanie trwa 50 s, przerwa 30 s. Dobra odpowiedź +1 maks. ♥, błąd lub brak −2. Unik daje krytyk.","#96522b","#e7ae68","Absolutna masa","Jeszcze jedno powtórzenie!","Frekwencja 100%. Niestety na siłowni."],
   ["Maskonur TDI","Driftuj w turbo przez 7 s. +20% wrogów. Spaliny parzą. Każdy Zaręba podkręca silnik. Ryby dają premie.","#223444","#ff8036","Władca fiordów","Na zimnym też można!","Zamontowano turbinę w maszynie do filetowania."],
   ["Szpaczka","Unik oczarowuje trafionych. Zaręba ma 20% szans na kapitulację przed III fazą. Manicure i tablet dają premie.","#ce4988","#ffc4ed","Królowa zaliczeń","To aplikacja edukacyjna!","847 poziomów. Ani jednego w sylabusie."],
-  ["Kruk Narrator","Uniki stawiają matrioszki. Otocz cel czterema, by razić go przez 6 s. Odnowienie 12 s. Echo co 5 ataków. +20% wrogów.","#453d75","#dfbc69","Głos matrioszki","W Rosji to egzamin zdaje ciebie.","Komisja znalazła w indeksie drugi, mniejszy indeks."],
-  ["Głuptak","Bliskie uniki i trafienia wywołują anomalie. 20% szans na zignorowanie ciosu. Co 2005 XP pełne zapasy, fala i +5% obrażeń.","#8e624e","#91e1ff","Paradoks czasu","A my dzisiaj mamy zajęcia?","Na pytanie o rok studiów padła odpowiedź 2005."],
-  ["Prof. Orzeł","Zbieraj części. Projektuj maszyny przed etapem, rozstawiaj unikiem. Co semestr wybierz aktualizację. Cztery karty do wyboru przy awansie.","#39465b","#ffd762","Architekt sesji","Dobra, sprawdźmy, czy działa.","Po weryfikacji przeniesiono do kadry naukowej."],
+  ["Kruk Narrator","Uniki stawiają matrioszki. Otocz cel czterema, by razić go przez 6 s. 3 s postoju wewnątrz daje +1 maks. ♥. Odnowienie 12 s, −0,2 s za eliminację. Echo co 5 ataków. +20% wrogów.","#453d75","#dfbc69","Głos matrioszki","W Rosji to egzamin zdaje ciebie.","Komisja znalazła w indeksie drugi, mniejszy indeks."],
+  ["Głuptak","Unik tworzy dwie strzelające kopie na 3 s. Co druga ucieczka wywołuje anomalię. 20% szans na zignorowanie ciosu. Co 2005 XP pełne zapasy, fala i +5% obrażeń.","#8e624e","#91e1ff","Paradoks czasu","A my dzisiaj mamy zajęcia?","Na pytanie o rok studiów padła odpowiedź 2005."],
+  ["Prof. Orzeł","Zbieraj części. Buduj także kopie maszyn, rozstawiaj unikiem. Co semestr wybierz aktualizację. Cztery karty do wyboru przy awansie.","#39465b","#ffd762","Architekt sesji","Dobra, sprawdźmy, czy działa.","Po weryfikacji przeniesiono do kadry naukowej."],
   ["Gołąb Chlorowy","Nurkuj w kałużach. Pierwszy paw pomaga w walce, każdy kolejny daje +1 maks. ♥. Przy śmiertelnym trafieniu paw oddaje życie i odnawia całe HP. Na Doktoracie nie wskrzesza.","#427bb0","#70ffff","Mistrz czystej wody","Kto tu wpuścił kominiarza na basen?","Zalano kotłownię podczas próby mycia kampusu."],
-  ["Gawron Naśladowca","Zaręba daje +3 maks. ♥ i +5 pkt proc. krytyka. Maski pokonanych bossów. Wiry Skibki kasują pociski obu stron i przyspieszają. Miecze Zaręby zatrzymują wrogów.","#335064","#88f5cb","Rada wydziału","Dziś ja prowadzę zajęcia.","Nieobecność na ćwiczeniach. Prowadzenie 147 godzin wykładów."],
+  ["Gawron Naśladowca","Zaręba daje +3 maks. ♥ i +5 pkt proc. krytyka. Maski co 15–7 s. Unik przyspiesza zmianę. Wiry Skibki kasują pociski obu stron i przyspieszają. Miecze Zaręby zatrzymują wrogów.","#335064","#88f5cb","Rada wydziału","Dziś ja prowadzę zajęcia.","Nieobecność na ćwiczeniach. Prowadzenie 147 godzin wykładów."],
   ["Pomurnik Autostopowicz","Unik rzuca linę. Podwózka 5 s z ∞ amunicji, potem 25 s przerwy. Każdy boss daje +5% prędkości i siły liny. Po 6 unik krótszy o 0,5 s.","#703241","#ff7250","Zdobywca szczytów","Dokąd jedziemy?","Ostatni kontakt ze stacji benzynowej na Kaukazie."]
  ]
  const roster=[0,...birds.map((_,i)=>i).slice(8),7]
  const crit=r=>r.bird===6?.12:.05+.05*(r.ravenWins||0)
  const speed=r=>(r.bird===13?.9:r.bird===21?.85+.05*r.bosses:1)*(r.bird===3?.82:1)*220*(1+.12*gain(r.perks[1]))*(r.perks[28]?(r.perks[18]?.92:.75):1)*(r.risks.includes(1)?1.7:1)*(r.pen.includes(8)?.90:1)
- const rate=r=>(recipe(r,3)?1.35:1)*bonus(r,1)*(r.bird===11?.8:r.bird===13?.83+.018*mass(r):1)*(1+.20*r.perks[3]+(r.perks[41]?.25+.1*r.perks[41]:0))*(r.perks[42]?1.75+.25*r.perks[42]:1)
+ const rate=r=>bonus(r,1)*(r.bird===13?.83+.018*mass(r):1)*(1+.20*r.perks[3]+(r.perks[41]?.25+.1*r.perks[41]:0))*(r.perks[42]?1.75+.25*r.perks[42]:1)
  const power=r=>bonus(r,0)*(r.bird===13?.65+.045*mass(r):1)*(r.bird===1?1.30:r.bird===4?Math.min(1.45,.85+.1*(r.semester-1)):1)*(r.perks[42]?.85:1)*(1+.30*r.perks[0])*(1+.22*(r.level-1))*(r.perks[30]?2:1)*(r.risks.includes(2)?.75:1)*(r.risks.includes(0)?2:1)*(r.risks.includes(3)?.8:1)*(r.hp===1?1+.35*r.perks[38]:1)*(evolved(r)?1.35:1)
  const dash=r=>r.bird===13?3/(1+.009*mass(r)):Math.max(.45,3-(r.bird===21&&r.bosses>=6?.5:0)-.4*gain(r.perks[8])-(r.perks[1]&&r.perks[8]?.3:0)+(r.pen.includes(4)?1:0))
  function migrate(r){
@@ -269,6 +268,5 @@ window.Study=(()=>{
  const prices=[[8,10,12,15,18,21,25],[15,20,25,30,36,43,50],[30,40,50,60,73,86,100],[55,70,90,110,130,155,180],[100,130,165,200,240,285,330],[60,80,100,120,145,170,200],[5,8,11,15,18,22,25]]
  const price=(r,k)=>Math.ceil((r.bird===9?2:1)*prices[k][Math.min(6,r.semester-1)]*(1+Math.max(0,r.semester-7)*.07)*(r.pen.includes(0)?1.25:1))
  const machines=["Wieżyczka","Cewka Tesli","Generator ochronny","Reaktor","Dron","Akcelerator"]
- const cookbook=["Marchewka +60% obrażeń","Rezerwa amunicji 2× szybciej","Serce co 15 składników","Szybkostrzelność +35%","Termomix • składnik co 4 s"]
- return {machines,cookbook,gainXP,recipe,guardDelay,knockback,bonus,reload,effect,gloves,stances,punch,roster,birds,crit,paths,style,cost,range,interval,multiplier,active,rows,labels,penalties,needs,names,tier,limit,max,owned,replace,evolved,eligible,draw,upgrade,remove,gain,ammo,speed,rate,power,dash,migrate,money,award,due,level,price}
+ return {machines,gainXP,guardDelay,knockback,bonus,reload,effect,gloves,stances,punch,roster,birds,crit,paths,style,cost,range,interval,multiplier,active,rows,labels,penalties,needs,names,tier,limit,max,owned,replace,evolved,eligible,draw,upgrade,remove,gain,ammo,speed,rate,power,dash,migrate,money,award,due,level,price}
 })()

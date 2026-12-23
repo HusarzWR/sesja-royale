@@ -289,18 +289,14 @@ window.drawTerm=(c,s,imgs)=>{
  const f=s.flock
  if(f){
   const icon=(v,a)=>{dot(a.x,a.y,16,N);text(v,a.x,a.y+7,20,Y)}
-  if(f.carrot){
-   const b=f.carrot
-   c.save();c.translate(b.x,b.y);c.rotate(b.angle)
-   for(let j=-1;j<=1;j++)line(-23,0,-42,14*j,"#7afa65",7)
-   c.fillStyle="#ff831f";c.beginPath();c.moveTo(38,0);c.lineTo(-23,-14);c.lineTo(-23,14);c.fill()
-   for(let i=0;i<4;i++)line(i*10-19,-8+i*2,i*10-16,3,"#ffd954",3)
-   c.restore()
-  }
-  if(f.blast?.end>t){
-   const a=f.blast,g=1-(a.end-t)/.55
-   dot(a.x,a.y,180*g,"#ffa82144");dot(a.x,a.y,180*g,Y,5)
-   for(let j=0;j<14;j++)text("🥕",a.x+180*g*Math.cos(j*2.4),a.y+180*g*Math.sin(j*2.4),20)
+  if(r.stormLeft>0){
+   const angle=t*3
+   for(let j=0;j<5;j++)text("🥕",p.x+50*Math.cos(angle+j*1.257),p.y+35*Math.sin(angle+j*1.257),17)
+   if(f.blast?.end>t){
+    const a=f.blast,g=T.clamp(1-(a.end-t)/.35,0,1)
+    dot(a.x,a.y,70*g,"#ffa82144");dot(a.x,a.y,70*g,Y,3)
+    A.arc(c,a.x-50,a.y-260,a.x,a.y,t)
+   }
   }
   for(const a of f.prizes)icon(a.kind,a)
   if(f.lada)icon("🚗",f.lada)
@@ -353,8 +349,8 @@ window.drawTerm=(c,s,imgs)=>{
    apple(p.x-40,p.y-36+5*Math.sin(t*4),.84)
    if(f.appleShot)apple(f.appleShot.x,f.appleShot.y,3)
   }
-  if(f.guest||f.helper){
-   const x=f.helper?p.x-60:f.guest.x,y=f.helper?p.y-48:f.guest.y
+  if(f.helper){
+   const x=p.x-60,y=p.y-48
    c.save();c.translate(x,y);A.bird(c,0,t,1);c.restore()
    text("Ełcka charytatywność",x,y-32,14,M)
   }
@@ -367,11 +363,11 @@ window.drawTerm=(c,s,imgs)=>{
     if(b)line(a.x,a.y,b.x,b.y,M,3+Math.sin(22*t))
    }
    icon(["🎯","⚡","🛡","🔋","🛰","⏩"][a.i],a)
-   text("×"+r.projects[a.i],a.x,a.y+28,13,Y)
+   text("Lv "+r.projects[a.i],a.x,a.y+28,13,Y)
   }
   if(f.dive)for(let i=0;i<3;i++)dot(p.x+i*8-10,p.y-22-12*Math.sin(t*7+i),3+i,"#82eaff",1)
-  if(r.bird===17&&f.glitch===3&&t<f.until)for(const d of [-1,0,1]){
-   c.save();c.globalAlpha=.5;c.translate(p.x+62*d,p.y+45);A.bird(c,17,t);c.restore()
+  if(r.bird===17&&f.twins>t)for(const d of [-1,0,1]){
+   c.save();c.globalAlpha=.5;c.translate(p.x+50*d,p.y+25);A.bird(c,17,t);c.restore()
   }
   if(r.bird===15){
    dot(p.x,p.y,25,["#ff4a40","#ff88ee","#74caff","#be84ff","#ffdb76","#393740"][f.color],2)

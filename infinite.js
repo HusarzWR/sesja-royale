@@ -52,7 +52,7 @@ window.Infinite=(()=>{
   window.addEventListener("resize",screenChanged)
   let auto=mobile;
   const pressed=new Set(),control={x:0,y:0,fire:false,dash:false},touch=new Map();
-  function reset(){pressed.clear();touch.clear();Object.assign(control,{target:null,aim:null,fire:false,dash:false,dish:false,share:false,holding:false,x:0,y:0})}
+  function reset(){pressed.clear();touch.clear();Object.assign(control,{target:null,aim:null,fire:false,dash:false,dish:false,holding:false,x:0,y:0})}
   function stop(){active=false;clearGesture();clearGesture=()=>{};fullButton=null;cancelAnimationFrame(raf);reset()}
   function save(){
    if(!state)return;
@@ -90,8 +90,7 @@ window.Infinite=(()=>{
    const code=e.code;
    if(["Space","ArrowLeft","ArrowRight","ArrowUp","ArrowDown","ShiftLeft","ShiftRight","KeyP","KeyW","KeyS","KeyD","KeyA"].includes(code))e.preventDefault();
    if(code==="KeyP"&&!e.repeat)return pause();
-   if(code==="KeyF"&&r.bird===11&&!e.repeat)control.share=true
-   if(code==="KeyE"&&(r.bird===11||r.pet)&&!e.repeat)control.dish=true
+   if(code==="KeyE"&&r.pet&&!e.repeat)control.dish=true
    if(code.startsWith("Shift")&&!e.repeat)control.dash=true;
    pressed.add(code)
   }
@@ -141,7 +140,7 @@ window.Infinite=(()=>{
   function guide(){
    page("<h2>Zasady lotu</h2><p>WASD lub strzałki poruszają ptakiem. Przytrzymaj spację, aby strzelać do najbliższego celu. Przytrzymanie myszy na planszy pozwala celować ręcznie. Shift wykonuje unik, P wstrzymuje lot.</p><p>Na telefonie dotknij lewej połowy ekranu i przeciągnij kciuk. Joystick podąża za palcem i znika po puszczeniu. Obróć telefon poziomo, aby powiększyć arenę. Jeśli przeglądarka pozwala, przyciskiem ⛶ ukryjesz jej paski. Im większe wychylenie, tym szybszy lot. Auto strzela do najbliższego celu. Dotknij Auto, by przejść na ręczny ogień, i przytrzymaj Ogień, by strzelać. Po wyczerpaniu amunicji po maksymalnie 2,4 s dostaniesz 6 jednostek rezerwy. Zbieraj 🍞 na amunicję (+15), 💚 na leczenie i 🧊 w kotłowni. Unikaj czerwonych pól i fałszywych 🥐.</p><p>Broń, karty, przedmioty i ECTS przechodzą na następny semestr. Utrata ostatniego życia kończy lot, chyba że przysługuje Ci poprawka. Każdy ptak zyskuje +20% obrażeń za każdy ukończony semestr. Premia rośnie do +80% w V semestrze i zeruje się w nowej kampanii. Pokonaj Zarębę na końcu V semestru, aby zdobyć złotą ramkę.</p>");
    main.append("Poza Kiwicepsem każdy ptak ma własny rozwój na tym urządzeniu. Zakończony lot daje 1 punkt plus 1 za każdy zdany semestr. Rozdaj punkty przy wyborze broni. Po zwycięstwie możesz przenieść broń i karty do nowej kampanii tym samym ptakiem. ")
-   main.append("Bezpośrednie trafienia mają 5% szansy na podwójne obrażenia. Kolejne eliminacje w ciągu 2 sekund tworzą serię. Przy awansie i w sklepie możesz ulepszyć wybraną kartę bez zajmowania miejsca. Masz 8 miejsc na rzadkie, 6 na epickie i 4 na legendarne. Kiwiceps rośnie po każdym chlebie bez kart i punktów rozwoju. Kura używa Dania klawiszem E. Zwykle XP dają karty, ECTS wydajesz po kampusie i egzaminie. Poziom V broni i pasująca karta uruchamiają ewolucję. W pauzie zajrzyj do indeksu.")
+   main.append("Bezpośrednie trafienia mają 5% szansy na podwójne obrażenia. Kolejne eliminacje w ciągu 2 sekund tworzą serię. Przy awansie i w sklepie możesz ulepszyć wybraną kartę bez zajmowania miejsca. Masz 8 miejsc na rzadkie, 6 na epickie i 4 na legendarne. Kiwiceps rośnie po każdym chlebie bez kart i punktów rozwoju. Kura wywołuje burzę co 5 marchewek. Zwykle XP dają karty, ECTS wydajesz po kampusie i egzaminie. Poziom V broni i pasująca karta uruchamiają ewolucję. W pauzie zajrzyj do indeksu.")
    btn("Wróć",home)
   }
   async function ranking(action="check"){
@@ -245,7 +244,7 @@ window.Infinite=(()=>{
   function weapons(){
    const m=mastery(bird),build=winningBuild(state.winners[bird])
    if(bird===13){
-    page(banner(1,"03 / 03　•　Kiwiceps","Wybierz rękawice")+"<p>Każdy bochenek wzmacnia siedem statystyk. Nowy lot zaczynasz od zera.</p>")
+    page(banner(1,"03 / 03　•　Kiwiceps","Wybierz rękawice")+"<p>Chleb wzmacnia siedem statystyk do III semestru. Od IV zasięg wynosi zawsze 50 px. Nowy lot zaczynasz od zera.</p>")
     for(const i of offers)btn(U.gloves[i],()=>beginFlight(i),"wide")
     if(build){
      const breadCount=build.breadCount??state.winners[bird].stats?.find(([key])=>key==="Zjedzone chleby")?.[1]??0
@@ -311,30 +310,33 @@ window.Infinite=(()=>{
    ready()
   }
   function laboratory(){
-   const slots=2+r.patches[2],used=r.projects.filter(Boolean).length
+   const slots=2+2*r.patches[2],used=r.copies.reduce((a,b)=>a+b,0)
    page("<h2>Biuro projektowe</h2><p>"+r.parts+" części • maszyny "+used+"/"+slots+". Unik przenosi kolejną konstrukcję. Łącz cewkę z reaktorem, drona z wieżyczką lub generatorem.</p>")
    const effects=["Ostrzał • z dronem wybuchy","Do pięciu celów • z reaktorem linia wysokiego napięcia","Usuwa pociski • dron dostaje tarczę","Uzupełnia amunicję","Towarzyszy w locie i strzela","Wzmacnia pobliskie maszyny"]
    U.machines.forEach((name,i)=>{
-    const n=r.projects[i],cost=n?4+n*2:5
-    btn(name+" "+(n?"poz. "+n+" → "+(n+1):"• buduj")+" • "+cost+" części • "+effects[i],()=>{
+    const n=r.projects[i],cost=4+n*2
+    btn(name+" ×"+r.copies[i]+" • buduj za 5 części • "+effects[i],()=>{
+     r.parts-=5;r.copies[i]++;r.projects[i]||=1;save();laboratory()
+    },"wide").disabled=r.parts<5||used>=slots
+    if(n)btn("Ulepsz wszystkie • "+name+" "+n+" → "+(n+1)+" • "+cost+" części",()=>{
      r.parts-=cost;r.projects[i]++;save();laboratory()
-    },"wide").disabled=r.parts<cost||!n&&used>=slots
+    },"wide").disabled=r.parts<cost
    })
    btn("Gotowe",ready)
   }
   function updateProject(){
    page("<h2>Aktualizacja • semestr "+r.semester+"</h2><p>Wybierz trwałą zmianę na ten lot.</p>")
-   ;["Patch balansu • obrażenia urządzeń +20%","Optymalizacja • tempo +20%","Nowa funkcjonalność • +1 miejsce","Hotfix • +1 maks. ♥","Aktualizacja silnika • zasięg +20%"].forEach((name,i)=>{
+   ;["Patch balansu • obrażenia urządzeń +10%","Optymalizacja • tempo +10%","Nowa funkcjonalność • +2 miejsca","Hotfix • +1 maks. ♥","Aktualizacja silnika • zasięg +10%"].forEach((name,i)=>{
     btn(name,()=>{
      r.patches[i]++;r.patchTerm=r.semester
      if(i===3){r.max++;r.hp++}
      save();ready()
-    },"wide").disabled=i===2&&r.patches[2]>=4
+    },"wide")
    })
   }
   function ready(){
    if(r.bird===18){
-    r.projects??=[1,0,0,0,0,0];r.patches??=[0,0,0,0,0];r.parts??=5
+    r.projects??=[1,0,0,0,0,0];r.patches??=[0,0,0,0,0];r.parts??=5;r.copies??=r.projects.map(n=>n?1:0)
     if(!r.live&&r.patchTerm!==r.semester)return updateProject()
    }
 
@@ -347,12 +349,10 @@ window.Infinite=(()=>{
    if(!group.length&&id!==6)q(".termFaces").append(badge(r.bird,r.semester))
    for(const b of id===6?["art"]:group){const im=imgs[b===1&&(r.variants.absolute||r.semester>=5)?"absolute":b===2&&(r.variants.fire||r.semester>=5)?"fire":b];q(".termFaces").append(im)}
    if(r.bird===18&&!r.live)btn("Biuro projektowe • "+r.parts+" części",laboratory,"wide")
-   if(r.bird===13&&r.semester>=4)main.append("Za dużo węgli daje o sobie znać • zasięg −50%. ")
-   if(r.bird===8)main.append("Spisywanie z neta • po 4 s bezruchu w walce każdy 1% paska daje +"+(r.semester===1?1:2*r.semester)+"% obrażeń na 10 s po ruszeniu. ")
+   if(r.bird===13&&r.semester>=4)main.append("Za dużo węgli daje o sobie znać • stały zasięg 50 px. ")
+   if(r.bird===8)main.append("Spisywanie z neta • po 1,5 s bezruchu w walce każdy 1% paska daje +"+(r.semester===1?1:2*r.semester)+"% obrażeń na 10 s po ruszeniu. ")
    if(r.pet)main.append("Apple Pet • E lub Jabłko zużywa 30% ECTS. Odnowienie 5 s. ")
-   if(r.bird===11)main.append("Ełcka charytatywność • przy gościu F lub Oddaj ½. "+(r.recipes||[]).map(i=>U.cookbook[i]).join(" • ")+" ")
-   if(r.bird===11)main.append("E lub Danie • wystrzel wszystkie składniki w najsilniejszy cel. Marchewka przebija tarcze i wybucha przy trafieniu. ")
-
+   if(r.bird===11)main.append("Zbierz 5 marchewek • 6 s piorunów, podwójne tempo i ∞ amunicji. Co 20 marchewek +1 maks. ♥. Na bossach ptak z Ełku dokłada marchewkę co 2 s. Zaręba wzmacnia pioruny o 25%. ")
    if(r.mode===3&&r.semester===1&&id===0)main.append("Przetrwaj ten etap, by zyskać +1 maks. ♥. ")
    if(r.mode===3&&r.semester===1&&id===1&&r.doctorHeart)main.append("Arena zaliczona • +1 maks. ♥. ")
    if(r.bird===10)main.append("Organy pobierają amunicję z dusz. Zbierz 30 i wykonaj unik, aby zagrać Requiem. ")
@@ -393,7 +393,7 @@ window.Infinite=(()=>{
   }
   function evoHint(){
    const w=r.weapon
-   if(r.bird===13)return "Chleb wzmacnia siłę, tempo, zasięg, odrzut, magazynek, gardę i unik. Bez amunicji bijesz z połową siły."
+   if(r.bird===13)return "Chleb wzmacnia siłę, tempo, odrzut, magazynek, gardę i unik. Zasięg rośnie do końca III semestru. Bez amunicji bijesz z połową siły."
    return U.names[w]+" • "+["przebijające serie","przyciąga wrogów","wybuch przy powrocie","wachlarz 9 kartek","eksplozje ognia","podwójna fala"][w]+" • "+(U.evolved(r)?"aktywna":"wymaga broni V i karty „"+T.cards[U.needs[w]]+"”")
   }
   function card(i){return U.labels[U.tier(i)]+" · "+T.cards[i]+" "+(r.perks[i]+1)+"/"+U.max(r,i)+" — "+U.effect(r,i)+(U.replace(r,i)?" • wymiana":"")}
@@ -754,12 +754,7 @@ window.Infinite=(()=>{
    field.onpointermove=handle;field.oncontextmenu=e=>e.preventDefault()
    field.onlostpointercapture=field.onpointercancel=field.onpointerup=release
    if(r.perks[32]){q("#termDash").disabled=true;q("#termDash").textContent="Siatka"}
-   if(r.bird===11){
-    const dish=btn("🥕 Danie",()=>{control.dish=true},"dishKey",q(".termKeys"))
-    dish.setAttribute("aria-label","Popisowe danie (E)")
-   }
-   let share,pet
-   if(r.bird===11){share=btn("Oddaj ½",()=>control.share=true,"dishKey",q(".termKeys"));share.hidden=true}
+   let pet
    if(r.pet)pet=btn("Jabłko",()=>control.dish=true,"dishKey",q(".termKeys"))
    const dash=q("#termDash")
    if(r.bird===21&&!r.perks[32])dash.textContent="Lina"
@@ -802,7 +797,6 @@ window.Infinite=(()=>{
      const n=s.ids[0]??(s.idx===6?6:5);
      sound([146,164,110,123,185,196,246][n]*[1,1.5,2,1.25][Math.floor(s.t*2)%4],.16);beat=s.t+.47-n*.018
     }
-    if(share)share.hidden=!s.flock.guest||!(r.pantry>=2)
     if(pet){
      const left=Math.ceil((r.petReady||0)-r.seconds)
      pet.disabled=left>0||!r.cash

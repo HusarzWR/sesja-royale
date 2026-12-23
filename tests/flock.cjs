@@ -7,7 +7,7 @@ assert.equal(new Set(U.roster).size,16)
 assert.equal(U.birds[T.fresh(0,1,{}).bird][0],"Zięba-Zaręba")
 assert.equal(U.crit(T.fresh(0,1,{})),.05)
 const gradient=()=>({addColorStop(){}})
-const ctx=new Proxy({createLinearGradient:gradient,createRadialGradient:gradient},{get:(o,k)=>o[k]||((...args)=>{for(const n of args)if(typeof n==="number")assert(Number.isFinite(n),k)})})
+const ctx=new Proxy({arc(x,y,r){assert(r>=0)},createLinearGradient:gradient,createRadialGradient:gradient},{get:(o,k)=>o[k]||((...args)=>{for(const n of args)if(typeof n==="number")assert(Number.isFinite(n),k)})})
 let seed=72
 Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
 function fresh(id,w=0){return T.init(T.fresh(w,1,{},id))}
@@ -118,7 +118,7 @@ soul.ammo=0;soul.items.push({...soul.p,k:"bread",life:1})
 for(let i=0;i<30;i++)T.hit(soul,soul.add(300,170,1,1,12),100)
 step(soul,key);assert(!soul.r.breadCount);assert(soul.ammo>0&&soul.flock.until>3)
 const cook=fresh(11),initial=cook.r.max
-cook.r.ingredients=24;cook.flock.prizes=[{...cook.p,kind:"🥕",end:4}]
+cook.r.ingredients=19;cook.flock.prizes=[{...cook.p,kind:"🥕",end:4}]
 step(cook);assert.equal(cook.r.max,initial+1);assert(cook.flock.speed>1)
 assert(music.enemies.some(e=>e.fan));step(music);assert(music.flock.rate>1.6)
 const tank=fresh(13),base=[U.range,U.power,U.rate].map(fn=>fn(tank.r))
@@ -173,12 +173,11 @@ timed.r.seconds+=11.9;step(timed);assert(!timed.flock.job)
 timed.r.seconds+=.2;step(timed);assert(timed.flock.job)
 timed.r.apple=true;window.drawTerm(ctx,timed,{})
 const singer=fresh(10);singer.r.chord=29;step(singer,key);assert(!singer.flock.until)
-const roast=T.fresh(0,1,{},11);roast.stage=6;roast.pantry=40;roast.perks[4]=1
-const pot=T.init(roast),teacher=pot.enemies[0],stray=pot.add(400,330,1,100,10)
-assert(!pot.shield);step(pot,{dish:true})
-assert.equal(pot.flock.carrot.id,teacher.id)
-for(let i=0;i<65&&!teacher.dead;i++)step(pot)
-assert(teacher.dead&&pot.t<5);assert.equal(stray.hp,stray.max)
+const roast=T.fresh(0,1,{},11);roast.stage=6;roast.pantry=20;roast.perks[4]=1
+const pot=T.init(roast),teacher=pot.enemies[0]
+pot.t=5;pot.inv=99
+for(let i=0;i<200;i++){step(pot);window.drawTerm(ctx,pot,{})}
+assert(!pot.shield&&pot.flock.helper&&pot.r.stormLeft>0&&teacher.hp<teacher.max)
 const quiz=fresh(13);quiz.r.seconds=20;step(quiz)
 const tile=quiz.flock.tiles.find(a=>a.value===quiz.r.exam.value)
 quiz.p.x=tile.x;quiz.p.y=tile.y
@@ -346,7 +345,7 @@ console.log("7.7.1 • semester damage for all birds OK")
  const bake=fresh(7);bake.r.breadCount=49
  const hp=bake.r.max;step(bake,{dash:true});assert.equal(bake.r.max,hp+1)
  const kiwi=fresh(13).r;kiwi.breadCount=102;const radius=U.range(kiwi)
- kiwi.semester=4;assert.equal(U.range(kiwi),radius/2)
+ kiwi.semester=4;assert.equal(U.range(kiwi),50);kiwi.semester=5;kiwi.breadCount=555;assert.equal(U.range(kiwi),50)
  const raven=fresh(20),max=raven.r.max
  for(let i=0;i<2;i++)T.hit(raven,Object.assign(raven.add(100,80,10,1,18,5),{phase:3}),99999)
  assert.equal(raven.r.max,max+6);assert(Math.abs(U.crit(raven.r)-.15)<1e-8)
@@ -362,12 +361,34 @@ console.log("7.7.1 • semester damage for all birds OK")
  step(apple,{dish:true});assert.equal(apple.r.cash,70)
  const music=fresh(12);music.flock.charge=100;music.ammo=0
  step(music);assert.equal(music.r.shows,1);assert(music.ammo>0)
- const hen=fresh(11);hen.r.pantry=20;hen.flock.guest={x:100,y:100,end:11};step(hen,{share:true})
- assert(hen.r.donation);assert.equal(hen.r.pantry,10)
- for(let n=0;n<5;n++)T.hit(hen,Object.assign(hen.add(100,80,10,1,18,5),{phase:3}),99999)
- assert.equal(new Set(hen.r.recipes).size,5)
  const owl=fresh(17);U.gainXP(owl.r,2010);step(owl);assert.equal(owl.r.yearXP,5);assert.equal(owl.r.years,1)
  const prof=T.fresh(0,1,{},18);prof.projects=[1,1,1,1,1,1]
  const arena=T.init(prof);step(arena,{dash:true});assert.equal(arena.flock.units.length,6);window.drawTerm(ctx,arena,{})
  console.log("7.9 • bird abilities OK")
+}
+{
+ const crow=fresh(16),f=crow.flock
+ Object.assign(f,{dolls:[{x:200,y:200},{x:600,y:200},{x:600,y:500},{x:200,y:500}],broadcast:6,radioReady:18,spark:0})
+ const max=crow.r.max;crow.spawn=999
+ T.hit(crow,crow.add(60,60,1,1,8),100);assert.equal(f.radioReady,17.8)
+ for(let i=0;i<510;i++)step(crow)
+ assert.equal(crow.r.max,max+1)
+ for(const [id,time] of [[8,1.5],[10,2]]){
+  const a=fresh(id);a.add(200,100,1,1000,15);a.flock.still=time-.02
+  step(a);assert(!a.flock.copy&&!a.flock.organ)
+  step(a);step(a);assert(a.flock.copy||a.flock.organ)
+ }
+ const ghost=fresh(17);ghost.add(620,375,1,1000,10)
+ step(ghost,{dash:true,x:1});step(ghost,{fire:true})
+ assert.equal(ghost.shots.length,3);assert.equal(ghost.ammo,ghost.maxAmmo)
+ for(let i=1;i<=5;i++){
+  const a=fresh(12);a.r.semester=i;a.flock.charge=100;step(a)
+  assert.equal(a.enemies.find(e=>e.fan).k,[1,4,3,2,15][i-1]);assert(a.flock.speed>1&&a.flock.damage>1)
+  a.t=8.1;step(a);assert(a.r.cash>=5+i*3)
+  const mimic=fresh(20);mimic.r.semester=i;step(mimic)
+  assert.equal(Math.round(mimic.flock.next),17-2*i)
+ }
+ const testHen=fresh(11);testHen.r.pantry=20;testHen.add(460,340,1,9999,10)
+ step(testHen);assert(testHen.flock.free);window.drawTerm(ctx,testHen,{})
+ console.log("7.10 • concert, mask, twins, storm, dolls and charge timers OK")
 }
