@@ -168,11 +168,30 @@ const tick=()=>{now+=50;frame(now)}
  Object.assign(mail,{tab:"shop",cash:500,bag:[],refresh:0})
  save[key]=JSON.stringify({...victory,run:mail})
  I.open();await wait();click("Wznów")
- const product=()=>dlg.querySelector(".supplies").children.find(b=>b.textContent.includes("Apple"))
+ const product=()=>dlg.querySelector(".supplies").children.find(b=>b.textContent.includes("Apple to miłość"))
  assert(product().textContent.includes("500"));const item=product();delete dlg.nodes[".supplies"];item.onclick()
  assert.equal(JSON.parse(save[key]).run.cash,0);assert(!product())
  dlg.close();I.open();await wait();click("Wznów");assert(!product())
  click("Dalej");click("Start");assert(s.r.apple);dlg.close()
+ const phone=T.fresh(0,3,{},9)
+ Object.assign(phone,{tab:"shop",cash:1000,bag:[],refresh:0})
+ save[key]=JSON.stringify({...victory,run:phone})
+ I.open();await wait();click("Wznów")
+ for(const name of ["Maks. HP","Apple Pet","Odrodzenie","Odrodzenie"]){
+  const button=dlg.querySelector(".supplies").children.find(b=>b.textContent.includes(name))
+  assert(!button.disabled);delete dlg.nodes[".supplies"];button.onclick()
+ }
+ click("Dalej");click("Start")
+ assert.equal(s.r.spares,2);assert.equal(s.r.max,3);assert(s.r.pet)
+ for(let left=1;left>=0;left--){
+  s.r.hp=1;s.inv=0;s.items.push({...s.p,k:"fake",life:1});tick()
+  assert.equal(s.r.spares,left);assert.equal(s.r.hp,2)
+ }
+ dlg.close()
+ save[key]=JSON.stringify({...victory,run:T.fresh(0,1,{},18)})
+ I.open();await wait();click("Wznów");click("Optymalizacja");click("Biuro projektowe");click("Cewka");click("Gotowe");click("Start")
+ assert.equal(s.r.parts,0);assert.equal(s.flock.units.length,2);assert.equal(s.r.patches[1],1)
+ dlg.close()
  const hen=T.fresh(0,1,{},11);hen.pantry=5
  save[key]=JSON.stringify({...victory,run:hen})
  I.open();await wait();click("Wznów");click("Start")

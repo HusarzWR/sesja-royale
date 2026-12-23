@@ -78,8 +78,8 @@ const puff=fresh(14);puff.flock.charge=100;step(puff);assert(puff.flock.speed>1)
 const diva=fresh(15);diva.t=18;const e=diva.add(200,100,1,8,15);step(diva);assert(e.friend>20)
 const crow=fresh(16);crow.fired=4;crow.add(400,200,1,80,10);step(crow,{fire:true});assert(crow.flock.echo.length)
 for(const id of [13,15,16,17,18,19,20,21])window.drawTerm(ctx,fresh(id),{})
-const owl=fresh(17);owl.t=18;step(owl);assert(owl.flock.glitch>=0)
-const prof=fresh(18);step(prof);assert(prof.flock.base)
+const owl=fresh(17);owl.r.confusion=100;step(owl);assert(owl.flock.glitch>=0)
+const prof=fresh(18);step(prof);assert(prof.flock.units.length===1)
 const diver=fresh(19)
 diver.flock.soot=[-20,0,20].map(dx=>({x:diver.p.x+dx,y:diver.p.y,end:30}))
 diver.ammo=0
@@ -341,4 +341,33 @@ console.log("7.7.1 • semester damage for all birds OK")
  }
  assert.equal(r.xp,0)
  console.log("7.8 • Kiwiceps, 121 loaves, seven continuous bonuses, no draft OK")
+}
+{
+ const bake=fresh(7);bake.r.breadCount=49
+ const hp=bake.r.max;step(bake,{dash:true});assert.equal(bake.r.max,hp+1)
+ const kiwi=fresh(13).r;kiwi.breadCount=102;const radius=U.range(kiwi)
+ kiwi.semester=4;assert.equal(U.range(kiwi),radius/2)
+ const raven=fresh(20),max=raven.r.max
+ for(let i=0;i<2;i++)T.hit(raven,Object.assign(raven.add(100,80,10,1,18,5),{phase:3}),99999)
+ assert.equal(raven.r.max,max+6);assert(Math.abs(U.crit(raven.r)-.15)<1e-8)
+ const bird=fresh(8);bird.r.semester=3;bird.spawn=999;bird.inv=99
+ bird.add(650,150,1,10000,18);const h=bird.r.max
+ for(let n=0;n<820;n++)step(bird)
+ assert.equal(bird.r.max,h+1);step(bird,{x:1});assert.equal(bird.flock.copyBonus,6)
+ const sparrow=fresh(10);sparrow.ammo=0;sparrow.flock.still=2.5
+ step(sparrow);assert(sparrow.flock.organ&&sparrow.ammo>0);step(sparrow,{x:1});assert(!sparrow.flock.organ)
+ const apple=fresh(9);apple.r.pet=true;apple.r.cash=100
+ apple.add(670,270,1,1000,18);step(apple,{dish:true});assert.equal(apple.r.cash,70)
+ window.drawTerm(ctx,apple,{})
+ step(apple,{dish:true});assert.equal(apple.r.cash,70)
+ const music=fresh(12);music.flock.charge=100;music.ammo=0
+ step(music);assert.equal(music.r.shows,1);assert(music.ammo>0)
+ const hen=fresh(11);hen.r.pantry=20;hen.flock.guest={x:100,y:100,end:11};step(hen,{share:true})
+ assert(hen.r.donation);assert.equal(hen.r.pantry,10)
+ for(let n=0;n<5;n++)T.hit(hen,Object.assign(hen.add(100,80,10,1,18,5),{phase:3}),99999)
+ assert.equal(new Set(hen.r.recipes).size,5)
+ const owl=fresh(17);U.gainXP(owl.r,2010);step(owl);assert.equal(owl.r.yearXP,5);assert.equal(owl.r.years,1)
+ const prof=T.fresh(0,1,{},18);prof.projects=[1,1,1,1,1,1]
+ const arena=T.init(prof);step(arena,{dash:true});assert.equal(arena.flock.units.length,6);window.drawTerm(ctx,arena,{})
+ console.log("7.9 • bird abilities OK")
 }

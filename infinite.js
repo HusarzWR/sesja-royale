@@ -52,7 +52,7 @@ window.Infinite=(()=>{
   window.addEventListener("resize",screenChanged)
   let auto=mobile;
   const pressed=new Set(),control={x:0,y:0,fire:false,dash:false},touch=new Map();
-  function reset(){pressed.clear();touch.clear();Object.assign(control,{target:null,aim:null,fire:false,dash:false,dish:false,holding:false,x:0,y:0})}
+  function reset(){pressed.clear();touch.clear();Object.assign(control,{target:null,aim:null,fire:false,dash:false,dish:false,share:false,holding:false,x:0,y:0})}
   function stop(){active=false;clearGesture();clearGesture=()=>{};fullButton=null;cancelAnimationFrame(raf);reset()}
   function save(){
    if(!state)return;
@@ -90,7 +90,8 @@ window.Infinite=(()=>{
    const code=e.code;
    if(["Space","ArrowLeft","ArrowRight","ArrowUp","ArrowDown","ShiftLeft","ShiftRight","KeyP","KeyW","KeyS","KeyD","KeyA"].includes(code))e.preventDefault();
    if(code==="KeyP"&&!e.repeat)return pause();
-   if(code==="KeyE"&&r.bird===11&&!e.repeat)control.dish=true
+   if(code==="KeyF"&&r.bird===11&&!e.repeat)control.share=true
+   if(code==="KeyE"&&(r.bird===11||r.pet)&&!e.repeat)control.dish=true
    if(code.startsWith("Shift")&&!e.repeat)control.dash=true;
    pressed.add(code)
   }
@@ -158,7 +159,7 @@ window.Infinite=(()=>{
    btn("Wróć",home)
   }
   function setup(){
-   page(banner(1,"01 / 03　•　REKRUTACJA","Wybierz trudność")+"<p>Po czasie bez obrażeń odzyskujesz 1 ♥. Na pierwszych trzech poziomach trwa to odpowiednio 5, 6 i 7 s. Po etapie odzyskujesz 1 ♥. Doktorat zaczynasz z 2 ♥. Przetrwaj pierwszą arenę po +1 maks. ♥. Możesz zdobywać karty zdrowia, ale nie ma automatycznej regeneracji ani wskrzeszeń.</p>");
+   page(banner(1,"01 / 03　•　REKRUTACJA","Wybierz trudność")+"<p>Po czasie bez obrażeń odzyskujesz 1 ♥. Na pierwszych trzech poziomach trwa to odpowiednio 5, 6 i 7 s. Po etapie odzyskujesz 1 ♥. Doktorat zaczynasz z 2 ♥. Przetrwaj pierwszą arenę po +1 maks. ♥. Możesz zdobywać karty zdrowia, ale nie ma automatycznej regeneracji ani wskrzeszeń poza zapasowymi życiami iGołębia.</p>");
    offers=T.pick([0,1,2,3,4,5],3);
    T.classes.forEach((v,i)=>btn(v+" • "+"♥".repeat([5,3,3,2][i])+(i===3?" • bez wskrzeszenia":""),()=>{mode=i;flock()},i===1?"gold wide":"wide"));
    btn("Wróć",home)
@@ -309,7 +310,33 @@ window.Infinite=(()=>{
    if(r.tab==="passed")return passed();
    ready()
   }
+  function laboratory(){
+   const slots=2+r.patches[2],used=r.projects.filter(Boolean).length
+   page("<h2>Biuro projektowe</h2><p>"+r.parts+" części • maszyny "+used+"/"+slots+". Unik przenosi kolejną konstrukcję. Łącz cewkę z reaktorem, drona z wieżyczką lub generatorem.</p>")
+   const effects=["Ostrzał • z dronem wybuchy","Do pięciu celów • z reaktorem linia wysokiego napięcia","Usuwa pociski • dron dostaje tarczę","Uzupełnia amunicję","Towarzyszy w locie i strzela","Wzmacnia pobliskie maszyny"]
+   U.machines.forEach((name,i)=>{
+    const n=r.projects[i],cost=n?4+n*2:5
+    btn(name+" "+(n?"poz. "+n+" → "+(n+1):"• buduj")+" • "+cost+" części • "+effects[i],()=>{
+     r.parts-=cost;r.projects[i]++;save();laboratory()
+    },"wide").disabled=r.parts<cost||!n&&used>=slots
+   })
+   btn("Gotowe",ready)
+  }
+  function updateProject(){
+   page("<h2>Aktualizacja • semestr "+r.semester+"</h2><p>Wybierz trwałą zmianę na ten lot.</p>")
+   ;["Patch balansu • obrażenia urządzeń +20%","Optymalizacja • tempo +20%","Nowa funkcjonalność • +1 miejsce","Hotfix • +1 maks. ♥","Aktualizacja silnika • zasięg +20%"].forEach((name,i)=>{
+    btn(name,()=>{
+     r.patches[i]++;r.patchTerm=r.semester
+     if(i===3){r.max++;r.hp++}
+     save();ready()
+    },"wide").disabled=i===2&&r.patches[2]>=4
+   })
+  }
   function ready(){
+   if(r.bird===18){
+    r.projects??=[1,0,0,0,0,0];r.patches??=[0,0,0,0,0];r.parts??=5
+    if(!r.live&&r.patchTerm!==r.semester)return updateProject()
+   }
 
    const st=T.stats(r),id=r.stage,group=r.groups[id-2]||[];
    const titles=["Ucieczka z wydziału","Operacja Dziekanat",...r.groups.map(a=>a.map(i=>T.foes[i]).join(" + ")),"Stratosfera","Zięba-Zaręba"];
@@ -319,6 +346,11 @@ window.Infinite=(()=>{
    page(banner(r.semester,"SEMESTR "+r.semester+"　/　"+A.theme(r.semester)[0]+"　•　"+U.birds[r.bird][0],titles[id])+'<div class="termFaces"></div><p>'+hint[id]+'</p><p>'+weaponTitle()+" · ♥ "+r.hp+"/"+r.max+" · "+r.cash+" ECTS · Premia semestralna +"+T.semesterBonus(r)+"% obrażeń · HP wrogów ×"+(group.length||id===6?st.boss:st.hp).toFixed(2)+'</p>')
    if(!group.length&&id!==6)q(".termFaces").append(badge(r.bird,r.semester))
    for(const b of id===6?["art"]:group){const im=imgs[b===1&&(r.variants.absolute||r.semester>=5)?"absolute":b===2&&(r.variants.fire||r.semester>=5)?"fire":b];q(".termFaces").append(im)}
+   if(r.bird===18&&!r.live)btn("Biuro projektowe • "+r.parts+" części",laboratory,"wide")
+   if(r.bird===13&&r.semester>=4)main.append("Za dużo węgli daje o sobie znać • zasięg −50%. ")
+   if(r.bird===8)main.append("Spisywanie z neta • po 4 s bezruchu w walce każdy 1% paska daje +"+(r.semester===1?1:2*r.semester)+"% obrażeń na 10 s po ruszeniu. ")
+   if(r.pet)main.append("Apple Pet • E lub Jabłko zużywa 30% ECTS. Odnowienie 5 s. ")
+   if(r.bird===11)main.append("Ełcka charytatywność • przy gościu F lub Oddaj ½. "+(r.recipes||[]).map(i=>U.cookbook[i]).join(" • ")+" ")
    if(r.bird===11)main.append("E lub Danie • wystrzel wszystkie składniki w najsilniejszy cel. Marchewka przebija tarcze i wybucha przy trafieniu. ")
 
    if(r.mode===3&&r.semester===1&&id===0)main.append("Przetrwaj ten etap, by zyskać +1 maks. ♥. ")
@@ -447,7 +479,11 @@ window.Infinite=(()=>{
    function pay(label,cost,fn){btn(label+" • "+cost+" ECTS",()=>{if(cost>r.cash)return;r.cash-=cost;fn();save();shop()},"",q(".supplies")).disabled=cost>r.cash}
    if(r.bird===9&&!r.apple)pay("Apple to miłość, Apple to życie",500,()=>{r.apple=true})
    if(r.hp<r.max)pay("Leczenie +1 ♥",price(0),()=>r.hp++)
-   if(!r.used&&!r.revive&&r.mode!==3)pay("Dodatkowe życie",price(5),()=>r.revive=true)
+   pay("Maks. HP +1",price(3),()=>{r.max++;r.hp++})
+   if(r.bird===9){
+    if(!r.pet)pay("Apple Pet • E • koszt strzału 30% ECTS",200,()=>r.pet=true)
+    pay("Odrodzenie • zapas "+(r.spares||0),price(5),()=>r.spares=(r.spares||0)+1)
+   }else if(!r.used&&!r.revive&&r.mode!==3)pay("Dodatkowe życie",price(5),()=>r.revive=true)
    if(r.level<5){
     const sale=r.bird===14&&r.repair!==r.semester
     pay(sale?"Broń +1 • −50%":"Broń +1",Math.ceil((price(1)+5*(r.level-1))*(sale?.5:1)),()=>{r.level++;r.repair=r.semester})
@@ -497,12 +533,12 @@ window.Infinite=(()=>{
    btn(a,()=>{
     if([0,5].includes(r.event))r.hp=Math.min(r.max,r.hp+2)
     else if([1,4].includes(r.event))T.credit(r,r.event===1?8:12)
-    else r.xp+=r.event===6?10:r.event===2?20:30
+    else U.gainXP(r,r.event===6?10:r.event===2?20:30)
     next()
    },"wide")
    const paid=[1,3].includes(r.event)
    btn(b,()=>{
-    if([4,5].includes(r.event)){r.xp+=r.event===4?45:40;return next()}
+    if([4,5].includes(r.event)){U.gainXP(r,r.event===4?45:40);return next()}
     if(paid)r.cash-=5
     if(paid||Math.random()<.6)return choose(false,"bonus")
     r.quiz=true;next()
@@ -722,6 +758,9 @@ window.Infinite=(()=>{
     const dish=btn("🥕 Danie",()=>{control.dish=true},"dishKey",q(".termKeys"))
     dish.setAttribute("aria-label","Popisowe danie (E)")
    }
+   let share,pet
+   if(r.bird===11){share=btn("Oddaj ½",()=>control.share=true,"dishKey",q(".termKeys"));share.hidden=true}
+   if(r.pet)pet=btn("Jabłko",()=>control.dish=true,"dishKey",q(".termKeys"))
    const dash=q("#termDash")
    if(r.bird===21&&!r.perks[32])dash.textContent="Lina"
    if(r.bird===19&&!r.perks[32])dash.textContent="Nurkuj"
@@ -762,6 +801,13 @@ window.Infinite=(()=>{
     if(s.t>beat){
      const n=s.ids[0]??(s.idx===6?6:5);
      sound([146,164,110,123,185,196,246][n]*[1,1.5,2,1.25][Math.floor(s.t*2)%4],.16);beat=s.t+.47-n*.018
+    }
+    if(share)share.hidden=!s.flock.guest||!(r.pantry>=2)
+    if(pet){
+     const left=Math.ceil((r.petReady||0)-r.seconds)
+     pet.disabled=left>0||!r.cash
+     const label=left>0?"Jabłko "+left+" s":"Jabłko −"+Math.ceil(r.cash*.3)
+     if(pet.textContent!==label)pet.textContent=label
     }
     window.drawTerm(ctx,s,imgs);raf=requestAnimationFrame(loop)
    }
