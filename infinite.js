@@ -345,54 +345,58 @@ window.Infinite=(()=>{
   function brickIntro(){
    const g=r.live?.bricks?r.live:null
    page(banner(r.semester,"TABLET SZPACZKI  •  "+((g?.round||0)+1)+" / 3","Rozbij sesję")+
-    "<p>Rozbij wszystkie cegiełki na trzech planszach. Masz 4 piłki na każdą. Jeśli je stracisz, powtarzasz tę planszę. HP, broń i ulepszenia wrócą przy Zarębie.</p>"+
-    '<div class="termGrid">'+[["#69e7e0","Notatki","1 trafienie"],["#f4b655","Kolokwium","2 trafienia"],["#ff82b9","Egzamin","4 trafienia"],["#ff7862","Laboratorium","Wybuch obok"],["#83df87","Przerwa","Szersza paletka przez 8 s"],["#cb95ff","Ksero","Pełne naładowanie"]].map(([color,label,tip])=>'<div class="termRow"><b style="color:'+color+'">'+label+'</b><br>'+tip+'</div>').join("")+"</div>"+
-    "<p><b>Ksero</b> • przez 5 s trzy kopie lecą śladem piłki. Uderzają ponownie w te same miejsca. Gdy cel zniknie, trafiają sąsiednią cegiełkę.</p>")
+    "<p>Wyceluj palcem lub myszą i puść, aby wystrzelić serię kulek. Pierwsza, która wróci na dół, ustawia wyrzutnię. Po salwie cegiełki schodzą o rząd. Jeśli dotrą do czerwonej linii, powtarzasz tylko tę planszę.</p>"+
+    '<div class="termGrid">'+[["#69e7e0","NOT • Notatki","2 trafienia"],["#f4b655","KOLO • Kolokwium","4–6 trafień"],["#ff82b9","EGZ • Egzamin","8–10 trafień"],["#ff7862","LAB • Laboratorium","Wybuch obok"],["#83df87","LUZ • Przerwa","Zatrzymuje opadanie"],["#cb95ff","KSERO","Ładuje moc do pełna"]].map(([color,label,tip])=>'<div class="termRow"><b style="color:'+color+'">'+label+'</b><br>'+tip+'</div>').join("")+"</div>"+
+    "<p>Włącz <b>Ksero</b> przed strzałem. Sześć kopii powtórzy tor pierwszej kulki. Trafienia ładują moc. Po trzech planszach wrócisz do Zaręby z zachowanym HP i ulepszeniami.</p>")
    btn(g?"▶ Wznów":"▶ Start",launchBricks,"gold")
    if(canExpand){fullButton=btn("⛶",expand);screenChanged()}
    btn("Menu",home)
-   note("Paletka • przeciągaj palcem, poruszaj myszą albo użyj A/D lub strzałek. Spacja wypuszcza piłkę. E włącza Ksero. P zatrzymuje grę.")
+   note("A/D lub strzałki • celowanie. Spacja • salwa. E • Ksero. P • pauza.")
   }
   function launchBricks(){
    const B=window.Bricks
-   page('<div class="flightField"><canvas width="800" height="500" tabindex="-1" aria-label="Rozbij sesję"></canvas><div class="termKeys"></div></div>')
-   s=r.live?.bricks?r.live:B.board(r.semester)
+   page('<div class="flightField volley"><canvas width="540" height="680" tabindex="-1" aria-label="Rozbij sesję"></canvas><div class="termKeys"></div></div>')
+   s=r.live?.volley?r.live:B.board(r.semester,r.live?.bricks?r.live.round:0)
    delete r.live;delete r.backup
    const c=q("canvas"),ctx=c.getContext("2d"),field=q(".flightField"),bar=q(".termKeys")
    const serve=btn("Start",()=>control.launch=true,"gold",bar)
    const echo=btn("Ksero",()=>control.echo=true,"dishKey",bar)
    btn("Ⅱ Pauza",pause,"",bar)
    if(canExpand){fullButton=btn("⛶",expand,"termExpand",bar)}
-   let id=null,target=null,prev=performance.now(),lag=0,elapsed=0
+   let id=null,prev=performance.now(),lag=0,elapsed=0
    function point(e){
-    const b=c.getBoundingClientRect()
-    target=400+(e.clientX-b.left-b.width/2)/Math.min(b.width/800,b.height/500)
+    const b=c.getBoundingClientRect(),scale=Math.min(b.width/540,b.height/680)
+    if(scale)B.aim(s,270+(e.clientX-b.left-b.width/2)/scale,340+(e.clientY-b.top-b.height/2)/scale)
    }
    field.onpointerdown=e=>{
-    if(e.target.closest("button")||id!==null)return
+    if(e.target.closest("button")||id!==null||s.status!=="serve")return
     id=e.pointerId;field.setPointerCapture(id);point(e)
    }
-   field.onpointermove=e=>{if(e.pointerId===id||e.pointerType==="mouse"&&!e.target.closest("button"))point(e)}
-   field.onpointerup=field.onpointercancel=field.onlostpointercapture=e=>{if(e.pointerId===id)id=null}
-   clearGesture=()=>{id=null;target=null}
+   field.onpointermove=e=>{if(e.pointerId===id||id===null&&e.pointerType==="mouse"&&e.target===c)point(e)}
+   field.onpointerup=e=>{
+    if(e.pointerId!==id)return
+    point(e);id=null;control.launch=true
+   }
+   field.onpointercancel=field.onlostpointercapture=e=>{if(e.pointerId===id)id=null}
+   clearGesture=()=>{id=null}
    active=true;c.focus({preventScroll:true});screenChanged()
    function loop(now){
     if(!active)return
     lag+=Math.min(.15,(now-prev)/1000);prev=now
     const axis=Number(pressed.has("ArrowRight")||pressed.has("KeyD"))-Number(pressed.has("ArrowLeft")||pressed.has("KeyA"))
-    if(axis)target=null
     while(lag>=1/120){
      lag-=1/120
      const old=s.status
      if(old==="play"){r.seconds+=1/120;elapsed+=1/120}
-     const result=B.advance(s,{axis,target,launch:control.launch,echo:control.echo})
+     const result=B.advance(s,{axis,launch:control.launch,echo:control.echo})
      control.launch=control.echo=false
      if(result==="pass")return pass()
      if(old!==s.status||elapsed>=5){snapshot();elapsed=0}
     }
     serve.disabled=s.status==="play"
-    serve.textContent=({serve:"Start",play:"W grze",retry:"Powtórz",clear:"Dalej"})[s.status]
-    echo.disabled=s.status!=="play"||s.charge<100||s.echo>s.tick
+    serve.textContent=({serve:"Salwa",play:"W locie",retry:"Powtórz",clear:"Dalej"})[s.status]
+    echo.disabled=s.status!=="serve"||s.charge<100
+    echo.textContent=s.armed?"Ksero ✓":"Ksero"
     B.draw(ctx,s)
     raf=requestAnimationFrame(loop)
    }

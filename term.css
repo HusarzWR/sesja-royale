@@ -102,3 +102,9 @@ dialog.term{width:min(96vw,920px);max-width:98vw;max-height:96dvh;overflow:auto;
  .term .termKeys:has(.dishKey){gap:4px}
  .term .termKeys:has(.dishKey) button{max-height:10dvh}
 }
+.term .flightField.volley canvas[aria-label]{object-position:center;margin:0 auto}
+@media(pointer:coarse) and (orientation:portrait){
+ .term .flightField.volley canvas[aria-label]{height:calc(100% - 66px)}
+ .term .flightField.volley .termKeys{inset:auto 0 8px;flex-flow:row nowrap;justify-content:center}
+ .term .flightField.volley .termKeys button{width:22%;height:48px}
+}

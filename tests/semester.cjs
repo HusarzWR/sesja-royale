@@ -207,13 +207,12 @@ const tick=()=>{now+=50;frame(now)}
  I.open();await wait();click("Wznów");assert(main().html.includes("Rozbij sesję"));click("Start")
  const pressBrick=label=>dlg.querySelector(".termKeys").children.find(b=>b.textContent===label).onclick()
  const pitch=dlg.querySelector(".flightField")
- pitch.onpointerdown({target:pitch,pointerType:"touch",pointerId:99,clientX:240})
- tick();pitch.onpointerup({pointerId:99})
- pressBrick("Start");tick();pressBrick("Ksero");tick();tick()
+ pressBrick("Ksero");tick()
+ const touch={target:pitch,pointerType:"touch",pointerId:99,clientX:240,clientY:100}
+ pitch.onpointerdown(touch);tick();pitch.onpointerup(touch);tick();tick()
  pressBrick("Ⅱ Pauza")
  const snap=JSON.parse(save[key]).run.live
- assert.equal(snap.x,240)
- assert(snap.bricks&&snap.echo>0&&snap.path.length>0&&snap.speed===336)
+ assert(snap.angle<0&&snap.volley&&snap.boost&&snap.trail.length>0&&snap.balls.length>=2)
  dlg.close();I.open();await wait();click("Wznów •");click("▶ Wznów");pressBrick("Ⅱ Pauza")
  assert.deepEqual(JSON.parse(save[key]).run.live,snap)
  dlg.close()

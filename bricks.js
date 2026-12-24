@@ -11,145 +11,158 @@ window.Bricks=(()=>{
   X:["Ksero",1,"#cb95ff"],P:["Przerwa",1,"#83df87"],E:["Egzamin",4,"#ff82b9"]
  }
  const clamp=(n,a,b)=>Math.max(a,Math.min(n,b))
+ const floor=601,limit=1.28
  function board(sem,round=0){
   const blocks=[],rows=sets[round].slice()
   if(sem>=3)rows.unshift(sem===3?"N..TT..N":sem===4?"NL.TT.LN":"TNLXXLNT")
   rows.forEach((row,j)=>[...row].forEach((symbol,i)=>{
    if(symbol===".")return
    const k=symbol==="N"&&(i+j*3+round)%7<sem-1?"T":symbol
-   blocks.push({x:71+94*(sem%2?i:7-i),y:99+39*j,k,hp:types[k][1]})
+   const hp=types[k][1]*2+(sem>=4&&"TE".includes(k)?2:0)
+   blocks.push({x:46+64*(sem%2?i:7-i),y:91+54*j,k,hp})
   }))
-  return {bricks:true,sem,round,blocks,tries:4,x:400,ball:{x:400,y:428,vx:0,vy:0},tick:0,
-   speed:320+16*sem+18*round,charge:100,echo:0,wide:0,path:[],particles:[],status:"serve",combo:0,score:0}
+  return {bricks:true,volley:true,sem,round,blocks,x:270,angle:-.28,tick:0,turn:1,
+   count:14+round*2,charge:100,armed:false,balls:[],trail:[],particles:[],status:"serve",score:0}
  }
  function damage(g,b){
-  if(!b||b.hp<=0)return
-  b.flash=g.tick+10
-  g.charge=Math.min(100,g.charge+7)
+  if(!b?.hp)return
+  b.flash=g.tick+8
+  g.charge=Math.min(100,g.charge+3)
   if(--b.hp)return
-  g.score+=100+10*Math.min(20,g.combo++)
+  g.score+=100
   for(let i=0;i<8;i++)g.particles.push({x:b.x,y:b.y,color:types[b.k][2],born:g.tick,i})
-  if(b.k==="L")for(const a of g.blocks)if(Math.abs(a.x-b.x)<=94&&Math.abs(a.y-b.y)<=39)damage(g,a)
+  if(b.k==="L")for(const a of g.blocks)if(Math.abs(a.x-b.x)<=64&&Math.abs(a.y-b.y)<=54)damage(g,a)
   if(b.k==="X")g.charge=100
-  if(b.k==="P")g.wide=g.tick+960
+  if(b.k==="P")g.freeze=true
  }
- const half=g=>g.wide>g.tick?111:78
- const delays=[16,32,48]
- function advance(g,k){
+ function ball(g){
+  return {x:g.x,y:floor,vx:5*Math.sin(g.angle),vy:-5*Math.cos(g.angle)}
+ }
+ // Same fixed step for the dotted sight and every live ball.
+ function move(g,b){
+  const x=b.x,y=b.y
+  b.x+=b.vx;b.y+=b.vy
+  if(b.x<20||b.x>520){b.x=clamp(b.x,20,520);b.vx*=-1}
+  if(b.y<70){b.y=70;b.vy=Math.abs(b.vy)}
+  for(let i=0;i<g.blocks.length;i++){
+   const a=g.blocks[i]
+   if(!a.hp||Math.abs(b.x-a.x)>35||Math.abs(b.y-a.y)>30)continue
+   if(Math.abs(y-a.y)>=30||Math.abs(x-a.x)<35){b.vy*=-1;b.y=a.y+Math.sign(y-a.y||1)*30.01}
+   else{b.vx*=-1;b.x=a.x+Math.sign(x-a.x||1)*35.01}
+   return i
+  }
+  return -1
+ }
+ function advance(g,k={}){
   if(g.status==="clear"||g.status==="retry"){
    if(!k.launch)return
    if(g.status==="clear"&&g.round===2)return "pass"
    const next=board(g.sem,g.round+(g.status==="clear"?1:0))
    next.score=g.status==="clear"?g.score:g.startScore||0
    next.startScore=next.score
-   Object.assign(g,next)
+   Object.assign(g,next,{freeze:false,boost:false,land:null})
    return
   }
-  const h=half(g),b=g.ball
-  g.x=clamp(k.axis?g.x+k.axis*5.5:k.target??g.x,16+h,784-h)
-  if(g.status==="serve"){
-   b.x=g.x;b.y=428
-   if(!k.launch)return
-   b.vx=(g.x<400?1:-1)*g.speed*.38;b.vy=-Math.sqrt(g.speed*g.speed-b.vx*b.vx)
-   g.status="play"
-  }
   g.tick++
-  if(k.echo&&g.charge>=100&&g.tick>=g.echo){g.echo=g.tick+600;g.charge=0}
-  g.charge=Math.min(100,g.charge+.055)
-  const px=b.x,py=b.y
-  b.x+=b.vx/120;b.y+=b.vy/120
-  if(b.x<23||b.x>777){b.x=clamp(b.x,23,777);b.vx*=-1}
-  if(b.y<65){b.y=65;b.vy=Math.abs(b.vy)}
-  if(b.vy>0&&py<=428&&b.y>=428&&Math.abs(b.x-g.x)<=h+7){
-   g.combo=0;b.y=428
-   const last=g.blocks.filter(v=>v.hp>0)
-   let angle=clamp((b.x-g.x)/h,-1,1)*1.12
-   // Prevent vertical loops and help finish isolated bricks.
-   if(last.length<=3){
-    const target=last.sort((a,c)=>Math.abs(a.x-b.x)-Math.abs(c.x-b.x))[0]
-    if(target)angle=Math.atan2(target.x-b.x,b.y-target.y)
-   }else if(Math.abs(angle)<.14)angle=b.vx>0?.16:-.16
-   b.vx=g.speed*Math.sin(angle);b.vy=-g.speed*Math.cos(angle)
+  g.particles=g.particles.filter(p=>g.tick-p.born<32)
+  if(g.status==="serve"){
+   g.angle=clamp(g.angle+(k.axis||0)*.013,-limit,limit)
+   if(k.echo&&g.charge===100)g.armed=!g.armed
+   if(!k.launch)return
+   g.boost=g.armed;g.armed=false
+   if(g.boost)g.charge=0
+   g.status="play";g.land=null;g.age=0;g.trail=[]
   }
-  let hit=-1
-  for(let i=0;i<g.blocks.length;i++){
-   const a=g.blocks[i]
-   if(!a.hp||Math.abs(b.x-a.x)>50||Math.abs(b.y-a.y)>23)continue
-   if(Math.abs(py-a.y)>=23||Math.abs(px-a.x)<50){b.vy*=-1;b.y=a.y+Math.sign(py-a.y||1)*23.01}
-   else{b.vx*=-1;b.x=a.x+Math.sign(px-a.x||1)*50.01}
-   hit=i;damage(g,a);break
+  const t=g.age++
+  if(t%6===0&&t<g.count*6)g.balls.push({...ball(g),lead:t===0})
+  for(const b of g.balls){
+   const hit=move(g,b)
+   if(hit>=0)damage(g,g.blocks[hit])
+   if(b.lead&&g.boost)g.trail.push({x:b.x,y:b.y,hit})
+   if(b.y>=floor&&g.land===null)g.land=b.x
   }
-  g.path.unshift({x:b.x,y:b.y,hit,copy:g.tick<g.echo})
-  if(g.path.length>49)g.path.pop()
-  for(const d of delays){
-   const rec=g.path[d]
-   if(!rec?.copy||rec.hit<0)continue
-   const a=g.blocks[rec.hit]
-   // A copied impact on an empty slot propagates to a touching brick.
-   damage(g,a.hp?a:g.blocks.find(v=>v.hp&&Math.abs(v.x-a.x)<=94&&Math.abs(v.y-a.y)<=39))
+  g.balls=g.balls.filter(b=>b.y<floor)
+  // Six copies follow the lead shot exactly, even after a brick disappears.
+  if(g.boost)for(let d=3;d<=18;d+=3){
+   const p=g.trail[t-d]
+   if(!p||p.hit<0)continue
+   const a=g.blocks[p.hit]
+   damage(g,a.hp?a:g.blocks.find(v=>v.hp&&Math.abs(v.x-a.x)<=64&&Math.abs(v.y-a.y)<=54))
   }
-  g.particles=g.particles.filter(v=>g.tick-v.born<40)
-  if(!g.blocks.some(v=>v.hp)){g.status="clear";return}
-  if(b.y>488){
-   g.path=[];g.echo=0;g.combo=0
-   g.status=--g.tries?"serve":"retry"
-   b.x=g.x;b.y=428
-  }
+  if(!g.blocks.some(b=>b.hp)){g.status="clear";return}
+  if(t<1440&&(t<g.count*6||g.balls.length||g.boost&&t<g.trail.length+18))return
+  g.x=g.land??g.x;g.angle=g.x>270?-.28:.28
+  g.balls=[];g.trail=[];g.boost=false;g.turn++
+  if(!g.freeze)for(const a of g.blocks)a.y+=54
+  g.freeze=false
+  g.status=g.blocks.some(a=>a.hp&&a.y+24>=550)?"retry":"serve"
+ }
+ function aim(g,x,y){
+  if(g.status==="serve")g.angle=clamp(Math.atan2(x-g.x,Math.max(15,floor-y)),-limit,limit)
  }
  function draw(c,g){
-  function rect(x,y,w,h,col,r=0){
-   c.fillStyle=col
+  function box(x,y,w,h,color,r=0){
+   c.fillStyle=color
    if(!r||!c.roundRect)return c.fillRect(x,y,w,h)
    c.beginPath();c.roundRect(x,y,w,h,r);c.fill()
   }
-  function text(v,x,y,n,col="#fcf8ff"){
-   c.fillStyle=col;c.textAlign="center";c.font="800 "+n+"px system-ui";c.fillText(v,x,y)
+  function dot(x,y,r,color){
+   c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()
   }
-  function orb(x,y,r,col){
-   c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()
+  function label(msg,x,y,n,color="#fff"){
+   c.fillStyle=color;c.font="bold "+n+"px system-ui";c.textAlign="center";c.fillText(msg,x,y)
   }
-  const mint="#69e7e0",pink="#ff89c5",gold="#ffd376",ink="#101528"
-  const bg=c.createLinearGradient(0,0,0,500);bg.addColorStop(0,"#291635");bg.addColorStop(1,"#0a1a31")
-  rect(0,0,800,500,bg)
-  for(let i=0;i<800;i+=25){rect(i,58,1,411,"#bbadff10");rect(14,i+58,772,1,"#bbadff0d")}
-  rect(0,0,800,57,"#101021")
-  text("S"+g.sem+"   •   "+(g.round+1)+"/3",68,34,19,pink)
-  text(names[g.round],247,34,19)
-  text(g.score+" pkt",432,34,17,gold)
-  text("● ".repeat(g.tries),546,34,16,mint)
-  const active=g.echo>g.tick
-  text(active?"KSERO  ×3":"KSERO  "+Math.floor(g.charge)+"%",695,24,16,"#dfbaff")
-  rect(617,34,156,7,"#423552",3);rect(617,34,156*(active?(g.echo-g.tick)/600:g.charge/100),7,"#ce8aff",3)
-  for(const x of [10,784])rect(x,56,6,412,"#ae83ee",3)
-  rect(10,55,780,3,pink)
+  c.save()
+  const bg=c.createLinearGradient(0,0,0,680)
+  bg.addColorStop(0,"#241743");bg.addColorStop(1,"#08182e")
+  box(0,0,540,680,bg)
+  label(names[g.round],152,37,23)
+  label((g.round+1)+"/3   •   Salwa "+g.turn,418,37,19,"#ffd787")
+  box(11,60,518,555,"#52648c",14);box(14,63,512,549,"#09142b",12)
+  for(let y=91;y<550;y+=27)for(let x=30;x<520;x+=32)dot(x,y,1,"#24334e")
+  for(let x=18;x<520;x+=16)box(x,550,9,2,g.freeze?"#8bffbd":"#ff6179")
   for(const a of g.blocks){
    if(!a.hp)continue
-   const [label,hp,col]=types[a.k]
-   rect(a.x-43,a.y-13,86,33,"#060a17",6)
-   rect(a.x-43,a.y-16,86,32,a.flash>g.tick?"white":col,6)
-   rect(a.x-39,a.y-14,78,2,"#ffffff68")
-   text(label,a.x,a.y+(hp>1?2:5),a.k==="L"?11:13,ink)
-   if(hp>1)for(let j=0;j<hp;j++)rect(a.x-hp*7+j*14+1,a.y+7,11,4,j<a.hp?ink:"#20203944",2)
+   const {x,y,k}=a
+   box(x-30,y-24,60,48,a.flash>g.tick?"white":types[k][2],7)
+   box(x-27,y-22,54,4,"#ffffff66",2)
+   box(x-28,y+18,56,5,"#0002",3)
+   label(({N:"NOT",T:"KOLO",L:"LAB",X:"KSERO",P:"LUZ",E:"EGZ"})[k],x,y-6,13,"#171830")
+   label(a.hp,x,y+16,23,"#10152c")
   }
-  for(const v of g.particles){
-   const t=g.tick-v.born
-   rect(v.x+Math.cos(v.i*2.4)*t,v.y+Math.sin(v.i*2.4)*t+t*t*.015,5-t*.12,5-t*.12,v.color)
+  for(const p of g.particles){
+   const t=g.tick-p.born
+   dot(p.x+Math.sin(p.i*2.4)*t,p.y+Math.cos(p.i*2.4)*t,4-t/9,p.color)
   }
-  for(let i=0;i<g.path.length;i+=2){
-   const a=g.path[i]
-   if(a.copy||i<12)orb(a.x,a.y,2,a.copy?"#cb95ff9c":"#69e7e05a")
+  const violet="#dc98ff",ice="#87f3ff"
+  if(g.status==="serve"){
+   const b=ball(g)
+   let hits=0
+   for(let i=0;i<260;i++){
+    if(move(g,b)>=0&&++hits===2)break
+    if(b.y>=floor)break
+    if(i%3===0)dot(b.x,b.y,3.8,g.armed?violet:ice)
+   }
   }
-  for(const i of delays){const a=g.path[i];if(a?.copy)orb(a.x,a.y,7,"#d393ff")}
-  const b=g.ball,h=half(g)
-  orb(b.x,b.y,12,"#69e7e035");orb(b.x,b.y,7,"#f5fffd")
-  rect(g.x-h,436,2*h,16,"#18778c",8);rect(g.x-h,435,2*h,10,mint,5)
-  rect(g.x-21,435,42,10,"#effffc",4)
-  text(g.status==="serve"?"Ustaw paletkę i naciśnij Start lub spację":g.combo>1?"Seria ×"+g.combo:"Odbijaj krawędzią, żeby zmienić kierunek",400,486,16,mint)
+  c.shadowBlur=10;c.shadowColor=ice
+  for(const b of g.balls)dot(b.x,b.y,6,"white")
+  if(g.boost)for(let d=3;d<=18;d+=3){
+   const p=g.trail[g.age-1-d]
+   if(p)dot(p.x,p.y,6,violet)
+  }
+  c.shadowBlur=0
+  if(g.land!=null&&g.status==="play")dot(g.land,floor,7,"#ffcf6a")
+  c.save();c.translate(g.x,floor);c.rotate(g.angle)
+  box(-8,-30,16,30,g.armed?violet:ice,4);dot(0,0,12,"white");dot(0,0,7,"#40426d");c.restore()
+  label(g.freeze?"Przerwa!":"×"+g.count,89,654,21,ice)
+  label(g.boost?"Ksero ×6":g.armed?"Ksero ✓":"Ksero "+g.charge+"%",269,654,20,violet)
+  label(g.score+" pkt",450,654,19)
   if(["clear","retry"].includes(g.status)){
-   rect(112,189,576,126,"#101021f5",19)
-   text(g.status==="retry"?"Poprawka":g.round===2?"Sesja rozbita!":"Plansza zaliczona!",400,242,31,gold)
-   text(g.status==="retry"?"Powtórz tę planszę • HP pozostaje bez zmian":g.round===2?"Dalej • czas na Zarębę":"Dalej • "+names[g.round+1],400,281,18)
+   box(40,261,460,130,"#080e23f5",20)
+   label(g.status==="retry"?"Poprawka":g.round===2?"Sesja rozbita!":"Plansza zaliczona!",270,319,31,"#ffdb85")
+   label(g.status==="retry"?"Cegiełki przekroczyły linię":g.score+" pkt",270,358,20)
   }
+  c.restore()
  }
- return {board,advance,draw,names}
+ return {board,advance,draw,aim}
 })()
