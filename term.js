@@ -123,7 +123,6 @@ window.Term=(()=>{
   if(t<a.next)return;
   const tempo=b>=0&&b!==5&&!m?.92:1
   a.next=t+(m?3.4:2.05)*(f?.78:1)*tempo;if(s.idx===1)a.next=t+(a.k===5?3.7:3.1)-.35*(3-s.enemies.filter(e=>e.k>=5).length);
-  if(b>=0&&r.bird===15&&rand(100)<15){tell(s,"To tylko notatki!");return}
   if(b===1)return experiment(s,a,ang)
   if(a.phase===3){a.next=t+(m?2.45:1.35)*tempo;ring(s,a,m?4:8,112,"iskra")}
   switch(b){
@@ -191,6 +190,7 @@ window.Term=(()=>{
   if(s.r.bird===8&&f?.copyEnd>s.t)power*=1+f.copyBonus
   if(s.r.bird===12)power*=1+.05*(s.r.shows||0)
   if(s.r.bird===17)power*=(1+.05*(s.r.years||0))*(f?.triple>s.t?3:1)
+  if(s.r.bird===15&&f?.turbo>s.t)power*=1+s.r.semester
   if(a.marked>s.t)power*=1.35
   if(s.r.bird===20&&s.r.won.includes(a.boss))power*=1.2
   const crit=direct&&(f?.critical||Math.random()<U.crit(s.r)+(f?.crit||0))
@@ -210,10 +210,6 @@ window.Term=(()=>{
    const floor=a.max*(a.phase===1?.65:.30)
    if(dish){
     a.phase=Math.max(a.phase,a.hp-power<=.3*a.max?3:a.hp-power<=.65*a.max?2:1)
-   }else if(a.boss===5&&s.r.bird===15&&a.phase===2&&a.hp-power<=floor&&rand(5)===0){
-    power=a.hp
-    f.yielded={x:a.x,y:a.y,end:s.t+2,name:foes[5]}
-    tell(s,"No dobrze, niech będzie trzy…")
    }else if(a.phase<3&&a.hp-power<=floor){
     impact(s,a,a.hp-floor,crit)
     a.phase++;a.hp=floor;a.guard=s.t+.55;a.next=a.guard;s.freeze=.52;s.rage=a;s.inv=1.1
@@ -232,7 +228,7 @@ window.Term=(()=>{
   r.bestCombo=Math.max(r.bestCombo||0,s.combo)
   burst(s,a,colors[a.boss]||"#ffb54b",a.boss>=0)
   if(a.boss>=0&&!s.enemies.some(e=>!e.dead&&e.boss>=0)){
-   s.finale=Math.max(s.t+.94,f?.yielded?.end||0);s.inv=2;s.bullets=[];s.marks=[]
+   s.finale=s.t+.94;s.inv=2;s.bullets=[];s.marks=[]
   }
   if(a.boss>=0){r.bosses++;if(!r.won.includes(a.boss))r.won.push(a.boss)}
   if(a.k===4&&rand(6)===0)ring(s,a,4,86,"kartka");
@@ -622,12 +618,6 @@ window.Term=(()=>{
   if(ask&&ask.phase>1&&dist<31)hurt(s,"Osobliwość");
   if(u[27]||gag&&s.fireForm){s.heat+=dt*(3.7-form(n)*.16)/(1+u[37]);if(s.heat>=100){hurt(s,"Przegrzanie");s.heat=55}}
   abilities(s,dt,mx,my,k.fire);
-  if(r.bird===15&&s.flock.glide>t)for(const e of s.enemies){
-   if(e.k===9||D(e,p)>e.rad+40||e.charmed===s.flock.glide)continue
-   e.charmed=s.flock.glide;s.flock.charm=t+5
-   if(e.boss>=0){e.next=Math.max(e.next,t)+.8;e.marked=t+2}
-   else e.friend=t+5
-  }
   const infinite=r.risks.includes(2)||s.flock?.free,empty=!infinite&&s.ammo<U.cost(r);
   if(!(s.flock?.silence>t)&&k.fire&&s.fire<=0&&(!empty||r.bird===13)&&(k.aim||canFire(s))){
    if(r.bird!==13&&r.weapon===1)s.charge+=dt*(s.flock?.rate||1)*U.rate(r)*(s.afterburn>t?1.5:1);
@@ -744,7 +734,7 @@ window.Term=(()=>{
      s.lockTime=t+.45;s.lockId=a.id
     }
     hit(s,a,b.dmg*(b.style===10&&b.main?s.lockPower:1),true)
-    if(r.bird===15&&s.flock?.game===0&&s.flock.until>t&&!b.child)pulse(s,a,62,b.dmg*.32)
+
     if(b.child){
      if(b.depth>0)for(const side of [-.52,.52])fragment(s,a,b.dir+side,b.dmg*.38,b.depth-1,a.id)
      b.life=0;break

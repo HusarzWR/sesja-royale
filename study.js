@@ -199,11 +199,11 @@ window.Study=(()=>{
   ["Czajka","Po 1,5 s bezruchu w walce spisujesz z neta. Ruch daje premię obrażeń na 10 s. Pełny pasek daje +1 maks. ♥. Seria 15 eliminacji daje ∞ amunicji na 4 s.","#146244","#b1ff5b","Challenger","Jeszcze jeden mecz i idę się uczyć.","Nieobecność na egzaminie. Trwał mecz rankingowy."],
   ["iGołąb Pro Max","Dostarczaj paczki w 5 s za 45 ECTS. Sklep ×2. Kupuj zapasowe życia i Apple Pet.","#375493","#d4e9ff","Ultra 1 TB","Próba doręczenia nie powiodła się.","Decyzję o skreśleniu awizowano dwukrotnie."],
   ["Organiczny Wróbel","Po 2 s bezruchu organy uzupełniają amunicję i spowalniają wrogów oraz pociski. Unik po 30 duszach uruchamia Requiem.","#91553b","#90ffe2","Organista dusz","Muszę już wyjeżdżać, bo jutro mam na ósmą.","Pociąg do wiedzy odjechał z innego peronu."],
-  ["Kura Burzowa","Co 5 marchewek burza na 6 s. Pioruny, podwójne tempo i darmowe strzały. Przy bossie pomaga ptak z Ełku. Bez tarcz.","#da5830","#ffd461","Szefowa burzy","Ile porcji na ten semestr?","Zamiast sprawozdania oddano przepis na lasagne."],
+  ["Kura Burzowa","Wybierz burzę za 5 lub nawałnicę za 10 marchewek. Unik podczas burzy wywołuje grzmot. Przy bossie pomaga ptak z Ełku. Bez tarcz.","#da5830","#ffd461","Szefowa burzy","Ile porcji na ten semestr?","Zamiast sprawozdania oddano przepis na lasagne."],
   ["Dzięcioł Heavy Metal","Coraz silniejsza publiczność. Solo daje +60% szybkości i obrażeń, po koncercie ECTS i stałe +5% mocy. Od IV semestru 25% na bis.","#454059","#ff4170","Władca przesteru","Raz, dwa, trzy, cztery!","Przekroczono limit hałasu na egzaminie pisemnym."],
   ["Kiwiceps","Od IV semestru stały zasięg 50 px. Każdy chleb wzmacnia pięści, tempo, zasięg, odrzut, zapas, gardę i unik bez limitu. Bez kart i XP. Zadanie trwa 50 s, przerwa 30 s. Dobra odpowiedź +1 maks. ♥, błąd lub brak −2. Unik daje krytyk.","#96522b","#e7ae68","Absolutna masa","Jeszcze jedno powtórzenie!","Frekwencja 100%. Niestety na siłowni."],
   ["Maskonur TDI","Driftuj w turbo przez 7 s. +20% wrogów. Spaliny parzą. Każdy Zaręba podkręca silnik. Ryby dają premie.","#223444","#ff8036","Władca fiordów","Na zimnym też można!","Zamontowano turbinę w maszynie do filetowania."],
-  ["Szpaczka","Unik oczarowuje trafionych. Zaręba ma 20% szans na kapitulację przed III fazą. Manicure i tablet dają premie.","#ce4988","#ffc4ed","Królowa zaliczeń","To aplikacja edukacyjna!","847 poziomów. Ani jednego w sylabusie."],
+  ["Szpaczka","Podleć do tabletu i uruchom trzy różne aplikacje w serii. Odblokujesz tryb turbo. Co 18 s ogłuszasz wrogów.","#ce4988","#ffc4ed","Królowa zaliczeń","To aplikacja edukacyjna!","847 poziomów. Ani jednego w sylabusie."],
   ["Kruk Narrator","Uniki stawiają matrioszki. Otocz cel czterema, by razić go przez 6 s. 3 s postoju wewnątrz daje +1 maks. ♥. Odnowienie 12 s, −0,2 s za eliminację. Echo co 5 ataków. +20% wrogów.","#453d75","#dfbc69","Głos matrioszki","W Rosji to egzamin zdaje ciebie.","Komisja znalazła w indeksie drugi, mniejszy indeks."],
   ["Głuptak","Unik tworzy dwie strzelające kopie na 3 s. Co druga ucieczka wywołuje anomalię. 20% szans na zignorowanie ciosu. Co 2005 XP pełne zapasy, fala i +5% obrażeń.","#8e624e","#91e1ff","Paradoks czasu","A my dzisiaj mamy zajęcia?","Na pytanie o rok studiów padła odpowiedź 2005."],
   ["Prof. Orzeł","Zbieraj części. Buduj także kopie maszyn, rozstawiaj unikiem. Co semestr wybierz aktualizację. Cztery karty do wyboru przy awansie.","#39465b","#ffd762","Architekt sesji","Dobra, sprawdźmy, czy działa.","Po weryfikacji przeniesiono do kadry naukowej."],
@@ -238,7 +238,7 @@ window.Study=(()=>{
   return r
  }
  function money(r,v){
-  r.fraction+=v*(r.bird===15&&r.goldNails?1.5:1)*(1+.15*gain(r.perks[10]))*(r.pen.includes(1)?.8:1)
+  r.fraction+=v*(1+.15*gain(r.perks[10]))*(r.pen.includes(1)?.8:1)
   const n=Math.floor(r.fraction);r.fraction-=n;r.ects+=n;r.cash+=n
  }
  function gainXP(r,xp){

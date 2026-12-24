@@ -171,7 +171,12 @@ window.makeFlock=({hit,pulse,fragment,tell,bullet,clamp,D,rand,credit,foes})=>{
    r.chord=0;f.until=t+4;f.hymn=t;s.bullets=[];tell(s,"REQUIEM • chór dusz")
   }
   if(r.bird===13)f.critical=true
-  if(r.bird===15){f.glide=t+.21;f.silence=t+.6}
+  if(r.bird===11&&r.stormLeft>0){
+   const radius=r.feast?245:155
+   s.bullets=s.bullets.filter(b=>D(p,b)>radius)
+   pulse(s,p,radius,(r.feast?105:45)*U.power(r)*(1+.25*(r.stormLevel||0)))
+   tell(s,"GRZMOT!")
+  }
   if(r.bird===16)broadcast(s)
   if(r.bird===17){
    f.twins=t+3;r.confusion=(r.confusion||0)+50
@@ -217,16 +222,48 @@ window.makeFlock=({hit,pulse,fragment,tell,bullet,clamp,D,rand,credit,foes})=>{
    case "G":f.all=t+6;tell(s,"Wszystkie memy naraz!");break
   }
  }
- function charm(s){
-  const {t,p,flock:f}=s
-  f.charm=t+5
-  for(const a of s.enemies){
-   if(a.boss>=0)a.next+=2
-   else if(a.k!==9)a.friend=t+5
+ // Tablet locations alternate so chaining apps requires crossing the arena.
+ function tablet(s,k){
+  const {p,r,t,flock:f}=s,n=r.semester
+  const pad=f.pad??={x:s.width*.70,y:s.height*.47,ready:0,combo:[],turn:0}
+  if(t>pad.deadline)pad.combo=[]
+  const app=k.app
+  k.app=0
+  if(app>=1&&app<=3){
+   if(t<pad.ready)tell(s,"Tablet jeszcze się ładuje")
+   else if(D(p,pad)>145)tell(s,"Podleć do tabletu")
+   else{
+    if(pad.combo.includes(app))pad.combo=[]
+    pad.combo.push(app);pad.deadline=t+9
+    pad.ready=t+Math.max(2,7-n)
+    pad.turn++
+    pad.x=s.width*(pad.turn%2?.30:.70)
+    pad.y=s.height*[.47,.66,.36,.38,.64,.48][pad.turn%6]
+    if(app===1){f.rapid=t+4; tell(s,"Arcade • szybki ogień")}
+    if(app===2){s.bullets=[];s.inv=Math.max(s.inv,1.5+.25*n);tell(s,"Blokada • osłona")}
+    if(app===3){f.lightning=t+3;f.bolt=t;tell(s,"Przeciążenie • pioruny")}
+    if(pad.combo.length===3){
+     pad.combo=[];f.turbo=t+4+n*.4
+     tell(s,"TRZY APLIKACJE • moc ×"+(1+n))
+    }
+   }
   }
-  s.bullets=s.bullets.filter(b=>D(p,b)>245)
-  s.fx.push({x:p.x,y:p.y,end:t+.32,rad:245})
-  tell(s,"Urok osobisty ♥")
+  if(t>=f.beat){
+   f.beat=t+18
+   for(const a of s.enemies){
+    if(a.boss>=0)a.next+=2
+    else if(a.k!==9)a.stun=t+5
+   }
+   s.bullets=s.bullets.filter(b=>D(p,b)>245)
+   s.fx.push({x:p.x,y:p.y,end:t+.32,rad:245})
+   tell(s,"Urok osobisty ♥")
+  }
+  if(f.rapid>t||f.turbo>t){f.free=true;f.rate=1.5+.3*n}
+  if(f.lightning>t&&t>=f.bolt){
+   f.bolt=t+.4
+   for(const a of near(s,p).slice(0,3+n))zap(s,p,a,U.power(r)*(18+7*n))
+  }
+  f.label=f.turbo>t?"TURBO ×"+(n+1)+" • "+Math.ceil(f.turbo-t)+" s":pad.combo.length?"Seria "+pad.combo.length+"/3 • "+Math.ceil(pad.deadline-t)+" s":"Tablet • 1 / 2 / 3"
  }
  function algebra(s,dt){
   const {r,p,flock:f}=s
@@ -357,7 +394,7 @@ window.makeFlock=({hit,pulse,fragment,tell,bullet,clamp,D,rand,credit,foes})=>{
    delete f.appleShot;pulse(s,e,185,U.power(r)*(85+12*b.cost))
   }else{b.x+=dt*620*(e.x-b.x)/dist;b.y+=dt*620*(e.y-b.y)/dist}
  }
- function storm(s,dt){
+ function storm(s,dt,k){
   const {p,t,r,flock:f}=s
   if(f.carrot){r.pantry=(r.pantry||0)+f.carrot.n;delete f.carrot}
   f.helper=!!s.ids.length
@@ -365,22 +402,24 @@ window.makeFlock=({hit,pulse,fragment,tell,bullet,clamp,D,rand,credit,foes})=>{
    f.aid=t+2;pickup(s,{kind:"🥕"})
   }
   if(f.sprint>t)f.speed=1.35
-  if(!(r.stormLeft>0)&&r.pantry>=5&&s.enemies.some(a=>live(s,a))){
-   r.pantry-=5;r.stormLeft=6;f.strike=0
-   heal(r);tell(s,"ROSÓŁ Z PIORUNAMI • +1 ♥")
+  const cost=k.meal;k.meal=0
+  if(!(r.stormLeft>0)&&(cost===5||cost===10)&&(r.pantry||0)>=cost){
+   r.feast=cost===10
+   r.pantry-=cost;r.stormLeft=r.feast?8:4;f.strike=0
+   heal(r,r.feast?2:1);tell(s,r.feast?"NAWAŁNICA • +2 ♥":"ROSÓŁ Z PIORUNAMI • +1 ♥")
   }
   if(r.stormLeft>0){
    r.stormLeft=Math.max(0,r.stormLeft-dt)
-   f.free=true;f.rate=2;f.speed=1.35
+   f.free=true;f.rate=r.feast?2.5:2;f.speed=1.35
    if(t>=(f.strike||0)){
-    f.strike=t+.45
-    for(const a of near(s,p).sort((a,b)=>b.hp-a.hp).slice(0,5)){
-     zap(s,{x:a.x-50,y:a.y-260},a,45*U.power(r)*(1+.25*(r.stormLevel||0)))
+    f.strike=t+(r.feast?.32:.5)
+    for(const a of near(s,p).sort((a,b)=>b.hp-a.hp).slice(0,r.feast?8:4)){
+     zap(s,{x:a.x-50,y:a.y-260},a,(r.feast?62:40)*U.power(r)*(1+.25*(r.stormLevel||0)))
      f.blast={x:a.x,y:a.y,end:t+.35}
     }
    }
   }
-  f.label=(r.stormLeft>0?"⚡ "+Math.ceil(r.stormLeft)+" s • ":"")+"🥕 "+(r.pantry||0)+"/5"
+  f.label=(r.stormLeft>0?"⚡ "+Math.ceil(r.stormLeft)+" s • ":"")+"🥕 "+(r.pantry||0)
  }
  function tick(s,dt,k){
   const {flock:f,p,t,r}=s
@@ -480,7 +519,7 @@ window.makeFlock=({hit,pulse,fragment,tell,bullet,clamp,D,rand,credit,foes})=>{
     f.label=f.organ?"♫ Organy • spowolnienie":r.chord===30?"Unik • REQUIEM":"Dusze "+(r.chord||0)+"/30"
     break
    case 11:
-    storm(s,dt)
+    storm(s,dt,k)
     break
    case 12:
     if(f.solo&&t>=f.until){
@@ -535,31 +574,7 @@ window.makeFlock=({hit,pulse,fragment,tell,bullet,clamp,D,rand,credit,foes})=>{
     if(f.shark>t)f.damage*=1.2
     f.label=t<f.until?"Turbo +"+(r.tuning??r.semester-1):t<f.next?"CHECK ENGINE":"Obroty "+Math.floor(f.charge)+"%"
     break
-   case 15:{
-    f.color=Math.floor(t/12)%6;r.goldNails=f.color===4
-    if(f.color===0)f.damage=1.3
-    if(f.color===1)f.rate=1.25
-    if(f.color===2)f.speed=1.25
-    if(f.color===3)f.crit=.15
-    if(f.color===5)f.pierce=1
-    if(beat(18))charm(s)
-    if(t>=(f.tablet||30)){
-     f.tablet=t+30;f.game=rand(6);f.until=t+8
-     if(f.game===2)for(const d of [-1,1])s.items.push({x:p.x+d*40,y:p.y,life:8,k:"bread"})
-     if(f.game===3)credit(r,15)
-     if(f.game===5)charm(s)
-     tell(s,"Tablet • "+["Cukierki","Klocki","Farma","Diamenty","Wieżyczki","Ubieranki"][f.game])
-    }
-    if(t<f.until&&f.game===1)clear(77)
-    if(t<f.until&&f.game===4&&t>=f.next){chain(2,12);f.next=t+.48}
-    if(f.charm>t&&t>=(f.ally||0)){
-     f.ally=t+.75
-     const enemy=near(s,p).find(e=>!(e.friend>t))
-     if(enemy)for(const a of s.enemies.filter(e=>e.friend>t).slice(0,5))zap(s,a,enemy,force*7)
-    }
-    f.label=["Siła","Tempo","Prędkość","Krytyki","ECTS","Przebicie"][f.color]+" ♥"
-    break
-   }
+   case 15:tablet(s,k);break
    case 16:{
     if(f.broadcast>t&&!f.rewarded){
      f.stand=inside(f.dolls,p)&&moving<5&&!k.x&&!k.y&&s.boost<=0?(f.stand||0)+dt:0

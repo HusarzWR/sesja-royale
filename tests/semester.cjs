@@ -205,7 +205,17 @@ const tick=()=>{now+=50;frame(now)}
  save[key]=JSON.stringify({...victory,run:hen})
  I.open();await wait();click("Wznów");click("Start")
  s.add(140,90,1,100,16)
+ tick();assert(!s.r.stormLeft)
+ dlg.querySelector(".termKeys").children.find(b=>b.textContent.includes("E •")).onclick()
  tick();assert(s.r.stormLeft>0);assert.equal(s.r.pantry,0)
+ dlg.close()
+ const gamer=T.fresh(0,1,{},15);gamer.stage=1
+ save[key]=JSON.stringify({...victory,run:gamer})
+ I.open();await wait();click("Wznów");click("Start");tick()
+ const tab=s.flock.pad
+ Object.assign(s.p,{x:tab.x,y:tab.y+100});tick()
+ dlg.querySelector(".flightField").onpointerdown({target:{closest:()=>null},pointerType:"touch",clientX:tab.x-s.camera.x+72,clientY:tab.y-s.camera.y})
+ tick();assert(s.flock.lightning>s.t);assert.equal(tab.combo[0],3)
  dlg.close()
  assert.equal(victory.mastery[0].points,6)
  const record=JSON.parse(JSON.stringify(victory))

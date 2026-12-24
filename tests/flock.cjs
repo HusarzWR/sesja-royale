@@ -75,7 +75,7 @@ for(let i=0;i<80;i++){
 }
 assert(clean.flock.soot.length>0)
 const puff=fresh(14);puff.flock.charge=100;step(puff);assert(puff.flock.speed>1)
-const diva=fresh(15);diva.t=18;const e=diva.add(200,100,1,8,15);step(diva);assert(e.friend>20)
+const diva=fresh(15);diva.t=18;const e=diva.add(200,100,1,8,15);step(diva);assert(e.stun>20)
 const crow=fresh(16);crow.fired=4;crow.add(400,200,1,80,10);step(crow,{fire:true});assert(crow.flock.echo.length)
 for(const id of [13,15,16,17,18,19,20,21])window.drawTerm(ctx,fresh(id),{})
 const owl=fresh(17);owl.r.confusion=100;step(owl);assert(owl.flock.glitch>=0)
@@ -129,11 +129,11 @@ tank.add(470,375,1,1000,10);step(tank,{...key,fire:true});assert(tank.r.critHits
 puff.inv=0;puff.items.push({...puff.p,k:"fake",life:1});step(puff);assert.equal(puff.r.loss,0)
 assert(puff.zones.some(z=>z.power>=9))
 const star=fresh(15),fan=star.add(422,375,1,200,12)
-step(star,key);assert(fan.friend>4)
+step(star,key);assert(!fan.friend)
 const boss=star.add(500,120,10,900,60,5)
 boss.phase=2;boss.hp=1
 const random=Math.random;Math.random=()=>.19;T.hit(star,boss,20);Math.random=random
-assert(star.flock.yielded);window.drawTerm(ctx,star,{})
+assert.equal(boss.phase,3);assert(!star.flock.yielded);window.drawTerm(ctx,star,{})
 const tv=fresh(16)
 tv.flock.next=50
 for(const [x,y] of [[100,100],[500,350],[100,350],[500,100]]){
@@ -176,7 +176,7 @@ const singer=fresh(10);singer.r.chord=29;step(singer,key);assert(!singer.flock.u
 const roast=T.fresh(0,1,{},11);roast.stage=6;roast.pantry=20;roast.perks[4]=1
 const pot=T.init(roast),teacher=pot.enemies[0]
 pot.t=5;pot.inv=99
-for(let i=0;i<200;i++){step(pot);window.drawTerm(ctx,pot,{})}
+for(let i=0;i<200;i++){step(pot,{meal:i===0?10:0});window.drawTerm(ctx,pot,{})}
 assert(!pot.shield&&pot.flock.helper&&pot.r.stormLeft>0&&teacher.hp<teacher.max)
 const quiz=fresh(13);quiz.r.seconds=20;step(quiz)
 const tile=quiz.flock.tiles.find(a=>a.value===quiz.r.exam.value)
@@ -389,6 +389,31 @@ console.log("7.7.1 • semester damage for all birds OK")
   assert.equal(Math.round(mimic.flock.next),17-2*i)
  }
  const testHen=fresh(11);testHen.r.pantry=20;testHen.add(460,340,1,9999,10)
- step(testHen);assert(testHen.flock.free);window.drawTerm(ctx,testHen,{})
+ step(testHen,{meal:10});assert(testHen.flock.free);window.drawTerm(ctx,testHen,{})
  console.log("7.10 • concert, mask, twins, storm, dolls and charge timers OK")
+}
+{
+ for(const semester of [1,3,5]){
+  const a=fresh(15);a.r.semester=semester;a.spawn=999
+  step(a,{app:1});const pad=a.flock.pad;assert.equal(pad.combo.length,0)
+  function use(app){
+   a.t=Math.max(a.t,pad.ready)
+   Object.assign(a.p,{x:pad.x,y:pad.y});step(a,{app})
+  }
+  use(1);assert(a.flock.free);assert(Math.abs(pad.ready-a.t-(7-semester))<1e-8)
+  use(1);assert.deepEqual(pad.combo,[1])
+  use(2);assert(a.inv>1);use(3);assert(a.flock.turbo>a.t);assert.equal(pad.combo.length,0)
+  const target=a.add(700,300,1,10000,10),initial=target.hp
+  T.hit(a,target,100)
+  assert.equal(initial-target.hp,100*(semester+1)*(1+.2*(semester-1)))
+  use(2);a.t+=10;use(1);assert.deepEqual(pad.combo,[1])
+ }
+ for(const cost of [5,10]){
+  const a=fresh(11);a.r.pantry=20;a.r.hp=1;step(a);assert(!a.r.stormLeft)
+  step(a,{meal:cost});assert.equal(a.r.hp,1+cost/5)
+  assert.equal(a.r.pantry,20-cost);assert(Math.abs(a.r.stormLeft-cost*.8)<.02)
+  const b=a.add(a.p.x+70,a.p.y,1,500,12)
+  step(a,{dash:true,meal:cost});assert(b.hp<b.max);assert.equal(a.r.pantry,20-cost)
+ }
+ console.log("7.11 • tablet chain, cooldown, turbo damage, manual storms and thunder OK")
 }

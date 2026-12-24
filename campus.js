@@ -183,6 +183,35 @@ window.drawTerm=(c,s,imgs)=>{
   c.restore()
   for(const a of dolls){dot(a.x,a.y,17,"#9f1f34");text("🪆",a.x,a.y+9,24)}
  }
+ if(r.bird===15&&s.flock?.pad){
+  const pad=s.flock.pad,{x,y,ready,combo}=pad,close=Math.hypot(x-p.x,y-p.y)<=145
+  const dx=T.clamp(x,cx+42,cx+724),dy=T.clamp(y,cy+105,cy+408)
+  const pink="#ff91da",edge=t<ready?"#a8adc4":close?M:pink
+  c.save()
+  function tile(x,y,w,h,r,color){
+   c.fillStyle=color;c.beginPath();c.moveTo(x+r,y)
+   c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r)
+   c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.fill()
+  }
+  if(!close||ready>t){
+   tile(dx-39,dy-24,78,48,9,edge);tile(dx-36,dy-21,72,42,7,N)
+   text(ready>t?(ready-t).toFixed(1)+" s":"TABLET",dx,dy+5,14,edge)
+   if(x!==dx||y!==dy){
+    const ang=Math.atan2(y-dy,x-dx)
+    line(dx,dy+14,dx+18*Math.cos(ang),dy+14+18*Math.sin(ang),edge,3)
+   }else if(ready<=t)dot(x,y,145,"#ff91da70",2)
+  }else{
+   tile(x-117,y-52,234,104,14,edge);tile(x-114,y-49,228,98,12,"#10152bee")
+   for(let i=0;i<3;i++){
+    const u=x+72*(i-1),used=combo.includes(i+1)
+    tile(u-34,y-38,68,76,9,used?"#2d354b":["#b32269","#095ca2","#6945c3"][i])
+    text(used?"✓":["»","◇","ϟ"][i],u,y+2,29,used?M:W)
+    text(["1 Ogień","2 Tarcza","3 Piorun"][i],u,y+24,14,W,65)
+   }
+   box(x-24,y+42,48,3,W)
+  }
+  c.restore()
+ }
  for(const a of s.items){dot(a.x,a.y,15,N);text(({crumb:"🌾",heart:"💚",bread:"🍞",fake:"🥐",ice:"🧊"})[a.k],a.x,a.y+8,23);if(a.k==="fake")dot(a.x,a.y,16,R,2)}
  for(const a of s.enemies){
   const {x,y,rad,k,boss:b}=a;
@@ -369,9 +398,11 @@ window.drawTerm=(c,s,imgs)=>{
   if(r.bird===17&&f.twins>t)for(const d of [-1,0,1]){
    c.save();c.globalAlpha=.5;c.translate(p.x+50*d,p.y+25);A.bird(c,17,t);c.restore()
   }
-  if(r.bird===15){
-   dot(p.x,p.y,25,["#ff4a40","#ff88ee","#74caff","#be84ff","#ffdb76","#393740"][f.color],2)
-   if(f.until>t)icon(["🍬","🧱","🌱","💎","🏹","♥"][f.game],{x:p.x-36,y:p.y+23})
+  if(r.bird===15&&f.turbo>t){
+   for(let j=0;j<6;j++){
+    const a=4*t+j*Math.PI/3
+    dot(p.x+38*Math.cos(a),p.y+38*Math.sin(a),5,j%2?M:"#ff80ce")
+   }
   }
   if(f.until>t&&r.bird===20){
    if(f.mask===5)line(p.x-160*Math.cos(t*4),p.y-160*Math.sin(t*4),p.x+160*Math.cos(t*4),p.y+160*Math.sin(t*4),Y,4)
@@ -453,14 +484,7 @@ window.drawTerm=(c,s,imgs)=>{
  }
  if(f?.label){box(6,48,171,24,"#081224cb");text(f.label,91,66,16,U.birds[r.bird][3],162)}
  if(s.comboEnd>t&&s.combo>=3)text("SERIA ×"+s.combo,723,72,19,Y)
- if(f?.yielded?.end>t){
-  const a=f.yielded,h=2-(a.end-t)
-  for(let i=0;i<14;i++)text("♥",a.x+Math.sin(i*2.4)*h*95,a.y+Math.cos(i*2.4)*h*88-h*25,22,"#ff97e3")
-  const y=s.finale?230:112
-  box(155,y-41,490,79,"#4c103be6")
-  text("⚑ "+a.name+" • KAPITULACJA!",400,y-6,29+3*Math.sin(h*6),"#ffd5ef",467)
-  text("„No dobrze, niech będzie trzy…”",400,y+23,19,W)
- }else if(s.finale)text("ZALICZONE!",400,250,42+Math.sin((s.finale-t)*3)*12,Y)
+ if(s.finale)text("ZALICZONE!",400,250,42+Math.sin((s.finale-t)*3)*12,Y)
  if(s.freeze>0){
   c.save();c.translate(400,250);c.rotate(s.freeze*2)
   for(let i=0;i<32;i++){c.rotate(Math.PI/16);line(76,0,510,0,i%2?R:Y,6)}
