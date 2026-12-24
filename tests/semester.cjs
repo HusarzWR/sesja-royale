@@ -14,7 +14,7 @@ class E{
  showModal(){this.open=true}setAttribute(){}remove(){}focus(){}close(){this.open=false;this.onclose()}getContext(){return c}
 }
 const ctx={window:{SR_PORTRAITS:{},addEventListener:(k,v)=>handlers[k]=v,removeEventListener(){}},location:{search:""},URLSearchParams,document:{createElement:t=>new E(t),body:new E(),querySelector:()=>null,addEventListener(){},removeEventListener(){}},console,fetch:async(url,opt)=>({ok:true,json:async()=>{post=JSON.parse(opt.body);return locked?{locked:true}:{alias:"test",profile:false,scores:[]}}}),localStorage:{getItem:k=>save[k],setItem:(k,v)=>save[k]=v},Image:class{style={}},AbortSignal,requestAnimationFrame:f=>frame=f,cancelAnimationFrame(){},performance:{now:()=>now}}
-for(let n of ['pigeon','sky','flight','study','routes','flock','term','flight-art','campus','infinite'])vm.runInNewContext(fs.readFileSync(require("path").join(__dirname,"..",n+".js"),"utf8"),ctx)
+for(let n of ['pigeon','sky','flight','study','routes','flock','term','flight-art','campus','bricks','infinite'])vm.runInNewContext(fs.readFileSync(require("path").join(__dirname,"..",n+".js"),"utf8"),ctx)
 let {Term:T,Infinite:I,Pigeon:P}=ctx.window
 for(let bot of [true,false]){
  let s=P.init(),result;
@@ -201,6 +201,28 @@ const tick=()=>{now+=50;frame(now)}
  const positions=JSON.stringify(s.flock.units.map(a=>[a.x,a.y]))
  dlg.close();I.open();await wait();click("Wznów");click("Wznów lot")
  assert.equal(JSON.stringify(s.flock.units.map(a=>[a.x,a.y])),positions);dlg.close()
+ const brickRun=T.fresh(0,1,{},15)
+ brickRun.stage=5;brickRun.hp=1;brickRun.perks[0]=8;brickRun.trainingStats=[120,80,0,0,0]
+ save[key]=JSON.stringify({...victory,run:brickRun})
+ I.open();await wait();click("Wznów");assert(main().html.includes("Rozbij sesję"));click("Start")
+ const pressBrick=label=>dlg.querySelector(".termKeys").children.find(b=>b.textContent===label).onclick()
+ const pitch=dlg.querySelector(".flightField")
+ pitch.onpointerdown({target:pitch,pointerType:"touch",pointerId:99,clientX:240})
+ tick();pitch.onpointerup({pointerId:99})
+ pressBrick("Start");tick();pressBrick("Ksero");tick();tick()
+ pressBrick("Ⅱ Pauza")
+ const snap=JSON.parse(save[key]).run.live
+ assert.equal(snap.x,240)
+ assert(snap.bricks&&snap.echo>0&&snap.path.length>0&&snap.speed===336)
+ dlg.close();I.open();await wait();click("Wznów •");click("▶ Wznów");pressBrick("Ⅱ Pauza")
+ assert.deepEqual(JSON.parse(save[key]).run.live,snap)
+ dlg.close()
+ snap.status="clear";snap.round=2;brickRun.live=snap
+ save[key]=JSON.stringify({...victory,run:brickRun})
+ I.open();await wait();click("Wznów •");click("▶ Wznów");pressBrick("Dalej");tick()
+ assert(main().html.includes("Zięba-Zaręba"));click("Start")
+ assert.equal(s.idx,6);assert.equal(s.r.hp,1);assert.equal(s.r.perks[0],8)
+ dlg.close()
  const hen=T.fresh(0,1,{},11);hen.pantry=5
  save[key]=JSON.stringify({...victory,run:hen})
  I.open();await wait();click("Wznów");click("Start")

@@ -52,7 +52,7 @@ window.Infinite=(()=>{
   window.addEventListener("resize",screenChanged)
   let auto=mobile;
   const pressed=new Set(),control={x:0,y:0,fire:false,dash:false},touch=new Map();
-  function reset(){pressed.clear();touch.clear();Object.assign(control,{target:null,aim:null,fire:false,dash:false,dish:false,app:0,meal:0,holding:false,x:0,y:0})}
+  function reset(){pressed.clear();touch.clear();Object.assign(control,{target:null,aim:null,fire:false,dash:false,dish:false,launch:false,echo:false,app:0,meal:0,holding:false,x:0,y:0})}
   function stop(){active=false;clearGesture();clearGesture=()=>{};fullButton=null;cancelAnimationFrame(raf);reset()}
   function save(){
    if(!state)return;
@@ -61,6 +61,7 @@ window.Infinite=(()=>{
   }
   function snapshot(){
    if(!s||!r)return;
+   if(s.bricks){r.live=s;save();return}
    const {r:owner,add,shots,hits,bursts,stopFrame,...rest}=s;
    r.live={...rest,shots:shots.map(b=>({...b,hit:[...b.hit]}))};save()
   }
@@ -90,6 +91,11 @@ window.Infinite=(()=>{
    const code=e.code;
    if(["Space","ArrowLeft","ArrowRight","ArrowUp","ArrowDown","ShiftLeft","ShiftRight","KeyP","KeyW","KeyS","KeyD","KeyA"].includes(code))e.preventDefault();
    if(code==="KeyP"&&!e.repeat)return pause();
+   if(s.bricks){
+    if(!e.repeat&&code==="Space")control.launch=true
+    if(!e.repeat&&code==="KeyE")control.echo=true
+    pressed.add(code);return
+   }
    if(r.bird===15&&!e.repeat&&/^Digit[123]$/.test(code))control.app=Number(code.at(-1))
    if(r.bird===11&&!e.repeat&&["KeyE","KeyF"].includes(code))control.meal=code==="KeyE"?5:10
    if(code==="KeyE"&&r.pet&&!e.repeat)control.dish=true
@@ -131,7 +137,7 @@ window.Infinite=(()=>{
    const line=document.createElement("div");line.className="flightLine"
    for(const id of [0,8,11,13,15,18,7])line.append(badge(id))
    main.append(line)
-   if(r)btn("▶ Wznów • semestr "+r.semester+" • "+T.stages[r.stage],resume,"gold");
+   if(r)btn("▶ Wznów • semestr "+r.semester+" • "+(r.bird===15&&r.stage===5?"Rozbij sesję":T.stages[r.stage]),resume,"gold");
    btn("Nowa kampania",()=>{if(!r)return setup();page("<h3>Rozpocząć od nowa?</h3><p>Wybór nowej broni zastąpi zapis tej kampanii.</p>");btn("Wybierz poziom",setup);btn("Wróć",home)},r?"":"gold");
    btn("Gablota zwycięzców • "+U.roster.filter(i=>state.winners[i]).length+"/"+U.roster.length,gallery)
    if(state.report)btn("Ostatni raport",()=>report())
@@ -336,7 +342,64 @@ window.Infinite=(()=>{
     },"wide")
    })
   }
+  function brickIntro(){
+   const g=r.live?.bricks?r.live:null
+   page(banner(r.semester,"TABLET SZPACZKI  •  "+((g?.round||0)+1)+" / 3","Rozbij sesję")+
+    "<p>Rozbij wszystkie cegiełki na trzech planszach. Masz 4 piłki na każdą. Jeśli je stracisz, powtarzasz tę planszę. HP, broń i ulepszenia wrócą przy Zarębie.</p>"+
+    '<div class="termGrid">'+[["#69e7e0","Notatki","1 trafienie"],["#f4b655","Kolokwium","2 trafienia"],["#ff82b9","Egzamin","4 trafienia"],["#ff7862","Laboratorium","Wybuch obok"],["#83df87","Przerwa","Szersza paletka przez 8 s"],["#cb95ff","Ksero","Pełne naładowanie"]].map(([color,label,tip])=>'<div class="termRow"><b style="color:'+color+'">'+label+'</b><br>'+tip+'</div>').join("")+"</div>"+
+    "<p><b>Ksero</b> • przez 5 s trzy kopie lecą śladem piłki. Uderzają ponownie w te same miejsca. Gdy cel zniknie, trafiają sąsiednią cegiełkę.</p>")
+   btn(g?"▶ Wznów":"▶ Start",launchBricks,"gold")
+   if(canExpand){fullButton=btn("⛶",expand);screenChanged()}
+   btn("Menu",home)
+   note("Paletka • przeciągaj palcem, poruszaj myszą albo użyj A/D lub strzałek. Spacja wypuszcza piłkę. E włącza Ksero. P zatrzymuje grę.")
+  }
+  function launchBricks(){
+   const B=window.Bricks
+   page('<div class="flightField"><canvas width="800" height="500" tabindex="-1" aria-label="Rozbij sesję"></canvas><div class="termKeys"></div></div>')
+   s=r.live?.bricks?r.live:B.board(r.semester)
+   delete r.live;delete r.backup
+   const c=q("canvas"),ctx=c.getContext("2d"),field=q(".flightField"),bar=q(".termKeys")
+   const serve=btn("Start",()=>control.launch=true,"gold",bar)
+   const echo=btn("Ksero",()=>control.echo=true,"dishKey",bar)
+   btn("Ⅱ Pauza",pause,"",bar)
+   if(canExpand){fullButton=btn("⛶",expand,"termExpand",bar)}
+   let id=null,target=null,prev=performance.now(),lag=0,elapsed=0
+   function point(e){
+    const b=c.getBoundingClientRect()
+    target=400+(e.clientX-b.left-b.width/2)/Math.min(b.width/800,b.height/500)
+   }
+   field.onpointerdown=e=>{
+    if(e.target.closest("button")||id!==null)return
+    id=e.pointerId;field.setPointerCapture(id);point(e)
+   }
+   field.onpointermove=e=>{if(e.pointerId===id||e.pointerType==="mouse"&&!e.target.closest("button"))point(e)}
+   field.onpointerup=field.onpointercancel=field.onlostpointercapture=e=>{if(e.pointerId===id)id=null}
+   clearGesture=()=>{id=null;target=null}
+   active=true;c.focus({preventScroll:true});screenChanged()
+   function loop(now){
+    if(!active)return
+    lag+=Math.min(.15,(now-prev)/1000);prev=now
+    const axis=Number(pressed.has("ArrowRight")||pressed.has("KeyD"))-Number(pressed.has("ArrowLeft")||pressed.has("KeyA"))
+    if(axis)target=null
+    while(lag>=1/120){
+     lag-=1/120
+     const old=s.status
+     if(old==="play"){r.seconds+=1/120;elapsed+=1/120}
+     const result=B.advance(s,{axis,target,launch:control.launch,echo:control.echo})
+     control.launch=control.echo=false
+     if(result==="pass")return pass()
+     if(old!==s.status||elapsed>=5){snapshot();elapsed=0}
+    }
+    serve.disabled=s.status==="play"
+    serve.textContent=({serve:"Start",play:"W grze",retry:"Powtórz",clear:"Dalej"})[s.status]
+    echo.disabled=s.status!=="play"||s.charge<100||s.echo>s.tick
+    B.draw(ctx,s)
+    raf=requestAnimationFrame(loop)
+   }
+   loop(prev)
+  }
   function ready(){
+   if(r.bird===15&&r.stage===5)return brickIntro()
    if(r.bird===18){
     r.projects??=[1,0,0,0,0,0];r.patches??=[0,0,0,0,0];r.parts??=5;r.copies??=r.projects.map(n=>n?1:0)
     if(!r.live&&r.patchTerm!==r.semester)return updateProject()
@@ -414,7 +477,7 @@ window.Infinite=(()=>{
    const id=r.stage
    if(r.mode===3&&id===0&&r.semester===1&&!r.doctorHeart){
     r.doctorHeart=true;r.max++;r.hp++
-   }else if(r.mode<3||id>=2&&id<=4)r.hp=Math.min(r.max,r.hp+1)
+   }else if(!(r.bird===15&&id===5)&&(r.mode<3||id>=2&&id<=4))r.hp=Math.min(r.max,r.hp+1)
    r.queue=[]
    if(r.bird!==13&&(id===1||id===4))r.queue.push("shop")
    if(r.bird!==13&&id===r.eventStage)r.queue.push("event")
@@ -520,7 +583,7 @@ window.Infinite=(()=>{
     }
     btn("Wróć",shop)
    })
-   btn("Indeks",()=>indexPage(shop));btn("Dalej • "+T.stages[r.stage],next,"gold");btn("Zapisz i wyjdź",home)
+   btn("Indeks",()=>indexPage(shop));btn("Dalej • "+(r.bird===15&&r.stage===5?"Rozbij sesję":T.stages[r.stage]),next,"gold");btn("Zapisz i wyjdź",home)
   }
   function event(){
    const [title,a,b]=[
@@ -693,6 +756,7 @@ window.Infinite=(()=>{
    stop();snapshot();ready()
   }
   function launch(){
+   if(r.bird===15&&r.stage===5)return launchBricks()
    page('<div class="flightField"><canvas width="800" height="500" tabindex="-1" aria-label="Arena lotu"></canvas><div id="termPad" hidden aria-hidden="true"><i></i></div><div class="termKeys"><button id="termAuto"></button><button id="termFire">Ogień</button><button id="termDash">Unik</button><button id="termPause">Ⅱ Pauza</button></div></div>');
    s=T.init(r);
    if(r.live){
