@@ -28,7 +28,7 @@ const MILESTONES={
   "80":{"title":"🔥 FINAL BOSS","text":"Pozostało ostatnie starcie."}
 };
 const API="https://xpukolsfjypczycqzjjp.supabase.co/functions/v1/ascension";
-const KEY="sr.release1.main.";
+const KEY="sr.release2.main.";
 const CATEGORIES=[
   ["class","◆ Klasy gracza",10],
   ["general","⚡ Osiągnięcia ogólne",37],
@@ -209,7 +209,8 @@ function auth(v,claim=false,back="home"){
   move(v)
 }
 
-function choose(m){mode=m;move("choose")}
+let linkVote=true;
+function choose(m){linkVote=true;mode=m;move("choose")}
 
 function arcade(){
   if(!account){auth("login");return}
@@ -455,7 +456,7 @@ function start(set){
     async()=>{
       if(mode==="arcade"&&!account){auth("login",false,"choose");return}
       const data=await api("start",{set,mode},mode==="arcade"?account.token:undefined);
-      setRun({...data,set,mode,storyVersion:2,answers:[],autoCount:0,checkpointSeen:false});
+      setRun({...data,set,mode,linkTo:mode==="guest"&&linkVote?account?.username:null,storyVersion:2,answers:[],autoCount:0,checkpointSeen:false});
       resetClassicPanels();
       result=null;
       best=null;
@@ -615,7 +616,7 @@ function showGaganFilm(preview=false,title=""){
 // Reports and account actions
 
 function infinite(){
-  window.Infinite.open(account,pending,()=>{if(run?.mode==="guest")resume();else choose("guest")},()=>auth("login"))
+  window.Infinite.open(account,pending,()=>{if(run?.mode==="guest")resume();else choose("guest")},()=>auth("login",false,"flight"))
 }
 
 function complete(){
@@ -636,6 +637,15 @@ function complete(){
         setPending({run:{runId:r.runId,runToken:r.runToken},result:out})
       }
       setRun(null);
+      if(r.mode==="guest"&&account&&r.linkTo===account.username){
+        try{await claim(account,pending)}
+        catch(e){
+          if(e.status===401){setAccount(null);profile=null}
+          move("report");
+          notice="Głos zapisany. Aby odblokować kampanię na innych urządzeniach, ponów zapis do profilu poniżej.";
+          return
+        }
+      }
       move("report")
     }
   )
@@ -653,10 +663,15 @@ function authenticate(e){
       if(view==="register"&&password!==confirmation)throw Error("Hasła nie są identyczne.");
       const action=view;
       const a=await api(action,{username:name,password});
+      profile=null;mission=null;bountyResult=null;leaderboard=null;
       setAccount(a);
       password="";
       confirmation="";
-      if(claimAfterAuth&&pending){await claim(a,pending);claimAfterAuth=false}
+      if(claimAfterAuth&&pending){
+        claimAfterAuth=false;
+        try{await claim(a,pending)}catch(e){pendingReport();throw e}
+      }
+      if(returnView==="flight"){move("home");infinite();return}
       if(returnView==='leaderboard'){leaderboard=await api('leaderboard',{},a.token);move('leaderboard')}else await loadProfile(a)
     }
   )
@@ -750,12 +765,12 @@ function report(){
     achievementCount=(r.unlocked||[]).filter(id=>!id.startsWith("C")).length+(r.careerUnlocked||[]).length;
   const save=mode==="guest"&&pending&&!historical?div(
     "reportGroup",
-    heading("Zachowaj swój progres"),
-    txt("p","Opcjonalnie utwórz profil bez e-maila. Zapiszesz osiągnięcia z tej rozgrywki."),
+    heading("Z lotu ptaka na innym urządzeniu"),
+    txt("p","W ciągu 7 dni przypisz głosowanie do konta. Na komputerze lub telefonie zaloguj się na to samo konto, aby grać bez powtórnego głosowania. Zapis rozpoczętego lotu pozostaje na tym urządzeniu."),
     account?button(
       "Zapisz do profilu "+account.username,
       ()=>task(async()=>{await claim(account,pending);await loadProfile(account)})
-    ):button("Zapisz progres i odblokuj Arcade",()=>auth("register",true,"report")),
+    ):button("Utwórz konto i zapisz wynik",()=>auth("register",true,"report")),
     !account?button("Mam już konto",()=>auth("login",true,"report"),"outline"):null
   ):null;
   return panel(
@@ -769,6 +784,8 @@ function report(){
         mode==="guest"?"Oficjalny głos zapisany w rankingu.":"Zapisano progres Arcade. Bez wpływu na oficjalny ranking."
       ):null
     ),
+    save,
+    mode==="guest"&&!historical&&!pending&&account?note("Kampania odblokowana na koncie "+account.username+". Na innym urządzeniu wybierz Z lotu ptaka i zaloguj się. Rozpoczęty lot pozostaje na tym urządzeniu."):null,
     mode==="guest"&&!historical?button("🪶 Odblokowano • Z lotu ptaka — Kampania",infinite):null,
     div(
       "metrics",
@@ -791,7 +808,6 @@ function report(){
     mode==="arcade"&&r.newUnlocked?note(
       "Nowe w kolekcji: +"+(r.newUnlocked.filter(x=>!x.startsWith("C")).length+(r.careerUnlocked||[]).length)+" osiągnięć · +"+r.newUnlocked.filter(x=>x.startsWith("C")).length+" klas"
     ):null,
-    save,
     mode==="arcade"&&account&&!historical?button("Zobacz zaktualizowaną kolekcję",()=>task(()=>loadProfile(account))):null,
     !catalog.length?note("Pobieranie katalogu osiągnięć…"):CATEGORIES.map(
       ([key,label,total])=>{
@@ -1392,6 +1408,7 @@ function renderProfile(){
       metric(total+"/100","KOLEKCJA"),
       metric(classCount+"/10","KLASY")
     ),
+    button("🪶 Z lotu ptaka — Kampania",infinite,"secondary"),
     progress(total),
     groups,
     window.A194.collection(profile.username),
@@ -1516,7 +1533,7 @@ function render(){
           kicker("Wybierz tryb"),
           run?button("Wznów przejście · "+run.answers.length+"/81",resume,"secondary"):null,
           button(
-            div("",txt("strong","Głosowanie klasyczne"),txt("small","Graj jako gość · oficjalny ranking")),
+            div("",txt("strong","Głosowanie klasyczne"),txt("small","Oficjalny ranking · 81 starć")),
             ()=>choose("guest"),
             "primary",
             {class:"action mode-ballot"}
@@ -1537,7 +1554,7 @@ function render(){
               txt("strong","Z lotu ptaka — Kampania"),
               txt(
                 "small",
-                window.Infinite.access(account,pending).proof||profile?.runs?.some(r=>r.mode==="guest")?"5 semestrów • ok. 10 min na semestr":"Po ukończeniu głosowania rankingowego"
+                window.Infinite.access(account,pending).proof||profile?.runs?.some(r=>r.mode==="guest")?"5 semestrów • ok. 10 min na semestr":account?"Sprawdź dostęp na koncie "+account.username:"Po głosowaniu lub po zalogowaniu na konto z wynikiem"
               )
             ),
             infinite,
@@ -1545,7 +1562,7 @@ function render(){
             {class:"action mode-flight"}
           ),
           button("Ranking łowców osiągnięć",()=>openLeaderboard(),"outline"),
-          pending?button("Zobacz niezapisane osiągnięcia",pendingReport,"secondary"):null,
+          pending?button("Zapisz głosowanie na koncie • Z lotu ptaka",pendingReport,"secondary"):null,
           txt(
             "p",
             "Udział dobrowolny. Do rankingu trafiają wyłącznie głosy z trybu klasycznego. Konto nie jest wymagane. Jeśli zapiszesz przejście na koncie, jego statystyki będą powiązane z pseudonimem. Nie używaj danych uczelnianych.",
@@ -1570,6 +1587,10 @@ function render(){
           kicker(mode==="guest"?"OFICJALNE GŁOSOWANIE":"TRYB ARCADE"),
           heading("Wybierz zestaw"),
           note(mode==="guest"?"Twój głos trafi do rankingu.":"To przejście nie zmieni oficjalnego rankingu."),
+          mode==="guest"&&account?div("reportGroup",
+            note(linkVote?"Po ukończeniu przypiszemy wynik i statystyki do profilu "+account.username+" i odblokujemy kampanię na innych urządzeniach.":"Głosowanie bez przypisania do konta."),
+            button(linkVote?"Głosuj bez przypisania do konta":"Włącz zapis na koncie",()=>{linkVote=!linkVote;render()},"outline")
+          ):null,
           run?note("Nowe przejście zastąpi niezakończony zapis na tym urządzeniu."):null,
           pending&&mode==="guest"?note(
             "Masz niezapisane osiągnięcia z poprzedniego przejścia gościa. Nowe ukończone głosowanie zastąpi ten lokalny raport."
@@ -1592,10 +1613,10 @@ function render(){
         const field=(label,props)=>el("label",{},label,el("input",{class:"input",required:true,...props}));
         shell.append(
           panel(
-            button("‹ Wróć",()=>move(returnView),"ghost"),
+            button("‹ Wróć",()=>move(returnView==="flight"?"home":returnView),"ghost"),
             kicker("OPERATOR ACCESS"),
             heading(reg?"Utwórz profil":"Zaloguj się"),
-            claimAfterAuth?note("Po zalogowaniu zapiszemy osiągnięcia z ukończonego przejścia."):null,
+            claimAfterAuth?note("Połączymy statystyki głosowania z Twoim pseudonimem i odblokujemy Z lotu ptaka na tym koncie."):null,
             el(
               "form",
               {class:"form",onsubmit:authenticate},
@@ -1764,7 +1785,7 @@ function render(){
       render();
       return;
   }
-  shell.append(el("footer",{},"SESJA ROYALE   /   SEZON 01   /   7.13.0"));
+  shell.append(el("footer",{},"SESJA ROYALE   /   SEZON 01   /   8.0.0"));
   root.replaceChildren(shell)
 }
 if(new URLSearchParams(location.search).has("portrety")) { showPortraitGallery(); } else {

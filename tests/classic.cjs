@@ -43,9 +43,34 @@ const wait=()=>new Promise(resolve=>setImmediate(resolve));
  assert.equal(run("view"),"checkpoint");
  assert.deepEqual(played,["full","shift","flight"]);
  assert(!unlocked&&!sent);
+ const ballot=run("run");
  run("complete()");await wait();
  assert.equal(run("view"),"report");
  assert.equal(run("error"),"");assert(unlocked);
  assert.deepEqual(sent,answers);
+ assert(run("pending"))
+ const calls=[]
+ ctx.fetch=async(_,opt)=>{
+  const data=JSON.parse(opt.body)
+  calls.push([data.action,opt.headers.Authorization])
+  return {ok:true,json:async()=>({rounds,unlocked:[],stability:100})}
+ }
+ ctx.ballot=ballot
+ run('setAccount({username:"ana",token:"phone"});choose("guest");start(1)')
+ await wait()
+ assert.equal(run("run.linkTo"),"ana")
+ run('setRun({...ballot,linkTo:run.linkTo});move("checkpoint");complete()')
+ await wait()
+ assert.deepEqual(calls.slice(-2),[["finish",undefined],["claim","Bearer phone"]])
+ assert.equal(run("pending"),null)
+ run('setRun({...ballot,linkTo:"other"});complete()')
+ await wait()
+ assert.equal(calls.at(-1)[0],"finish")
+ assert(run("pending"))
+ const normal=ctx.fetch
+ ctx.fetch=async(url,opt)=>JSON.parse(opt.body).action==="claim"?{ok:false,status:401,json:async()=>({})}:normal(url,opt)
+ run('setRun({...ballot,linkTo:"ana"});complete()')
+ await wait()
+ assert(run('pending && !account && !run && view==="report"'))
  console.log("OK: 81 votes unchanged, 3 events, checkpoint, finish, unlock");
 })().catch(err=>{console.error(err);process.exitCode=1});

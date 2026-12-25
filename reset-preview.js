@@ -6,7 +6,7 @@
     "sr.flight.classic"
   ]);
   const prefixes = [
-    "sr4.a194.", "sr.fly.run.", "sr.fly.badges.", "sr.shift.run.",
+    "sr.release1.", "sr4.a194.", "sr.fly.run.", "sr.fly.badges.", "sr.shift.run.",
     "sr.shift.medals.", "sr.endless.1."
   ];
   try {

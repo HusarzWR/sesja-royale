@@ -1,7 +1,7 @@
 // Z lotu ptaka — local cosmetic encounter, independent of votes.
 window.Flight=(()=>{
  const avatar=window.SR_PORTRAITS[18];
- const local=new Map(),run=s=>"sr.release1.fly.run."+(s.runId??s.missionId),key=u=>"sr.release1.fly.badges."+JSON.stringify(u||null);
+ const local=new Map(),run=s=>"sr.release2.fly.run."+(s.runId??s.missionId),key=u=>"sr.release2.fly.badges."+JSON.stringify(u||null);
  function get(k){try{return local.get(k)??localStorage.getItem(k)??""}catch{return local.get(k)||""}}
  function put(k,v){local.set(k,v);try{localStorage.setItem(k,v)}catch{}}
  const medals=[["Z lotu ptaka","Ukończ lot próbny"],["Chleb powszedni","Zbierz 8 kromek"],["Nalot dywanowy","Zniszcz 5 przyborów"],["Zemsta studenta","Wyłącz USOS"],["Top Gołąb","Doleć bez obrażeń"],["Windows Defender","Rozbij się o szybę"],["Cisza na farmie","Pokonaj Skibkę"],["Poza polem","Pokonaj Askirkę"],["Bilans zamknięty","Pokonaj Gagana"],["As przestworzy","Pokonaj Łukaszewicza"],["Doktor rehabilitowany","Zalicz semestr bez obrażeń"],["B2 wystarczyło","Pokonaj Angielkę"]];

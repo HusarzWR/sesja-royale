@@ -3,7 +3,7 @@ window.Infinite=(()=>{
  const A=window.FlightArt,U=window.Study,T=window.Term,cache=new Map();
  function get(k){if(cache.has(k))return cache.get(k);try{return JSON.parse(localStorage.getItem(k))}catch{return cache.get(k)}}
  function put(k,v){try{localStorage.setItem(k,JSON.stringify(v));cache.delete(k);return true}catch{cache.set(k,v);return false}}
- const proofKey="sr.release1.flight.classic";
+ const proofKey="sr.release2.flight.classic";
  function unlock(run,variants){put(proofKey,{runId:run.runId,runToken:run.runToken,variants})}
  function access(a,pending){
   const proof=get(proofKey)||pending?.run;
@@ -106,16 +106,17 @@ window.Infinite=(()=>{
   window.addEventListener("keydown",down,true);window.addEventListener("keyup",up,true);
   window.addEventListener("blur",pause);window.addEventListener("pagehide",pause);document.addEventListener("visibilitychange",hide);
   function gate(){
-   page('<div class="termHero"><i>TRYB ZABLOKOWANY</i><h2>Z lotu ptaka<br>Kampania</h2></div><p>Ukończ i wyślij oficjalne głosowanie gościa (81 starć). Arcade Classic nie odblokowuje kampanii.</p>');
-   btn("Przejdź do głosowania",()=>{dlg.close();classic()},"gold");
-   if(!account)btn("Mam zapisany wynik • zaloguj",()=>{dlg.close();login()})
+   page('<div class="termHero"><i>TRYB ZABLOKOWANY</i><h2>Z lotu ptaka<br>Kampania</h2></div><p>Głosowanie już za Tobą? Na urządzeniu, na którym głosowano, przypisz wynik do konta w raporcie. Tutaj zaloguj się na to samo konto. Kampanię odblokowuje wyłącznie głosowanie rankingowe (81 starć).</p>');
+   if(!account)btn("Mam wynik na koncie • Zaloguj się",()=>{dlg.close();login()},"gold")
+   else btn("Zaloguj się na inne konto",()=>{dlg.close();login()})
+   btn("Przejdź do głosowania",()=>{dlg.close();classic()});
   }
   async function check(){
    if(!likely)return gate();
    page("<h3>Sprawdzam zaliczenie klasyka…</h3>");
    try{
     info=await request(account,proof);if(!dlg.open)return;if(info.locked)return gate();
-    key="sr.release1.endless."+JSON.stringify(info.profile?["account",info.alias]:["guest","local"]);
+    key="sr.release2.endless."+JSON.stringify(info.profile?["account",info.alias]:["guest","local"]);
     state=get(key)||{best:null,run:null,arsenal:[],played:0};
     state.winners??={}
     state.mastery??={}

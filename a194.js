@@ -2,7 +2,7 @@
 window.A194=(()=>{
  const names=["Stabilizacja parametrów","Odłączanie przewodów","Pułapka magnetyczna","Egzamin awaryjny","Awaryjny stop"];
  const badges=[["Operator roku","Wygraj minigrę"],["Białoruska ruletka","Przegraj minigrę"],["Nadgorliwy","Ukończ trzy etapy w mniej niż 15 sekund gry"],["Nic nie zrobiłem","Poczekaj bez ruchu do końca czasu"]];
- const key=user=>"sr.release1.a194."+JSON.stringify(user||null);
+ const key=user=>"sr.release2.a194."+JSON.stringify(user||null);
  function owned(user){
   try{const a=JSON.parse(localStorage.getItem(key(user)));return Array.isArray(a)?a:[]}catch{return []}
  }

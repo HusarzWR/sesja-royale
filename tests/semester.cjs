@@ -31,6 +31,15 @@ function click(l){let v=main().children.concat(dlg.querySelector(".flock").child
 const tick=()=>{now+=50;frame(now)}
 ;(async()=>{
  I.open();assert(main().html.includes("ZABLOKOWANY"));dlg.close()
+ const fetchGuest=ctx.fetch
+ ctx.fetch=async(url,opt)=>{
+  assert.deepEqual(JSON.parse(opt.body),{action:"check"})
+  assert.equal(opt.headers.Authorization,"Bearer desktop")
+  return {ok:true,json:async()=>({alias:"ana",profile:true,scores:[]})}
+ }
+ I.open({username:"ana",token:"desktop"});await wait()
+ assert(main().children.some(e=>e.textContent?.includes("Nowa kampania")))
+ dlg.close();ctx.fetch=fetchGuest
  I.unlock({runId:"A",runToken:"B"},{})
  I.open();await wait();assert(main().html.includes("ZABLOKOWANY"));dlg.close()
  locked=false
@@ -109,7 +118,7 @@ const tick=()=>{now+=50;frame(now)}
   click("Start");assert.equal(s.r.semester,sem+1);assert.equal(s.r.pen.length,Math.min(5,sem))
   assert.equal(s.r.spec,null)
  }
- const key='sr.release1.endless.["guest","local"]'
+ const key='sr.release2.endless.["guest","local"]'
  assert(main().html.includes("SEMESTR V — ZALICZONY"))
  assert.equal(dlg.querySelector(".memories").children.length,6)
  const victory=JSON.parse(save[key])
@@ -127,7 +136,7 @@ const tick=()=>{now+=50;frame(now)}
  click("Nowa");click("Wybierz poziom");click("Sesja");click("Zięba");main().children[0].onclick();click("Start")
  s.r.seconds+=31;s.r.xp=s.r.nextXP;tick();main().children[0].onclick();assert.equal(s.r.perks.reduce((a,b)=>a+b),1)
  s.r.hp=0;tick();click("Warunek");click("Wznów");assert(s.r.used)
- s.r.hp=0;tick();assert(main().html.includes("RAPORT LOTU"));click("Pobierz");assert.equal(created[0],"Raport-lotu-S1.png");click("Zakończ");assert.equal(JSON.parse(save['sr.release1.endless.["guest","local"]']).run,null)
+ s.r.hp=0;tick();assert(main().html.includes("RAPORT LOTU"));click("Pobierz");assert.equal(created[0],"Raport-lotu-S1.png");click("Zakończ");assert.equal(JSON.parse(save['sr.release2.endless.["guest","local"]']).run,null)
  click('Ostatni raport');assert(main().html.includes('decree'));click('Zakończ');click('Nowa');click('Sesja');click('Zięba')
  for(const id of ctx.window.Study.roster){
   click("Wróć")
